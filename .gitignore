@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# SPM build artifacts
+.build/
+
+# Xcode user-specific data
+Run.xcodeproj/xcuserdata/
+Run.xcodeproj/project.xcworkspace/xcuserdata/
+
+# SPM-generated Xcode workspace (from opening Package.swift directly)
+.swiftpm/
+
+# Build output
+Run.app/
+*.app/
+*.dSYM/
