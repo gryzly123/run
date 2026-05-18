@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+
+# SPM build artifacts
+.build/
+
+# Xcode user-specific data
+Run.xcodeproj/xcuserdata/
+Run.xcodeproj/project.xcworkspace/xcuserdata/
+
+# SPM-generated Xcode workspace
+.swiftpm/
+
+# Build output
+exports/
+*.app/
+*.dSYM/
+*.xcarchive/
+*.pkg
+*.dmg
+*.zip
+DerivedData/
+xcodebuild.log
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Signing material and secrets
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+AuthKey_*.p8
+.env
+.env.*
