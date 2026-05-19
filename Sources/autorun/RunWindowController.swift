@@ -5,7 +5,6 @@ final class RunWindowController: NSWindowController {
     private let history = HistoryStore.shared
     private var runView: RunViewProxy?
 
-    private static let windowWidthKey = "runWindowWidth"
     private static let defaultWidth: CGFloat = 420
     private static let windowHeight: CGFloat = 165
 
@@ -22,11 +21,11 @@ final class RunWindowController: NSWindowController {
     }
 
     init() {
-        let savedWidth = UserDefaults.standard.object(forKey: Self.windowWidthKey) as? CGFloat ?? Self.defaultWidth
+        let savedWidth = AppSettings.shared.runWindowWidth
 
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: savedWidth, height: Self.windowHeight),
-            styleMask: [.titled, .closable, .resizable],
+            styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -69,6 +68,32 @@ final class RunWindowController: NSWindowController {
             hostingView.trailingAnchor.constraint(equalTo: container.trailingAnchor)
         ])
         window.contentView = container
+
+        applyWindowStyle()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(applyWindowStyle),
+            name: AppSettings.appearanceSettingsChanged,
+            object: nil
+        )
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func applyWindowStyle() {
+        guard let window else { return }
+        let settings = AppSettings.shared
+        window.appearance = settings.appearanceMode.nsAppearance
+
+        if settings.opaqueWindowEnabled {
+            window.backgroundColor = .clear
+            window.isOpaque = false
+        } else {
+            window.backgroundColor = .windowBackgroundColor
+        }
+
     }
 
     required init?(coder: NSCoder) { nil }
@@ -102,7 +127,7 @@ final class RunWindowController: NSWindowController {
 extension RunWindowController: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         if let width = window?.frame.size.width {
-            UserDefaults.standard.set(width, forKey: Self.windowWidthKey)
+            AppSettings.shared.runWindowWidth = width
         }
     }
 }

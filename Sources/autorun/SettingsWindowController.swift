@@ -12,8 +12,6 @@ final class SettingsWindowController: NSWindowController {
     }
 
     init() {
-        let hostingController = NSHostingController(rootView: SettingsView())
-
         let window = NSWindow(
             contentRect: .zero,
             styleMask: [.titled, .closable],
@@ -24,11 +22,40 @@ final class SettingsWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
-        window.contentViewController = hostingController
         window.center()
 
         super.init(window: window)
         window.delegate = self
+
+        let hostingView = NSHostingView(rootView: SettingsView())
+        hostingView.translatesAutoresizingMaskIntoConstraints = false
+
+        let container = NSView()
+        container.addSubview(hostingView)
+        NSLayoutConstraint.activate([
+            hostingView.topAnchor.constraint(equalTo: container.topAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            hostingView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+        ])
+        window.contentView = container
+        window.setContentSize(hostingView.fittingSize)
+
+        applyWindowStyle()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(applyWindowStyle),
+            name: AppSettings.appearanceSettingsChanged,
+            object: nil
+        )
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func applyWindowStyle() {
+        window?.appearance = AppSettings.shared.appearanceMode.nsAppearance
     }
 
     required init?(coder: NSCoder) { nil }
