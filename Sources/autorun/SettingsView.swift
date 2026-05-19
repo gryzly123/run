@@ -7,18 +7,24 @@ struct SettingsView: View {
         Form {
             Section("General") {
                 Toggle("Launch at login", isOn: $settings.launchOnLogin)
+                Toggle("Pre-fill last command", isOn: $settings.prefillLastCommand)
                 historyLimitRow
             }
             Section("Launch Modes") {
                 modeToggle(
                     label: "URL",
-                    description: "Open http/https/ftp links in the default browser",
+                    description: "Open HTTP/HTTPS/FTP links in the default browser",
                     isOn: $settings.urlModeEnabled
                 )
                 modeToggle(
                     label: "File",
-                    description: "Open files and applications by path or name",
+                    description: "Open files by absolute or relative path",
                     isOn: $settings.fileModeEnabled
+                )
+                modeToggle(
+                    label: "Application",
+                    description: "Launch apps by name from /Applications and ~/Applications. Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
+                    isOn: $settings.appModeEnabled
                 )
                 modeToggle(
                     label: "Directory",

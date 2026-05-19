@@ -31,17 +31,15 @@ struct CommandDispatcher {
             return
         }
 
-        if settings.fileModeEnabled {
-            if FileManager.default.fileExists(atPath: expanded) {
-                NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
-                return
-            }
+        if settings.fileModeEnabled, FileManager.default.fileExists(atPath: expanded) {
+            NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
+            return
+        }
 
-            if let appURL = findApp(named: trimmed) {
-                let config = NSWorkspace.OpenConfiguration()
-                NSWorkspace.shared.openApplication(at: appURL, configuration: config)
-                return
-            }
+        if settings.appModeEnabled, let appURL = findApp(named: trimmed) {
+            let config = NSWorkspace.OpenConfiguration()
+            NSWorkspace.shared.openApplication(at: appURL, configuration: config)
+            return
         }
 
         guard settings.shellModeEnabled else {
