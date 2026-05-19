@@ -45,10 +45,15 @@ struct RunView: View {
     }
 
     private var descriptionText: some View {
-        Text("Type the name of a program, folder, document, or Internet resource, and macOS will open it for you.")
-            .font(.system(size: 12))
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "macwindow.badge.plus")
+                .font(.system(size: 30))
+                .foregroundStyle(.primary)
+            Text("Type the name of a program, folder, document, or Internet resource, and macOS will open it for you.")
+                .font(.system(size: 12))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private var openRow: some View {
