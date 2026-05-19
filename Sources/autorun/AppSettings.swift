@@ -2,6 +2,18 @@ import Foundation
 import Observation
 import ServiceManagement
 
+struct CommandAlias: Codable, Identifiable {
+    var id: UUID
+    var alias: String
+    var target: String
+
+    init(id: UUID = UUID(), alias: String, target: String) {
+        self.id = id
+        self.alias = alias
+        self.target = target
+    }
+}
+
 @Observable
 final class AppSettings {
     static let shared = AppSettings()
@@ -41,6 +53,10 @@ final class AppSettings {
         didSet { UserDefaults.standard.set(prefillLastCommand, forKey: Keys.prefillLastCommand) }
     }
 
+    var aliases: [CommandAlias] {
+        willSet { saveAliases(newValue) }
+    }
+
     private enum Keys {
         static let historyLimit = "historyLimit"
         static let urlModeEnabled = "urlModeEnabled"
@@ -49,7 +65,12 @@ final class AppSettings {
         static let directoryModeEnabled = "directoryModeEnabled"
         static let shellModeEnabled = "shellModeEnabled"
         static let prefillLastCommand = "prefillLastCommand"
+        static let aliases = "aliases"
     }
+
+    private static let defaultAliases: [CommandAlias] = [
+        CommandAlias(alias: "calc", target: "Calculator.app")
+    ]
 
     private init() {
         let defaults = UserDefaults.standard
@@ -61,6 +82,19 @@ final class AppSettings {
         directoryModeEnabled = defaults.object(forKey: Keys.directoryModeEnabled) as? Bool ?? true
         shellModeEnabled = defaults.object(forKey: Keys.shellModeEnabled) as? Bool ?? false
         prefillLastCommand = defaults.object(forKey: Keys.prefillLastCommand) as? Bool ?? true
+
+        if let data = defaults.data(forKey: Keys.aliases),
+           let decoded = try? JSONDecoder().decode([CommandAlias].self, from: data) {
+            aliases = decoded
+        } else {
+            aliases = Self.defaultAliases
+        }
+    }
+
+    private func saveAliases(_ value: [CommandAlias]) {
+        if let data = try? JSONEncoder().encode(value) {
+            UserDefaults.standard.set(data, forKey: Keys.aliases)
+        }
     }
 
     private func applyLaunchOnLogin() {
