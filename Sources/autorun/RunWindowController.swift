@@ -34,6 +34,8 @@ final class RunWindowController: NSWindowController {
         window.title = "Run"
         window.minSize = NSSize(width: Self.defaultWidth, height: Self.windowHeight)
         window.maxSize = NSSize(width: 800, height: Self.windowHeight)
+        window.standardWindowButton(.miniaturizeButton)?.isHidden = true
+        window.standardWindowButton(.zoomButton)?.isHidden = true
         window.isReleasedWhenClosed = false
         // participatesInCycle: visible in Mission Control, DockDoor, Cmd-Tab
         window.collectionBehavior = [.managed, .participatesInCycle]
