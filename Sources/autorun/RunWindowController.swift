@@ -5,7 +5,9 @@ final class RunWindowController: NSWindowController {
     private let history = HistoryStore.shared
     private var runView: RunViewProxy?
 
+    private static let minWidth: CGFloat = 380
     private static let defaultWidth: CGFloat = 420
+    private static let maxWidth: CGFloat = 800
     private static let windowHeight: CGFloat = 165
 
     static func makeAndShow() -> RunWindowController {
@@ -31,8 +33,8 @@ final class RunWindowController: NSWindowController {
         )
 
         window.title = "Run"
-        window.minSize = NSSize(width: Self.defaultWidth, height: Self.windowHeight)
-        window.maxSize = NSSize(width: 800, height: Self.windowHeight)
+        window.minSize = NSSize(width: Self.minWidth, height: Self.windowHeight)
+        window.maxSize = NSSize(width: Self.maxWidth, height: Self.windowHeight)
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
         window.isReleasedWhenClosed = false
@@ -55,20 +57,9 @@ final class RunWindowController: NSWindowController {
             onBrowse: { [weak self] in self?.browse() }
         )
 
-        // The container is the actual contentView — its size is locked to the window frame.
-        // NSHostingView is constrained to fill the container so SwiftUI never drives window size.
-        let container = NSView()
         let hostingView = NSHostingView(rootView: rootView)
         hostingView.sizingOptions = []
-        hostingView.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(hostingView)
-        NSLayoutConstraint.activate([
-            hostingView.topAnchor.constraint(equalTo: container.topAnchor),
-            hostingView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            hostingView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            hostingView.trailingAnchor.constraint(equalTo: container.trailingAnchor)
-        ])
-        window.contentView = container
+        window.contentView = hostingView
 
         applyWindowStyle()
         NotificationCenter.default.addObserver(
@@ -126,6 +117,13 @@ final class RunWindowController: NSWindowController {
 }
 
 extension RunWindowController: NSWindowDelegate {
+    func windowWillResize(_ sender: NSWindow, to frameSize: NSSize) -> NSSize {
+        NSSize(
+            width: min(max(frameSize.width, Self.minWidth), Self.maxWidth),
+            height: frameSize.height
+        )
+    }
+
     func windowWillClose(_ notification: Notification) {
         if let width = window?.frame.size.width {
             AppSettings.shared.runWindowWidth = width
