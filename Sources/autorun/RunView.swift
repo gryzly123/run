@@ -29,7 +29,7 @@ struct RunView: View {
     }
 
     private var descriptionText: some View {
-        Text("Type the name of a program, folder, document, or Internet resource, and Windows will open it for you.")
+        Text("Type the name of a program, folder, document, or Internet resource, and macOS will open it for you.")
             .font(.system(size: 12))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,6 +56,14 @@ struct RunView: View {
 
     private var buttonRow: some View {
         HStack(spacing: 8) {
+            Button {
+                NSApp.sendAction(#selector(AppDelegate.openSettings), to: nil, from: nil)
+            } label: {
+                Image(systemName: "gear")
+            }
+            .buttonStyle(.borderless)
+            .foregroundStyle(.secondary)
+            .help("Settings")
             Spacer()
             Button("OK") { runCommand() }
                 .keyboardShortcut(.defaultAction)

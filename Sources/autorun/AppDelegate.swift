@@ -3,6 +3,7 @@ import Carbon
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: RunWindowController?
+    private var settingsWindowController: SettingsWindowController?
     private var hotKeyRef: EventHotKeyRef?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -24,6 +25,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowController = RunWindowController.makeAndShow()
     }
 
+
+    @objc func openSettings() {
+        if let existing = settingsWindowController, existing.window?.isVisible == true {
+            NSApp.activate(ignoringOtherApps: true)
+            existing.window?.makeKeyAndOrderFront(nil)
+            return
+        }
+        settingsWindowController = SettingsWindowController.makeAndShow()
+    }
 
     private func registerGlobalHotKey() {
         var hotKeyID = EventHotKeyID()

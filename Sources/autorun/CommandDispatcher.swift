@@ -17,28 +17,35 @@ struct CommandDispatcher {
 
     static func run(_ input: String) throws {
         let trimmed = input.trimmingCharacters(in: .whitespaces)
+        let settings = AppSettings.shared
 
-        if let url = webURL(from: trimmed) {
+        if settings.urlModeEnabled, let url = webURL(from: trimmed) {
             NSWorkspace.shared.open(url)
             return
         }
 
         let expanded = NSString(string: trimmed).expandingTildeInPath
 
-        if isDirectory(expanded) {
+        if settings.directoryModeEnabled, isDirectory(expanded) {
             NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
             return
         }
 
-        if FileManager.default.fileExists(atPath: expanded) {
-            NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
-            return
+        if settings.fileModeEnabled {
+            if FileManager.default.fileExists(atPath: expanded) {
+                NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
+                return
+            }
+
+            if let appURL = findApp(named: trimmed) {
+                let config = NSWorkspace.OpenConfiguration()
+                NSWorkspace.shared.openApplication(at: appURL, configuration: config)
+                return
+            }
         }
 
-        if let appURL = findApp(named: trimmed) {
-            let config = NSWorkspace.OpenConfiguration()
-            NSWorkspace.shared.openApplication(at: appURL, configuration: config)
-            return
+        guard settings.shellModeEnabled else {
+            throw DispatchError.notFound(trimmed)
         }
 
         try runInShell(trimmed)
