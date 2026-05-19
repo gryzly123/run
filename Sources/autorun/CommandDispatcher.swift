@@ -18,13 +18,14 @@ struct CommandDispatcher {
     static func run(_ input: String) throws {
         let trimmed = input.trimmingCharacters(in: .whitespaces)
         let settings = AppSettings.shared
+        let command = resolveAlias(trimmed, using: settings)
 
-        if settings.urlModeEnabled, let url = webURL(from: trimmed) {
+        if settings.urlModeEnabled, let url = webURL(from: command) {
             NSWorkspace.shared.open(url)
             return
         }
 
-        let expanded = NSString(string: trimmed).expandingTildeInPath
+        let expanded = NSString(string: command).expandingTildeInPath
 
         if settings.directoryModeEnabled, isDirectory(expanded) {
             NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
@@ -36,17 +37,21 @@ struct CommandDispatcher {
             return
         }
 
-        if settings.appModeEnabled, let appURL = findApp(named: trimmed) {
+        if settings.appModeEnabled, let appURL = findApp(named: command) {
             let config = NSWorkspace.OpenConfiguration()
             NSWorkspace.shared.openApplication(at: appURL, configuration: config)
             return
         }
 
         guard settings.shellModeEnabled else {
-            throw DispatchError.notFound(trimmed)
+            throw DispatchError.notFound(command)
         }
 
-        try runInShell(trimmed)
+        try runInShell(command)
+    }
+
+    private static func resolveAlias(_ input: String, using settings: AppSettings) -> String {
+        settings.aliases.first { $0.alias == input }?.target ?? input
     }
 
     private static func webURL(from input: String) -> URL? {
@@ -73,6 +78,7 @@ struct CommandDispatcher {
 
     private static func findApp(named name: String) -> URL? {
         let normalized = name
+            .replacingOccurrences(of: ".app", with: "", options: .caseInsensitive)
             .replacingOccurrences(of: " ", with: "")
             .lowercased()
 

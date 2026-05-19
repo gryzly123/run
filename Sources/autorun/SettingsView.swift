@@ -10,6 +10,9 @@ struct SettingsView: View {
                 Toggle("Pre-fill last command", isOn: $settings.prefillLastCommand)
                 historyLimitRow
             }
+            Section("Aliases") {
+                AliasesTableView(aliases: $settings.aliases)
+            }
             Section("Launch Modes") {
                 modeToggle(
                     label: "URL",
