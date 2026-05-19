@@ -5,19 +5,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: RunWindowController?
     private var settingsWindowController: SettingsWindowController?
     private var hotKeyRef: EventHotKeyRef?
-
-    func applicationWillFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        NSWindow.allowsAutomaticWindowTabbing = false
-    }
+    private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        configureMenuBar()
+        setupStatusItem()
         registerGlobalHotKey()
-        showRunWindow()
     }
 
-    func showRunWindow() {
+    private func setupStatusItem() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        if let button = item.button {
+            button.image = NSImage(systemSymbolName: "macwindow.badge.plus", accessibilityDescription: "Run")
+        }
+
+        let showItem = NSMenuItem(title: "Show", action: #selector(showRunWindow), keyEquivalent: "r")
+        showItem.keyEquivalentModifierMask = .control
+        showItem.image = NSImage(systemSymbolName: "macwindow.badge.plus", accessibilityDescription: nil)
+
+        let menu = NSMenu()
+        menu.addItem(showItem)
+        menu.addItem(withTitle: "Settings", action: #selector(openSettings), keyEquivalent: "")
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        item.menu = menu
+
+        statusItem = item
+    }
+
+    @objc func showRunWindow() {
         if let existing = windowController, existing.window?.isVisible == true {
             NSApp.activate(ignoringOtherApps: true)
             existing.window?.makeKeyAndOrderFront(nil)
@@ -27,7 +42,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowController = RunWindowController.makeAndShow()
     }
 
-
     @objc func openSettings() {
         if let existing = settingsWindowController, existing.window?.isVisible == true {
             NSApp.activate(ignoringOtherApps: true)
@@ -35,27 +49,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         settingsWindowController = SettingsWindowController.makeAndShow()
-    }
-
-    private func configureMenuBar() {
-        guard let mainMenu = NSApp.mainMenu else { return }
-
-        if let viewItem = mainMenu.item(withTitle: "View") {
-            mainMenu.removeItem(viewItem)
-        }
-
-        guard mainMenu.item(withTitle: "Edit") == nil else { return }
-
-        let editMenu = NSMenu(title: "Edit")
-        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        editMenu.addItem(.separator())
-        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-
-        let editItem = NSMenuItem(title: "Edit", action: nil, keyEquivalent: "")
-        editItem.submenu = editMenu
-        mainMenu.insertItem(editItem, at: 1)
     }
 
     private func registerGlobalHotKey() {
