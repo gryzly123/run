@@ -1,5 +1,4 @@
 import AppKit
-import Foundation
 
 enum DispatchError: Error {
     case notFound(String)
@@ -16,9 +15,8 @@ struct CommandDispatcher {
     ]
 
     static func run(_ input: String) throws {
-        let trimmed = input.trimmingCharacters(in: .whitespaces)
         let settings = AppSettings.shared
-        let command = resolveAlias(trimmed, using: settings)
+        let command = resolveAlias(input, using: settings)
 
         if settings.urlModeEnabled, let url = webURL(from: command) {
             NSWorkspace.shared.open(url)
