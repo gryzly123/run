@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 import SwiftUI
 
 final class RunWindowController: NSWindowController {
@@ -6,7 +7,6 @@ final class RunWindowController: NSWindowController {
     private var runView: RunViewProxy?
 
     private static let minWidth: CGFloat = 380
-    private static let defaultWidth: CGFloat = 420
     private static let maxWidth: CGFloat = 800
     private static let windowHeight: CGFloat = 165
 
@@ -15,7 +15,7 @@ final class RunWindowController: NSWindowController {
         if AppSettings.shared.prefillLastCommand, let last = HistoryStore.shared.entries.first {
             controller.runView?.command = last
         }
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         controller.showWindow(nil)
         controller.focusInput()
         return controller
@@ -67,10 +67,6 @@ final class RunWindowController: NSWindowController {
             name: AppSettings.appearanceSettingsChanged,
             object: nil
         )
-    }
-
-    deinit {
-        NotificationCenter.default.removeObserver(self)
     }
 
     @objc private func applyWindowStyle() {
@@ -131,9 +127,10 @@ extension RunWindowController: NSWindowDelegate {
     }
 }
 
-final class RunViewProxy: ObservableObject {
-    @Published var focusTrigger: Int = 0
-    @Published var command: String = ""
+@Observable
+final class RunViewProxy {
+    var focusTrigger: Int = 0
+    var command: String = ""
 
     func triggerFocus() {
         DispatchQueue.main.async { self.focusTrigger += 1 }
@@ -145,7 +142,7 @@ final class RunViewProxy: ObservableObject {
 }
 
 private struct RunViewContainer: View {
-    @ObservedObject var proxy: RunViewProxy
+    @Bindable var proxy: RunViewProxy
     let history: HistoryStore
     var onRun: (String) -> Void
     var onCancel: () -> Void

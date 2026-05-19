@@ -5,7 +5,7 @@ final class SettingsWindowController: NSWindowController {
 
     static func makeAndShow() -> SettingsWindowController {
         let controller = SettingsWindowController()
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         controller.showWindow(nil)
         return controller
     }
@@ -37,10 +37,6 @@ final class SettingsWindowController: NSWindowController {
             name: AppSettings.appearanceSettingsChanged,
             object: nil
         )
-    }
-
-    deinit {
-        NotificationCenter.default.removeObserver(self)
     }
 
     @objc private func applyWindowStyle() {
