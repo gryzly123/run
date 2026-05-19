@@ -1,5 +1,4 @@
 import AppKit
-import Foundation
 import Observation
 import ServiceManagement
 
@@ -32,6 +31,16 @@ struct CommandAlias: Codable, Identifiable {
         self.id = id
         self.alias = alias
         self.target = target
+    }
+
+    var isFullyEmpty: Bool {
+        alias.trimmingCharacters(in: .whitespaces).isEmpty &&
+        target.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    var isIncomplete: Bool {
+        alias.trimmingCharacters(in: .whitespaces).isEmpty !=
+        target.trimmingCharacters(in: .whitespaces).isEmpty
     }
 }
 

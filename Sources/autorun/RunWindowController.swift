@@ -17,7 +17,6 @@ final class RunWindowController: NSWindowController {
         }
         NSApp.activate(ignoringOtherApps: true)
         controller.showWindow(nil)
-        controller.window?.makeKeyAndOrderFront(nil)
         controller.focusInput()
         return controller
     }

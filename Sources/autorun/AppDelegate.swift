@@ -34,8 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func showRunWindow() {
         if let existing = windowController, existing.window?.isVisible == true {
-            NSApp.activate(ignoringOtherApps: true)
-            existing.window?.makeKeyAndOrderFront(nil)
+            bringToFront(existing.window)
             existing.focusInput()
             return
         }
@@ -44,11 +43,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func openSettings() {
         if let existing = settingsWindowController, existing.window?.isVisible == true {
-            NSApp.activate(ignoringOtherApps: true)
-            existing.window?.makeKeyAndOrderFront(nil)
+            bringToFront(existing.window)
             return
         }
         settingsWindowController = SettingsWindowController.makeAndShow()
+    }
+
+    private func bringToFront(_ window: NSWindow?) {
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
     }
 
     private func registerGlobalHotKey() {
