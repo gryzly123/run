@@ -12,8 +12,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         registerGlobalHotKey()
         showRunWindow()
-        // Replace SwiftUI's generated menus after it has had a chance to install them.
-        DispatchQueue.main.async { self.setupMinimalMenuBar() }
     }
 
     func showRunWindow() {
@@ -26,52 +24,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowController = RunWindowController.makeAndShow()
     }
 
-    private func setupMinimalMenuBar() {
-        let mainMenu = NSMenu()
-
-        let appMenuItem = NSMenuItem()
-        mainMenu.addItem(appMenuItem)
-
-        let appMenu = NSMenu()
-        appMenuItem.submenu = appMenu
-
-        appMenu.addItem(NSMenuItem(
-            title: "About Run",
-            action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
-            keyEquivalent: ""
-        ))
-        appMenu.addItem(.separator())
-
-        let hideItem = NSMenuItem(
-            title: "Hide Run",
-            action: #selector(NSApplication.hide(_:)),
-            keyEquivalent: "h"
-        )
-        appMenu.addItem(hideItem)
-
-        let hideOthersItem = NSMenuItem(
-            title: "Hide Others",
-            action: #selector(NSApplication.hideOtherApplications(_:)),
-            keyEquivalent: "h"
-        )
-        hideOthersItem.keyEquivalentModifierMask = [.command, .option]
-        appMenu.addItem(hideOthersItem)
-
-        appMenu.addItem(NSMenuItem(
-            title: "Show All",
-            action: #selector(NSApplication.unhideAllApplications(_:)),
-            keyEquivalent: ""
-        ))
-        appMenu.addItem(.separator())
-
-        appMenu.addItem(NSMenuItem(
-            title: "Quit Run",
-            action: #selector(NSApplication.terminate(_:)),
-            keyEquivalent: "q"
-        ))
-
-        NSApp.mainMenu = mainMenu
-    }
 
     private func registerGlobalHotKey() {
         var hotKeyID = EventHotKeyID()

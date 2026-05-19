@@ -10,5 +10,6 @@ struct RunApp: App {
         Settings {
             EmptyView()
         }
+        .commandsRemoved()
     }
 }
