@@ -59,6 +59,7 @@ final class RunWindowController: NSWindowController {
         // NSHostingView is constrained to fill the container so SwiftUI never drives window size.
         let container = NSView()
         let hostingView = NSHostingView(rootView: rootView)
+        hostingView.sizingOptions = []
         hostingView.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(hostingView)
         NSLayoutConstraint.activate([
