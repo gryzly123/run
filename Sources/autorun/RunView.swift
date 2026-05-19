@@ -25,8 +25,6 @@ struct RunView: View {
 
     private var settings: AppSettings { .shared }
 
-    private var glassEnabled: Bool { settings.opaqueWindowEnabled }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             descriptionText
@@ -35,7 +33,7 @@ struct RunView: View {
             buttonRow
         }
         .padding(EdgeInsets(top: 16, leading: 16, bottom: 12, trailing: 16))
-        .background(glassEnabled ? AnyView(VibrancyBackground()) : AnyView(EmptyView()))
+        .background(settings.vibrancyEnabled ? AnyView(VibrancyBackground()) : AnyView(EmptyView()))
         .onChange(of: focusTrigger) { _, _ in
             focusComboBox()
         }

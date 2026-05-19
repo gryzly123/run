@@ -79,11 +79,12 @@ final class RunWindowController: NSWindowController {
         let settings = AppSettings.shared
         window.appearance = settings.appearanceMode.nsAppearance
 
-        if settings.opaqueWindowEnabled {
+        if settings.vibrancyEnabled {
             window.backgroundColor = .clear
             window.isOpaque = false
         } else {
             window.backgroundColor = .windowBackgroundColor
+            window.isOpaque = true
         }
 
     }

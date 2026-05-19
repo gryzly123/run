@@ -82,9 +82,9 @@ final class AppSettings {
         didSet { UserDefaults.standard.set(runWindowWidth, forKey: Keys.runWindowWidth) }
     }
 
-    var opaqueWindowEnabled: Bool {
+    var vibrancyEnabled: Bool {
         didSet {
-            UserDefaults.standard.set(opaqueWindowEnabled, forKey: Keys.opaqueWindowEnabled)
+            UserDefaults.standard.set(vibrancyEnabled, forKey: Keys.vibrancyEnabled)
             NotificationCenter.default.post(name: AppSettings.appearanceSettingsChanged, object: nil)
         }
     }
@@ -108,7 +108,7 @@ final class AppSettings {
         static let prefillLastCommand = "prefillLastCommand"
         static let aliases = "aliases"
         static let runWindowWidth = "runWindowWidth"
-        static let opaqueWindowEnabled = "opaqueWindowEnabled"
+        static let vibrancyEnabled = "vibrancyEnabled"
         static let appearanceMode = "appearanceMode"
     }
 
@@ -127,7 +127,7 @@ final class AppSettings {
         shellModeEnabled = defaults.object(forKey: Keys.shellModeEnabled) as? Bool ?? false
         prefillLastCommand = defaults.object(forKey: Keys.prefillLastCommand) as? Bool ?? true
         runWindowWidth = defaults.object(forKey: Keys.runWindowWidth) as? CGFloat ?? 420
-        opaqueWindowEnabled = defaults.object(forKey: Keys.opaqueWindowEnabled) as? Bool ?? false
+        vibrancyEnabled = defaults.object(forKey: Keys.vibrancyEnabled) as? Bool ?? false
         appearanceMode = AppearanceMode(rawValue: defaults.string(forKey: Keys.appearanceMode) ?? "") ?? .system
 
         if let data = defaults.data(forKey: Keys.aliases),
