@@ -17,7 +17,7 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                opaqueWindowToggle
+                vibrancyToggle
             }
             Section("Aliases") {
                 AliasesTableView(aliases: $settings.aliases)
@@ -55,8 +55,8 @@ struct SettingsView: View {
         .fixedSize()
     }
 
-    private var opaqueWindowToggle: some View {
-        Toggle("Opaque Window", isOn: $settings.opaqueWindowEnabled)
+    private var vibrancyToggle: some View {
+        Toggle("Vibrancy", isOn: $settings.vibrancyEnabled)
     }
 
     private var historyLimitRow: some View {
