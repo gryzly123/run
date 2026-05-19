@@ -1,6 +1,17 @@
 import AppKit
 import SwiftUI
 
+private struct VibrancyBackground: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .hudWindow
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
+    }
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
+}
+
 struct RunView: View {
     @Binding var command: String
 
@@ -12,6 +23,10 @@ struct RunView: View {
 
     @State private var comboBoxRef: NSComboBox?
 
+    private var settings: AppSettings { .shared }
+
+    private var glassEnabled: Bool { settings.opaqueWindowEnabled }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             descriptionText
@@ -20,6 +35,7 @@ struct RunView: View {
             buttonRow
         }
         .padding(EdgeInsets(top: 16, leading: 16, bottom: 12, trailing: 16))
+        .background(glassEnabled ? AnyView(VibrancyBackground()) : AnyView(EmptyView()))
         .onChange(of: focusTrigger) { _, _ in
             focusComboBox()
         }

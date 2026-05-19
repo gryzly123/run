@@ -10,6 +10,15 @@ struct SettingsView: View {
                 Toggle("Pre-fill last command", isOn: $settings.prefillLastCommand)
                 historyLimitRow
             }
+            Section("Appearance") {
+                Picker("Mode", selection: $settings.appearanceMode) {
+                    ForEach(AppearanceMode.allCases, id: \.self) { mode in
+                        Text(mode.localizedName).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                opaqueWindowToggle
+            }
             Section("Aliases") {
                 AliasesTableView(aliases: $settings.aliases)
             }
@@ -44,6 +53,10 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 400)
         .fixedSize()
+    }
+
+    private var opaqueWindowToggle: some View {
+        Toggle("Opaque Window", isOn: $settings.opaqueWindowEnabled)
     }
 
     private var historyLimitRow: some View {

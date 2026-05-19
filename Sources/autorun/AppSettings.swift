@@ -1,6 +1,27 @@
+import AppKit
 import Foundation
 import Observation
 import ServiceManagement
+
+enum AppearanceMode: String, CaseIterable, Codable {
+    case system, light, dark
+
+    var localizedName: String {
+        switch self {
+        case .system: "System"
+        case .light:  "Light"
+        case .dark:   "Dark"
+        }
+    }
+
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .system: nil
+        case .light:  NSAppearance(named: .aqua)
+        case .dark:   NSAppearance(named: .darkAqua)
+        }
+    }
+}
 
 struct CommandAlias: Codable, Identifiable {
     var id: UUID
@@ -57,6 +78,26 @@ final class AppSettings {
         willSet { saveAliases(newValue) }
     }
 
+    var runWindowWidth: CGFloat {
+        didSet { UserDefaults.standard.set(runWindowWidth, forKey: Keys.runWindowWidth) }
+    }
+
+    var opaqueWindowEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(opaqueWindowEnabled, forKey: Keys.opaqueWindowEnabled)
+            NotificationCenter.default.post(name: AppSettings.appearanceSettingsChanged, object: nil)
+        }
+    }
+
+    var appearanceMode: AppearanceMode {
+        didSet {
+            UserDefaults.standard.set(appearanceMode.rawValue, forKey: Keys.appearanceMode)
+            NotificationCenter.default.post(name: AppSettings.appearanceSettingsChanged, object: nil)
+        }
+    }
+
+    static let appearanceSettingsChanged = Notification.Name("AppSettings.appearanceSettingsChanged")
+
     private enum Keys {
         static let historyLimit = "historyLimit"
         static let urlModeEnabled = "urlModeEnabled"
@@ -66,6 +107,9 @@ final class AppSettings {
         static let shellModeEnabled = "shellModeEnabled"
         static let prefillLastCommand = "prefillLastCommand"
         static let aliases = "aliases"
+        static let runWindowWidth = "runWindowWidth"
+        static let opaqueWindowEnabled = "opaqueWindowEnabled"
+        static let appearanceMode = "appearanceMode"
     }
 
     private static let defaultAliases: [CommandAlias] = [
@@ -82,6 +126,9 @@ final class AppSettings {
         directoryModeEnabled = defaults.object(forKey: Keys.directoryModeEnabled) as? Bool ?? true
         shellModeEnabled = defaults.object(forKey: Keys.shellModeEnabled) as? Bool ?? false
         prefillLastCommand = defaults.object(forKey: Keys.prefillLastCommand) as? Bool ?? true
+        runWindowWidth = defaults.object(forKey: Keys.runWindowWidth) as? CGFloat ?? 420
+        opaqueWindowEnabled = defaults.object(forKey: Keys.opaqueWindowEnabled) as? Bool ?? false
+        appearanceMode = AppearanceMode(rawValue: defaults.string(forKey: Keys.appearanceMode) ?? "") ?? .system
 
         if let data = defaults.data(forKey: Keys.aliases),
            let decoded = try? JSONDecoder().decode([CommandAlias].self, from: data) {
