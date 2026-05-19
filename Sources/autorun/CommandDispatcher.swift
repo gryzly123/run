@@ -11,7 +11,7 @@ struct CommandDispatcher {
         "/Applications/Utilities",
         "/System/Applications",
         "/System/Applications/Utilities",
-        NSString("~/Applications").expandingTildeInPath
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path,
     ]
 
     static func run(_ input: String) throws {
@@ -23,7 +23,7 @@ struct CommandDispatcher {
             return
         }
 
-        let expanded = NSString(string: command).expandingTildeInPath
+        let expanded = command.expandingTildeInPath
 
         if settings.directoryModeEnabled, isAbsolutePath(command), isDirectory(expanded) {
             NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
@@ -59,7 +59,7 @@ struct CommandDispatcher {
         }
 
         let bareHostPattern = #"^[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?(\.[a-zA-Z]{2,})+(:[0-9]+)?(/.*)?$"#
-        if let _ = input.range(of: bareHostPattern, options: .regularExpression),
+        if input.range(of: bareHostPattern, options: .regularExpression) != nil,
            !input.contains(" "),
            let url = URL(string: "https://\(input)") {
             return url
@@ -111,4 +111,8 @@ struct CommandDispatcher {
             throw DispatchError.launchFailed(command, error)
         }
     }
+}
+
+private extension String {
+    var expandingTildeInPath: String { (self as NSString).expandingTildeInPath }
 }
