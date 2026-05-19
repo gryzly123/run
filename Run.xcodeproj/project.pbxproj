@@ -14,6 +14,10 @@
 		AAAAAA000000000000000025 /* ComboBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000015 /* ComboBoxView.swift */; };
 		AAAAAA000000000000000026 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000016 /* HistoryStore.swift */; };
 		AAAAAA000000000000000027 /* CommandDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000017 /* CommandDispatcher.swift */; };
+		AAAAAA000000000000000028 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000018 /* AppSettings.swift */; };
+		AAAAAA000000000000000029 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000019 /* SettingsView.swift */; };
+		AAAAAA00000000000000002A /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001A /* SettingsWindowController.swift */; };
+		AAAAAA00000000000000002B /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001B /* ServiceManagement.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -26,6 +30,10 @@
 		AAAAAA000000000000000015 /* ComboBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComboBoxView.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000016 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000017 /* CommandDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandDispatcher.swift; sourceTree = "<group>"; };
+		AAAAAA000000000000000018 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		AAAAAA000000000000000019 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AAAAAA00000000000000001A /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		AAAAAA00000000000000001B /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -33,6 +41,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAAAAA00000000000000002B /* ServiceManagement.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -44,6 +53,7 @@
 			children = (
 				AAAAAA000000000000000010 /* Info.plist */,
 				AAAAAA000000000000000003 /* Sources */,
+				AAAAAA00000000000000001C /* Frameworks */,
 				AAAAAA000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -58,6 +68,9 @@
 				AAAAAA000000000000000015 /* ComboBoxView.swift */,
 				AAAAAA000000000000000016 /* HistoryStore.swift */,
 				AAAAAA000000000000000017 /* CommandDispatcher.swift */,
+				AAAAAA000000000000000018 /* AppSettings.swift */,
+				AAAAAA000000000000000019 /* SettingsView.swift */,
+				AAAAAA00000000000000001A /* SettingsWindowController.swift */,
 			);
 			name = Sources;
 			path = Sources/autorun;
@@ -69,6 +82,14 @@
 				AAAAAA000000000000000005 /* Run.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AAAAAA00000000000000001C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAA00000000000000001B /* ServiceManagement.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -146,6 +167,9 @@
 				AAAAAA000000000000000025 /* ComboBoxView.swift in Sources */,
 				AAAAAA000000000000000026 /* HistoryStore.swift in Sources */,
 				AAAAAA000000000000000027 /* CommandDispatcher.swift in Sources */,
+				AAAAAA000000000000000028 /* AppSettings.swift in Sources */,
+				AAAAAA000000000000000029 /* SettingsView.swift in Sources */,
+				AAAAAA00000000000000002A /* SettingsWindowController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

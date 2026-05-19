@@ -1,0 +1,73 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @Bindable private var settings = AppSettings.shared
+
+    var body: some View {
+        Form {
+            Section("General") {
+                Toggle("Launch at login", isOn: $settings.launchOnLogin)
+                historyLimitRow
+            }
+            Section("Launch Modes") {
+                modeToggle(
+                    label: "URL",
+                    description: "Open http/https/ftp links in the default browser",
+                    isOn: $settings.urlModeEnabled
+                )
+                modeToggle(
+                    label: "File",
+                    description: "Open files and applications by path or name",
+                    isOn: $settings.fileModeEnabled
+                )
+                modeToggle(
+                    label: "Directory",
+                    description: "Open folders in Finder",
+                    isOn: $settings.directoryModeEnabled
+                )
+                modeToggle(
+                    label: "Shell",
+                    description: "Execute arbitrary shell commands via /bin/zsh",
+                    isOn: $settings.shellModeEnabled
+                )
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 400)
+        .fixedSize()
+    }
+
+    private var historyLimitRow: some View {
+        HStack {
+            Text("Command history")
+            Spacer()
+            TextField("", value: clampedHistoryLimit, format: .number)
+                .frame(width: 56)
+                .multilineTextAlignment(.trailing)
+            Stepper("", value: clampedHistoryLimit, in: 0...999)
+                .labelsHidden()
+        }
+    }
+
+    private func modeToggle(label: String, description: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+                Text(description)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var clampedHistoryLimit: Binding<Int> {
+        Binding(
+            get: { settings.historyLimit },
+            set: { settings.historyLimit = min(max($0, 0), 999) }
+        )
+    }
+}
+
+#Preview {
+    SettingsView()
+}

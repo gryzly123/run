@@ -7,7 +7,10 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "autorun",
-            path: "Sources/autorun"
+            path: "Sources/autorun",
+            linkerSettings: [
+                .linkedFramework("ServiceManagement")
+            ]
         )
     ]
 )
