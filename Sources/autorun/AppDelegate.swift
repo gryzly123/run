@@ -8,9 +8,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        NSWindow.allowsAutomaticWindowTabbing = false
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        configureMenuBar()
         registerGlobalHotKey()
         showRunWindow()
     }
@@ -33,6 +35,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         settingsWindowController = SettingsWindowController.makeAndShow()
+    }
+
+    private func configureMenuBar() {
+        guard let mainMenu = NSApp.mainMenu else { return }
+
+        if let viewItem = mainMenu.item(withTitle: "View") {
+            mainMenu.removeItem(viewItem)
+        }
+
+        guard mainMenu.item(withTitle: "Edit") == nil else { return }
+
+        let editMenu = NSMenu(title: "Edit")
+        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(.separator())
+        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+
+        let editItem = NSMenuItem(title: "Edit", action: nil, keyEquivalent: "")
+        editItem.submenu = editMenu
+        mainMenu.insertItem(editItem, at: 1)
     }
 
     private func registerGlobalHotKey() {

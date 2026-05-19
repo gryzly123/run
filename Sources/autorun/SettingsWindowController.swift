@@ -22,6 +22,8 @@ final class SettingsWindowController: NSWindowController {
         )
         window.title = "Settings"
         window.isReleasedWhenClosed = false
+        window.standardWindowButton(.miniaturizeButton)?.isHidden = true
+        window.standardWindowButton(.zoomButton)?.isHidden = true
         window.contentViewController = hostingController
         window.center()
 
