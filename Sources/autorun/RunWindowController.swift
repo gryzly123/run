@@ -11,6 +11,9 @@ final class RunWindowController: NSWindowController {
 
     static func makeAndShow() -> RunWindowController {
         let controller = RunWindowController()
+        if AppSettings.shared.prefillLastCommand, let last = HistoryStore.shared.entries.first {
+            controller.runView?.command = last
+        }
         NSApp.activate(ignoringOtherApps: true)
         controller.showWindow(nil)
         controller.window?.makeKeyAndOrderFront(nil)

@@ -14,7 +14,7 @@ struct RunApp: App {
         .commandsRemoved()
         .commands {
             CommandGroup(replacing: .appSettings) {
-                Button("Settings…") {
+                Button("Settings") {
                     NSApp.sendAction(#selector(AppDelegate.openSettings), to: nil, from: nil)
                 }
                 .keyboardShortcut(",", modifiers: .command)

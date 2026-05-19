@@ -86,6 +86,7 @@ struct RunView: View {
         guard let ref = comboBoxRef else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             ref.window?.makeFirstResponder(ref)
+            ref.currentEditor()?.selectAll(nil)
         }
     }
 }
