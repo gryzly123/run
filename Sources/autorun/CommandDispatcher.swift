@@ -27,12 +27,12 @@ struct CommandDispatcher {
 
         let expanded = NSString(string: command).expandingTildeInPath
 
-        if settings.directoryModeEnabled, isDirectory(expanded) {
+        if settings.directoryModeEnabled, isAbsolutePath(command), isDirectory(expanded) {
             NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
             return
         }
 
-        if settings.fileModeEnabled, FileManager.default.fileExists(atPath: expanded) {
+        if settings.fileModeEnabled, isAbsolutePath(command), FileManager.default.fileExists(atPath: expanded) {
             NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
             return
         }
@@ -68,6 +68,10 @@ struct CommandDispatcher {
         }
 
         return nil
+    }
+
+    private static func isAbsolutePath(_ path: String) -> Bool {
+        path.hasPrefix("/") || path.hasPrefix("~")
     }
 
     private static func isDirectory(_ path: String) -> Bool {

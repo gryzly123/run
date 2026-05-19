@@ -30,7 +30,7 @@ struct SettingsView: View {
                 )
                 modeToggle(
                     label: "File",
-                    description: "Open files by absolute or relative path",
+                    description: "Open files. Paths must be absolute (starting with / or ~)",
                     isOn: $settings.fileModeEnabled
                 )
                 modeToggle(
@@ -40,7 +40,7 @@ struct SettingsView: View {
                 )
                 modeToggle(
                     label: "Directory",
-                    description: "Open folders in Finder",
+                    description: "Open folders. Paths must be absolute (starting with / or ~)",
                     isOn: $settings.directoryModeEnabled
                 )
                 modeToggle(
