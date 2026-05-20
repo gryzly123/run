@@ -49,7 +49,29 @@ struct CommandDispatcher {
     }
 
     private static func resolveAlias(_ input: String, using settings: AppSettings) -> String {
-        settings.aliases.first { $0.alias == input }?.target ?? input
+        if let exact = settings.aliases.first(where: { $0.alias == input }) {
+            return exact.target
+        }
+        for alias in settings.aliases {
+            if let resolved = regexResolve(input: input, pattern: alias.alias, target: alias.target) {
+                return resolved
+            }
+        }
+        return input
+    }
+
+    private static func regexResolve(input: String, pattern: String, target: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+        let fullRange = NSRange(input.startIndex..., in: input)
+        guard let match = regex.firstMatch(in: input, range: fullRange),
+              NSEqualRanges(match.range, fullRange) else { return nil }
+
+        var result = target
+        for i in 1..<match.numberOfRanges {
+            guard let captureRange = Range(match.range(at: i), in: input) else { continue }
+            result = result.replacingOccurrences(of: "{\(i)}", with: String(input[captureRange]))
+        }
+        return result
     }
 
     private static func webURL(from input: String) -> URL? {
