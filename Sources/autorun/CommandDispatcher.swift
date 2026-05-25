@@ -18,26 +18,26 @@ struct CommandDispatcher {
         let settings = AppSettings.shared
         let command = resolveAlias(input, using: settings)
 
-        if settings.urlModeEnabled, let url = webURL(from: command) {
-            NSWorkspace.shared.open(url)
+        let expanded = command.expandingTildeInPath
+
+        if settings.appModeEnabled, let appURL = findApp(named: command) {
+            let config = NSWorkspace.OpenConfiguration()
+            NSWorkspace.shared.openApplication(at: appURL, configuration: config)
             return
         }
 
-        let expanded = command.expandingTildeInPath
+        if settings.fileModeEnabled, isAbsolutePath(command), FileManager.default.fileExists(atPath: expanded), !isDirectory(expanded) {
+            NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
+            return
+        }
 
         if settings.directoryModeEnabled, isAbsolutePath(command), isDirectory(expanded) {
             NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
             return
         }
 
-        if settings.fileModeEnabled, isAbsolutePath(command), FileManager.default.fileExists(atPath: expanded) {
-            NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
-            return
-        }
-
-        if settings.appModeEnabled, let appURL = findApp(named: command) {
-            let config = NSWorkspace.OpenConfiguration()
-            NSWorkspace.shared.openApplication(at: appURL, configuration: config)
+        if settings.urlModeEnabled, let url = webURL(from: command) {
+            NSWorkspace.shared.open(url)
             return
         }
 
