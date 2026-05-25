@@ -24,9 +24,9 @@ struct SettingsView: View {
             }
             Section("Launch Modes") {
                 modeToggle(
-                    label: "URL",
-                    description: "Open HTTP/HTTPS/FTP links in the default browser",
-                    isOn: $settings.urlModeEnabled
+                    label: "Application",
+                    description: "Launch apps by name from /Applications and ~/Applications. Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
+                    isOn: $settings.appModeEnabled
                 )
                 modeToggle(
                     label: "File",
@@ -34,14 +34,14 @@ struct SettingsView: View {
                     isOn: $settings.fileModeEnabled
                 )
                 modeToggle(
-                    label: "Application",
-                    description: "Launch apps by name from /Applications and ~/Applications. Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
-                    isOn: $settings.appModeEnabled
-                )
-                modeToggle(
                     label: "Directory",
                     description: "Open folders. Paths must be absolute (starting with / or ~)",
                     isOn: $settings.directoryModeEnabled
+                )
+                modeToggle(
+                    label: "URL",
+                    description: "Open HTTP/HTTPS/FTP links in the default browser",
+                    isOn: $settings.urlModeEnabled
                 )
                 modeToggle(
                     label: "Shell",
