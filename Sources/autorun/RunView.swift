@@ -21,8 +21,6 @@ struct RunView: View {
     var onBrowse: () -> Void
     var focusTrigger: Int
 
-    @State private var comboBoxRef: NSComboBox?
-
     private var settings: AppSettings { .shared }
 
     var body: some View {
@@ -34,12 +32,6 @@ struct RunView: View {
         }
         .padding(EdgeInsets(top: 16, leading: 16, bottom: 12, trailing: 16))
         .background(settings.vibrancyEnabled ? AnyView(VibrancyBackground()) : AnyView(EmptyView()))
-        .onChange(of: focusTrigger) { _, _ in
-            focusComboBox()
-        }
-        .onAppear {
-            focusComboBox()
-        }
     }
 
     private var descriptionText: some View {
@@ -60,17 +52,22 @@ struct RunView: View {
                 .font(.system(size: 13))
                 .frame(width: 44, alignment: .trailing)
 
-            ComboBoxView(
+            RunCommandField(
                 text: $command,
                 items: history.entries,
-                onCommit: runCommand,
-                onViewCreated: { ref in
-                    comboBoxRef = ref
-                    focusComboBox()
-                }
+                visibleSuggestionLimit: settings.visibleSuggestionLimit,
+                boldSuggestionCompletion: settings.boldSuggestionCompletion,
+                suggestionEllipsisMode: settings.suggestionEllipsisMode,
+                fileModeEnabled: settings.fileModeEnabled,
+                directoryModeEnabled: settings.directoryModeEnabled,
+                focusTrigger: focusTrigger,
+                onRemoveHistory: history.remove,
+                onSubmit: runCommand
             )
             .frame(height: 22)
+            .zIndex(1)
         }
+        .zIndex(1)
     }
 
     private var buttonRow: some View {
@@ -99,14 +96,6 @@ struct RunView: View {
         let trimmed = command.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
         onRun(trimmed)
-    }
-
-    private func focusComboBox() {
-        guard let ref = comboBoxRef else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-            ref.window?.makeFirstResponder(ref)
-            ref.currentEditor()?.selectAll(nil)
-        }
     }
 }
 
