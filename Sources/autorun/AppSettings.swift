@@ -22,6 +22,26 @@ enum AppearanceMode: String, CaseIterable, Codable {
     }
 }
 
+enum SuggestionEllipsisMode: String, CaseIterable, Codable {
+    case beginning, middle, end
+
+    var localizedName: String {
+        switch self {
+        case .beginning: "Start"
+        case .middle:    "Middle"
+        case .end:       "End"
+        }
+    }
+
+    var nsLineBreakMode: NSLineBreakMode {
+        switch self {
+        case .beginning: .byTruncatingHead
+        case .middle:    .byTruncatingMiddle
+        case .end:       .byTruncatingTail
+        }
+    }
+}
+
 struct CommandAlias: Codable, Identifiable {
     var id: UUID
     var alias: String
@@ -57,6 +77,18 @@ final class AppSettings {
             UserDefaults.standard.set(historyLimit, forKey: Keys.historyLimit)
             HistoryStore.shared.trim(to: historyLimit)
         }
+    }
+
+    var visibleSuggestionLimit: Int {
+        didSet { UserDefaults.standard.set(visibleSuggestionLimit, forKey: Keys.visibleSuggestionLimit) }
+    }
+
+    var boldSuggestionCompletion: Bool {
+        didSet { UserDefaults.standard.set(boldSuggestionCompletion, forKey: Keys.boldSuggestionCompletion) }
+    }
+
+    var suggestionEllipsisMode: SuggestionEllipsisMode {
+        didSet { UserDefaults.standard.set(suggestionEllipsisMode.rawValue, forKey: Keys.suggestionEllipsisMode) }
     }
 
     var urlModeEnabled: Bool {
@@ -109,6 +141,9 @@ final class AppSettings {
 
     private enum Keys {
         static let historyLimit = "historyLimit"
+        static let visibleSuggestionLimit = "visibleSuggestionLimit"
+        static let boldSuggestionCompletion = "boldSuggestionCompletion"
+        static let suggestionEllipsisMode = "suggestionEllipsisMode"
         static let urlModeEnabled = "urlModeEnabled"
         static let fileModeEnabled = "fileModeEnabled"
         static let appModeEnabled = "appModeEnabled"
@@ -129,6 +164,9 @@ final class AppSettings {
         let defaults = UserDefaults.standard
         launchOnLogin = SMAppService.mainApp.status == .enabled
         historyLimit = defaults.object(forKey: Keys.historyLimit) as? Int ?? 30
+        visibleSuggestionLimit = defaults.object(forKey: Keys.visibleSuggestionLimit) as? Int ?? 7
+        boldSuggestionCompletion = defaults.object(forKey: Keys.boldSuggestionCompletion) as? Bool ?? true
+        suggestionEllipsisMode = SuggestionEllipsisMode(rawValue: defaults.string(forKey: Keys.suggestionEllipsisMode) ?? "") ?? .middle
         urlModeEnabled = defaults.object(forKey: Keys.urlModeEnabled) as? Bool ?? true
         fileModeEnabled = defaults.object(forKey: Keys.fileModeEnabled) as? Bool ?? true
         appModeEnabled = defaults.object(forKey: Keys.appModeEnabled) as? Bool ?? true
