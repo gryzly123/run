@@ -58,6 +58,7 @@ struct RunView: View {
                 suggestionEllipsisMode: settings.suggestionEllipsisMode,
                 fileModeEnabled: settings.fileModeEnabled,
                 directoryModeEnabled: settings.directoryModeEnabled,
+                hiddenFileSuggestionMode: settings.hiddenFileSuggestionMode,
                 focusTrigger: proxy.focusTrigger,
                 onRemoveHistory: history.remove,
                 onPreviewTextChange: proxy.setPreviewCommand,
