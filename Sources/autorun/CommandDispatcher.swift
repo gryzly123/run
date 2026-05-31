@@ -46,10 +46,11 @@ struct CommandDispatcher {
     }
 
     private static func resolveAlias(_ input: String, using settings: AppSettings) -> String {
-        if let exact = settings.aliases.first(where: { $0.alias == input }) {
+        let aliases = settings.aliases.filter(\.isValid)
+        if let exact = aliases.first(where: { $0.alias == input }) {
             return exact.target
         }
-        for alias in settings.aliases {
+        for alias in aliases {
             if let resolved = regexResolve(input: input, pattern: alias.alias, target: alias.target) {
                 return resolved
             }

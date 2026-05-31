@@ -2,26 +2,21 @@ import SwiftUI
 
 struct AliasesTableView: View {
     @Binding var aliases: [CommandAlias]
-    @State private var selectedID: UUID?
+    @State private var selectedID: Set<UUID> = []
 
     var body: some View {
         VStack(spacing: 0) {
-            List(selection: $selectedID) {
-                ForEach($aliases) { $alias in
-                    HStack(spacing: 6) {
-                        TextField("Alias", text: $alias.alias)
-                            .frame(maxWidth: .infinity)
-                        Image(systemName: "arrow.right")
-                            .foregroundStyle(.secondary)
-                            .imageScale(.small)
-                        TextField("Target", text: $alias.target)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .tag($alias.wrappedValue.id)
+            Table($aliases, selection: $selectedID) {
+                TableColumn("Alias") { $alias in
+                    TextField("", text: $alias.alias)
                 }
+                .width(ideal: 200)
+                TableColumn("Target") { $alias in
+                    TextField("", text: $alias.target)
+                }
+                .width(ideal: 580)
             }
-            .listStyle(.plain)
-            .frame(minHeight: 80)
+            .frame(minHeight: 80, maxHeight: 380)
 
             Divider()
 
@@ -51,7 +46,7 @@ struct AliasesTableView: View {
                     .frame(width: 26, height: 22)
             }
             .buttonStyle(.borderless)
-            .disabled(selectedID == nil)
+            .disabled(selectedID.isEmpty)
 
             Spacer()
         }
@@ -63,12 +58,11 @@ struct AliasesTableView: View {
     private func addAlias() {
         let newAlias = CommandAlias(alias: "", target: "")
         aliases.append(newAlias)
-        selectedID = newAlias.id
+        selectedID = [newAlias.id]
     }
 
     private func deleteSelected() {
-        guard let id = selectedID else { return }
-        aliases.removeAll { $0.id == id }
-        selectedID = nil
+        aliases.removeAll { selectedID.contains($0.id) }
+        selectedID = []
     }
 }
