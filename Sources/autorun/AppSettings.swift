@@ -87,45 +87,45 @@ final class AppSettings {
 
     var historyLimit: Int {
         didSet {
-            UserDefaults.standard.set(historyLimit, forKey: Keys.historyLimit)
+            save(historyLimit, forKey: Keys.historyLimit)
             HistoryStore.shared.trim(to: historyLimit)
         }
     }
 
     var visibleSuggestionLimit: Int {
-        didSet { UserDefaults.standard.set(visibleSuggestionLimit, forKey: Keys.visibleSuggestionLimit) }
+        didSet { save(visibleSuggestionLimit, forKey: Keys.visibleSuggestionLimit) }
     }
 
     var boldSuggestionCompletion: Bool {
-        didSet { UserDefaults.standard.set(boldSuggestionCompletion, forKey: Keys.boldSuggestionCompletion) }
+        didSet { save(boldSuggestionCompletion, forKey: Keys.boldSuggestionCompletion) }
     }
 
     var suggestionEllipsisMode: SuggestionEllipsisMode {
-        didSet { UserDefaults.standard.set(suggestionEllipsisMode.rawValue, forKey: Keys.suggestionEllipsisMode) }
+        didSet { save(suggestionEllipsisMode.rawValue, forKey: Keys.suggestionEllipsisMode) }
     }
 
     var urlModeEnabled: Bool {
-        didSet { UserDefaults.standard.set(urlModeEnabled, forKey: Keys.urlModeEnabled) }
+        didSet { save(urlModeEnabled, forKey: Keys.urlModeEnabled) }
     }
 
     var fileModeEnabled: Bool {
-        didSet { UserDefaults.standard.set(fileModeEnabled, forKey: Keys.fileModeEnabled) }
+        didSet { save(fileModeEnabled, forKey: Keys.fileModeEnabled) }
     }
 
     var appModeEnabled: Bool {
-        didSet { UserDefaults.standard.set(appModeEnabled, forKey: Keys.appModeEnabled) }
+        didSet { save(appModeEnabled, forKey: Keys.appModeEnabled) }
     }
 
     var directoryModeEnabled: Bool {
-        didSet { UserDefaults.standard.set(directoryModeEnabled, forKey: Keys.directoryModeEnabled) }
+        didSet { save(directoryModeEnabled, forKey: Keys.directoryModeEnabled) }
     }
 
     var shellModeEnabled: Bool {
-        didSet { UserDefaults.standard.set(shellModeEnabled, forKey: Keys.shellModeEnabled) }
+        didSet { save(shellModeEnabled, forKey: Keys.shellModeEnabled) }
     }
 
     var prefillLastCommand: Bool {
-        didSet { UserDefaults.standard.set(prefillLastCommand, forKey: Keys.prefillLastCommand) }
+        didSet { save(prefillLastCommand, forKey: Keys.prefillLastCommand) }
     }
 
     var aliases: [CommandAlias] {
@@ -133,20 +133,20 @@ final class AppSettings {
     }
 
     var runWindowWidth: CGFloat {
-        didSet { UserDefaults.standard.set(runWindowWidth, forKey: Keys.runWindowWidth) }
+        didSet { save(runWindowWidth, forKey: Keys.runWindowWidth) }
     }
 
     var vibrancyEnabled: Bool {
         didSet {
-            UserDefaults.standard.set(vibrancyEnabled, forKey: Keys.vibrancyEnabled)
-            NotificationCenter.default.post(name: AppSettings.appearanceSettingsChanged, object: nil)
+            save(vibrancyEnabled, forKey: Keys.vibrancyEnabled)
+            notifyAppearanceChanged()
         }
     }
 
     var appearanceMode: AppearanceMode {
         didSet {
-            UserDefaults.standard.set(appearanceMode.rawValue, forKey: Keys.appearanceMode)
-            NotificationCenter.default.post(name: AppSettings.appearanceSettingsChanged, object: nil)
+            save(appearanceMode.rawValue, forKey: Keys.appearanceMode)
+            notifyAppearanceChanged()
         }
     }
 
@@ -176,26 +176,24 @@ final class AppSettings {
     private init() {
         let defaults = UserDefaults.standard
         launchOnLogin = SMAppService.mainApp.status == .enabled
-        historyLimit = defaults.object(forKey: Keys.historyLimit) as? Int ?? 30
-        visibleSuggestionLimit = defaults.object(forKey: Keys.visibleSuggestionLimit) as? Int ?? 7
-        boldSuggestionCompletion = defaults.object(forKey: Keys.boldSuggestionCompletion) as? Bool ?? true
-        suggestionEllipsisMode = SuggestionEllipsisMode(rawValue: defaults.string(forKey: Keys.suggestionEllipsisMode) ?? "") ?? .middle
-        urlModeEnabled = defaults.object(forKey: Keys.urlModeEnabled) as? Bool ?? true
-        fileModeEnabled = defaults.object(forKey: Keys.fileModeEnabled) as? Bool ?? true
-        appModeEnabled = defaults.object(forKey: Keys.appModeEnabled) as? Bool ?? true
-        directoryModeEnabled = defaults.object(forKey: Keys.directoryModeEnabled) as? Bool ?? true
-        shellModeEnabled = defaults.object(forKey: Keys.shellModeEnabled) as? Bool ?? false
-        prefillLastCommand = defaults.object(forKey: Keys.prefillLastCommand) as? Bool ?? true
-        runWindowWidth = defaults.object(forKey: Keys.runWindowWidth) as? CGFloat ?? 420
-        vibrancyEnabled = defaults.object(forKey: Keys.vibrancyEnabled) as? Bool ?? false
-        appearanceMode = AppearanceMode(rawValue: defaults.string(forKey: Keys.appearanceMode) ?? "") ?? .system
+        historyLimit = defaults.value(forKey: Keys.historyLimit, default: 30)
+        visibleSuggestionLimit = defaults.value(forKey: Keys.visibleSuggestionLimit, default: 7)
+        boldSuggestionCompletion = defaults.value(forKey: Keys.boldSuggestionCompletion, default: true)
+        suggestionEllipsisMode = defaults.value(forKey: Keys.suggestionEllipsisMode, default: .middle)
+        urlModeEnabled = defaults.value(forKey: Keys.urlModeEnabled, default: true)
+        fileModeEnabled = defaults.value(forKey: Keys.fileModeEnabled, default: true)
+        appModeEnabled = defaults.value(forKey: Keys.appModeEnabled, default: true)
+        directoryModeEnabled = defaults.value(forKey: Keys.directoryModeEnabled, default: true)
+        shellModeEnabled = defaults.value(forKey: Keys.shellModeEnabled, default: false)
+        prefillLastCommand = defaults.value(forKey: Keys.prefillLastCommand, default: true)
+        runWindowWidth = defaults.value(forKey: Keys.runWindowWidth, default: 420)
+        vibrancyEnabled = defaults.value(forKey: Keys.vibrancyEnabled, default: false)
+        appearanceMode = defaults.value(forKey: Keys.appearanceMode, default: .system)
+        aliases = defaults.decoded([CommandAlias].self, forKey: Keys.aliases, default: Self.defaultAliases)
+    }
 
-        if let data = defaults.data(forKey: Keys.aliases),
-           let decoded = try? JSONDecoder().decode([CommandAlias].self, from: data) {
-            aliases = decoded
-        } else {
-            aliases = Self.defaultAliases
-        }
+    private func save(_ value: Any, forKey key: String) {
+        UserDefaults.standard.set(value, forKey: key)
     }
 
     private func saveAliases(_ value: [CommandAlias]) {
@@ -204,11 +202,33 @@ final class AppSettings {
         }
     }
 
+    private func notifyAppearanceChanged() {
+        NotificationCenter.default.post(name: AppSettings.appearanceSettingsChanged, object: nil)
+    }
+
     private func applyLaunchOnLogin() {
         if launchOnLogin {
             try? SMAppService.mainApp.register()
         } else {
             try? SMAppService.mainApp.unregister()
         }
+    }
+}
+
+private extension UserDefaults {
+    func value<T>(forKey key: String, default defaultValue: T) -> T {
+        object(forKey: key) as? T ?? defaultValue
+    }
+
+    func value<T: RawRepresentable>(forKey key: String, default defaultValue: T) -> T where T.RawValue == String {
+        string(forKey: key).flatMap(T.init(rawValue:)) ?? defaultValue
+    }
+
+    func decoded<T: Decodable>(_ type: T.Type, forKey key: String, default defaultValue: T) -> T {
+        guard let data = data(forKey: key),
+              let decoded = try? JSONDecoder().decode(type, from: data) else {
+            return defaultValue
+        }
+        return decoded
     }
 }

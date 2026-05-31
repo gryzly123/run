@@ -21,19 +21,16 @@ struct CommandDispatcher {
         let expanded = command.expandingTildeInPath
 
         if settings.appModeEnabled, let appURL = findApp(named: command) {
-            let config = NSWorkspace.OpenConfiguration()
-            NSWorkspace.shared.openApplication(at: appURL, configuration: config)
+            NSWorkspace.shared.open(appURL)
             return
         }
 
-        if settings.fileModeEnabled, isAbsolutePath(command), FileManager.default.fileExists(atPath: expanded), !isDirectory(expanded) {
-            NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
-            return
-        }
-
-        if settings.directoryModeEnabled, isAbsolutePath(command), isDirectory(expanded) {
-            NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
-            return
+        if RunPath.isAbsolute(command), FileManager.default.fileExists(atPath: expanded) {
+            let isDirectory = RunPath.isDirectory(expanded)
+            if isDirectory ? settings.directoryModeEnabled : settings.fileModeEnabled {
+                NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
+                return
+            }
         }
 
         if settings.urlModeEnabled, let url = webURL(from: command) {
@@ -90,16 +87,6 @@ struct CommandDispatcher {
         return nil
     }
 
-    private static func isAbsolutePath(_ path: String) -> Bool {
-        path.hasPrefix("/") || path.hasPrefix("~")
-    }
-
-    private static func isDirectory(_ path: String) -> Bool {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { return false }
-        return isDir.boolValue
-    }
-
     private static func findApp(named name: String) -> URL? {
         let normalized = name
             .replacingOccurrences(of: ".app", with: "", options: .caseInsensitive)
@@ -133,8 +120,4 @@ struct CommandDispatcher {
             throw DispatchError.launchFailed(command, error)
         }
     }
-}
-
-private extension String {
-    var expandingTildeInPath: String { (self as NSString).expandingTildeInPath }
 }
