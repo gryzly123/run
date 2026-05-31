@@ -72,9 +72,7 @@ struct RunView: View {
 
     private var buttonRow: some View {
         HStack(spacing: 8) {
-            Button {
-                NSApp.sendAction(#selector(AppDelegate.openSettings), to: nil, from: nil)
-            } label: {
+            SettingsLink {
                 Image(systemName: "gear")
             }
             .buttonStyle(.borderless)

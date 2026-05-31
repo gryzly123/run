@@ -3,7 +3,6 @@ import Carbon
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: RunWindowController?
-    private var settingsWindowController: SettingsWindowController?
     private var hotKeyRef: EventHotKeyRef?
     private var statusItem: NSStatusItem?
 
@@ -48,11 +47,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func openSettings() {
-        if let existing = settingsWindowController, existing.window?.isVisible == true {
-            bringToFront(existing.window)
-            return
-        }
-        settingsWindowController = SettingsWindowController.makeAndShow()
+        NSApp.activate()
+        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
     }
 
     private func bringToFront(_ window: NSWindow?) {

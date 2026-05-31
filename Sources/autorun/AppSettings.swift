@@ -1,6 +1,7 @@
 import AppKit
 import Observation
 import ServiceManagement
+import SwiftUI
 
 enum AppearanceMode: String, CaseIterable, Codable {
     case system, light, dark
@@ -18,6 +19,18 @@ enum AppearanceMode: String, CaseIterable, Codable {
         case .system: nil
         case .light:  NSAppearance(named: .aqua)
         case .dark:   NSAppearance(named: .darkAqua)
+        }
+    }
+
+    var resolvedColorScheme: ColorScheme {
+        switch self {
+        case .system:
+            let appearance = NSApp.effectiveAppearance
+            return appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? .dark : .light
+        case .light:
+            return .light
+        case .dark:
+            return .dark
         }
     }
 }
