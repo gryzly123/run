@@ -11,6 +11,7 @@ struct RunCommandField: NSViewRepresentable {
     let directoryModeEnabled: Bool
     let focusTrigger: Int
     var onRemoveHistory: (String) -> Void
+    var onPreviewTextChange: (String) -> Void
     var onSubmit: () -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -26,6 +27,7 @@ struct RunCommandField: NSViewRepresentable {
         let view = CommandFieldView()
         view.onTextChange = { context.coordinator.text = $0 }
         view.onRemoveHistory = { context.coordinator.onRemoveHistory($0) }
+        view.onPreviewTextChange = onPreviewTextChange
         view.onSubmit = { context.coordinator.onSubmit() }
         view.configure(
             text: text,
@@ -53,6 +55,7 @@ struct RunCommandField: NSViewRepresentable {
             directoryModeEnabled: directoryModeEnabled
         )
         view.onRemoveHistory = { context.coordinator.onRemoveHistory($0) }
+        view.onPreviewTextChange = onPreviewTextChange
         view.onSubmit = { context.coordinator.onSubmit() }
 
         if context.coordinator.focusTrigger != focusTrigger {
@@ -84,6 +87,7 @@ struct RunCommandField: NSViewRepresentable {
 final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelegate {
     var onTextChange: (String) -> Void = { _ in }
     var onRemoveHistory: (String) -> Void = { _ in }
+    var onPreviewTextChange: (String) -> Void = { _ in }
     var onSubmit: () -> Void = {}
 
     private let textField = NSTextField()
@@ -373,6 +377,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private func runSelectedSuggestion() -> Bool {
         guard let suggestion = popup.selectedSuggestion else { return false }
         previewSuggestion(suggestion)
+        commitVisibleText()
         popup.hide()
         onSubmit()
         return true
@@ -380,6 +385,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     private func acceptSuggestion(_ suggestion: CommandSuggestion) {
         previewSuggestion(suggestion)
+        commitVisibleText()
         popup.hide()
         focus(selectAll: false)
     }
@@ -387,10 +393,14 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private func previewSuggestion(_ suggestion: CommandSuggestion) {
         guard textField.stringValue != suggestion.value else { return }
         focusRequestID += 1
-        shouldSkipNextConfigureRefresh = true
         textField.stringValue = suggestion.value
-        onTextChange(suggestion.value)
+        onPreviewTextChange(suggestion.value)
         placeInsertionPointAtEnd()
+    }
+
+    private func commitVisibleText() {
+        shouldSkipNextConfigureRefresh = true
+        onTextChange(textField.stringValue)
     }
 
     private func placeInsertionPointAtEnd() {
@@ -414,6 +424,7 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
     private let tableView = SuggestionTableView()
     private var suggestions: [CommandSuggestion] = []
     private var currentSelectedIndex: Int?
+    private var isScrollToSelectionScheduled = false
     private var localMouseDownMonitor: Any?
     private var globalMouseDownMonitor: Any?
     private weak var anchorView: NSView?
@@ -508,7 +519,7 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
         guard suggestions.indices.contains(index) else { return }
         currentSelectedIndex = index
         tableView.selectRowIndexes(IndexSet(integer: index), byExtendingSelection: false)
-        tableView.scrollRowToVisible(index)
+        scheduleSelectionScroll()
         updateVisibleSelectionState()
     }
 
@@ -639,6 +650,20 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
             let cell = tableView.view(atColumn: 0, row: row, makeIfNecessary: false) as? SuggestionCellView
             cell?.setSelected(row == currentSelectedIndex)
             tableView.rowView(atRow: row, makeIfNecessary: false)?.needsDisplay = true
+        }
+    }
+
+    private func scheduleSelectionScroll() {
+        guard !isScrollToSelectionScheduled else { return }
+
+        isScrollToSelectionScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.isScrollToSelectionScheduled = false
+            guard let index = self.currentSelectedIndex, self.suggestions.indices.contains(index) else { return }
+            self.tableView.layoutSubtreeIfNeeded()
+            self.tableView.scrollRowToVisible(index)
+            self.updateVisibleSelectionState()
         }
     }
 

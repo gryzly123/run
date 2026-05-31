@@ -21,7 +21,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             existing.focusInput()
             return
         }
-        windowController = RunWindowController.makeAndShow()
+        windowController = RunWindowController.makeAndShow { [weak self] in
+            self?.windowController = nil
+        }
     }
 
     private func bringToFront(_ window: NSWindow?) {

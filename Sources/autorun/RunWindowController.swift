@@ -5,13 +5,15 @@ import SwiftUI
 final class RunWindowController: NSWindowController {
     private let history = HistoryStore.shared
     private var runView: RunViewProxy?
+    var onClose: (() -> Void)?
 
     private static let minWidth: CGFloat = 380
     private static let maxWidth: CGFloat = 800
     private static let windowHeight: CGFloat = 165
 
-    static func makeAndShow() -> RunWindowController {
+    static func makeAndShow(onClose: @escaping () -> Void) -> RunWindowController {
         let controller = RunWindowController()
+        controller.onClose = onClose
         if AppSettings.shared.prefillLastCommand, let last = HistoryStore.shared.entries.first {
             controller.runView?.command = last
         }
@@ -69,6 +71,11 @@ final class RunWindowController: NSWindowController {
         )
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        window?.delegate = nil
+    }
+
     @objc private func applyWindowStyle() {
         guard let window else { return }
         let settings = AppSettings.shared
@@ -124,13 +131,17 @@ extension RunWindowController: NSWindowDelegate {
         if let width = window?.frame.size.width {
             AppSettings.shared.runWindowWidth = width
         }
+        onClose?()
     }
 }
 
 @Observable
 final class RunViewProxy {
     var focusTrigger: Int = 0
-    var command: String = ""
+    var command: String = "" {
+        didSet { visibleCommand = command }
+    }
+    @ObservationIgnored var visibleCommand: String = ""
 
     func triggerFocus() {
         DispatchQueue.main.async { self.focusTrigger += 1 }
@@ -138,5 +149,13 @@ final class RunViewProxy {
 
     func setCommand(_ value: String) {
         DispatchQueue.main.async { self.command = value }
+    }
+
+    func setPreviewCommand(_ value: String) {
+        visibleCommand = value
+    }
+
+    func commitVisibleCommand(_ value: String) {
+        command = value
     }
 }

@@ -60,6 +60,7 @@ struct RunView: View {
                 directoryModeEnabled: settings.directoryModeEnabled,
                 focusTrigger: proxy.focusTrigger,
                 onRemoveHistory: history.remove,
+                onPreviewTextChange: proxy.setPreviewCommand,
                 onSubmit: runCommand
             )
             .frame(height: 22)
@@ -89,8 +90,10 @@ struct RunView: View {
     }
 
     private func runCommand() {
-        let trimmed = proxy.command.trimmingCharacters(in: .whitespaces)
+        let visibleCommand = proxy.visibleCommand
+        let trimmed = visibleCommand.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
+        proxy.commitVisibleCommand(visibleCommand)
         onRun(trimmed)
     }
 }
