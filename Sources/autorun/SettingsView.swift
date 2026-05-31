@@ -1,4 +1,72 @@
+import AppKit
 import SwiftUI
+
+private struct SettingsCloseValidator: NSViewRepresentable {
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView(frame: .zero)
+        DispatchQueue.main.async {
+            context.coordinator.configure(window: view.window)
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            context.coordinator.configure(window: nsView.window)
+        }
+    }
+
+    final class Coordinator: NSObject, NSWindowDelegate {
+        private weak var window: NSWindow?
+        private weak var previousDelegate: NSWindowDelegate?
+
+        deinit {
+            if window?.delegate === self {
+                window?.delegate = previousDelegate
+            }
+        }
+
+        func configure(window: NSWindow?) {
+            guard let window, self.window !== window || window.delegate !== self else { return }
+
+            if self.window?.delegate === self {
+                self.window?.delegate = previousDelegate
+            }
+
+            self.window = window
+            previousDelegate = window.delegate
+            window.delegate = self
+        }
+
+        func windowShouldClose(_ sender: NSWindow) -> Bool {
+            let settings = AppSettings.shared
+            settings.aliases.removeAll(where: \.isFullyEmpty)
+
+            guard settings.aliases.contains(where: \.isIncomplete) else {
+                return previousDelegate?.windowShouldClose?(sender) ?? true
+            }
+
+            let alert = NSAlert()
+            alert.messageText = "Some aliases are incomplete and will not be saved when this window closes."
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: "Close Anyway")
+            alert.addButton(withTitle: "Keep Editing")
+
+            alert.beginSheetModal(for: sender) { response in
+                if response == .alertFirstButtonReturn {
+                    settings.aliases.removeAll(where: \.isIncomplete)
+                    sender.close()
+                }
+            }
+
+            return false
+        }
+    }
+}
 
 struct SettingsView: View {
     @Bindable private var settings = AppSettings.shared
@@ -61,6 +129,8 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 400)
         .fixedSize()
+        .preferredColorScheme(settings.appearanceMode.resolvedColorScheme)
+        .background(SettingsCloseValidator())
     }
 
     private var vibrancyToggle: some View {

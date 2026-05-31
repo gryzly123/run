@@ -99,6 +99,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private var fileModeEnabled = true
     private var directoryModeEnabled = true
     private var suggestionQuery = ""
+    private var appearanceObserver: NSObjectProtocol?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -108,6 +109,30 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     required init?(coder: NSCoder) { nil }
 
     override var acceptsFirstResponder: Bool { true }
+
+    deinit {
+        if let appearanceObserver {
+            NotificationCenter.default.removeObserver(appearanceObserver)
+        }
+        popup.hide()
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil {
+            popup.hide()
+        }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        applyTheme()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyTheme()
+    }
 
     override func becomeFirstResponder() -> Bool {
         window?.makeFirstResponder(textField)
@@ -249,6 +274,31 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         addSubview(dropdownButton)
 
         popup.delegate = self
+        appearanceObserver = NotificationCenter.default.addObserver(
+            forName: AppSettings.appearanceSettingsChanged,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.applyTheme()
+        }
+        applyTheme()
+    }
+
+    private func applyTheme() {
+        layer?.backgroundColor = resolvedCGColor(.textBackgroundColor)
+        layer?.borderColor = resolvedCGColor(.separatorColor)
+        textField.textColor = .labelColor
+        textField.currentEditor()?.textColor = .labelColor
+        dropdownButton.contentTintColor = .secondaryLabelColor
+        popup.applyAppearance(from: window)
+    }
+
+    private func resolvedCGColor(_ color: NSColor) -> CGColor {
+        var resolvedColor = color.cgColor
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            resolvedColor = color.cgColor
+        }
+        return resolvedColor
     }
 
     @objc private func toggleSuggestions() {
@@ -370,6 +420,7 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
     weak var delegate: SuggestionPopupDelegate?
 
     private let window: NSWindow
+    private let contentView = NSVisualEffectView()
     private let scrollView = NSScrollView()
     private let tableView = SuggestionTableView()
     private var suggestions: [CommandSuggestion] = []
@@ -432,8 +483,15 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
         if window.parent !== parentWindow {
             parentWindow.addChildWindow(window, ordered: .above)
         }
+        applyAppearance(from: parentWindow)
         window.orderFront(nil)
         installMouseDownMonitors()
+    }
+
+    func applyAppearance(from parentWindow: NSWindow?) {
+        window.appearance = parentWindow?.effectiveAppearance ?? AppSettings.shared.appearanceMode.nsAppearance
+        contentView.layer?.borderColor = resolvedCGColor(.separatorColor)
+        tableView.reloadData()
     }
 
     func update(
@@ -486,6 +544,7 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
         currentSelectedIndex = nil
         removeMouseDownMonitors()
         window.orderOut(nil)
+        window.parent?.removeChildWindow(window)
     }
 
     func numberOfRows(in tableView: NSTableView) -> Int {
@@ -567,7 +626,6 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
         scrollView.contentInsets = NSEdgeInsets(top: 4, left: 0, bottom: 4, right: 0)
         scrollView.documentView = tableView
 
-        let contentView = NSVisualEffectView()
         contentView.material = .popover
         contentView.blendingMode = .behindWindow
         contentView.state = .active
@@ -584,6 +642,14 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
             scrollView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
         ])
         window.contentView = contentView
+    }
+
+    private func resolvedCGColor(_ color: NSColor) -> CGColor {
+        var resolvedColor = color.cgColor
+        window.effectiveAppearance.performAsCurrentDrawingAppearance {
+            resolvedColor = color.cgColor
+        }
+        return resolvedColor
     }
 
     @objc private func chooseSelectedSuggestion() {
