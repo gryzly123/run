@@ -17,18 +17,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func showRunWindow() {
         if let existing = windowController, existing.window?.isVisible == true {
-            bringToFront(existing.window)
-            existing.focusInput()
+            existing.showAndFocus()
             return
         }
         windowController = RunWindowController.makeAndShow { [weak self] in
             self?.windowController = nil
         }
-    }
-
-    private func bringToFront(_ window: NSWindow?) {
-        NSApp.activate()
-        window?.makeKeyAndOrderFront(nil)
     }
 
     private func registerGlobalHotKey() {

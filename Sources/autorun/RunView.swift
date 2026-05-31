@@ -61,7 +61,8 @@ struct RunView: View {
                 focusTrigger: proxy.focusTrigger,
                 onRemoveHistory: history.remove,
                 onPreviewTextChange: proxy.setPreviewCommand,
-                onSubmit: runCommand
+                onSubmit: runCommand,
+                onCancel: onCancel
             )
             .frame(height: 22)
             .zIndex(1)
