@@ -94,7 +94,7 @@ struct RunView: View {
         let visibleCommand = proxy.visibleCommand
         let trimmed = visibleCommand.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
-        proxy.commitVisibleCommand(visibleCommand)
+        proxy.command = visibleCommand
         onRun(trimmed)
     }
 }

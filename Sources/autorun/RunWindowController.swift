@@ -130,7 +130,7 @@ final class RunWindowController: NSWindowController {
 extension RunWindowController: NSWindowDelegate {
     func windowWillResize(_ sender: NSWindow, to frameSize: NSSize) -> NSSize {
         NSSize(
-            width: min(max(frameSize.width, Self.minWidth), Self.maxWidth),
+            width: frameSize.width.clamped(to: Self.minWidth...Self.maxWidth),
             height: frameSize.height
         )
     }
@@ -161,9 +161,5 @@ final class RunViewProxy {
 
     func setPreviewCommand(_ value: String) {
         visibleCommand = value
-    }
-
-    func commitVisibleCommand(_ value: String) {
-        command = value
     }
 }
