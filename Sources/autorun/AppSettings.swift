@@ -81,6 +81,8 @@ struct CommandAlias: Codable, Identifiable {
         alias.trimmingCharacters(in: .whitespaces).isEmpty !=
         target.trimmingCharacters(in: .whitespaces).isEmpty
     }
+
+    var isValid: Bool { !isFullyEmpty && !isIncomplete }
 }
 
 @Observable
@@ -209,7 +211,7 @@ final class AppSettings {
     }
 
     private func saveAliases(_ value: [CommandAlias]) {
-        if let data = try? JSONEncoder().encode(value) {
+        if let data = try? JSONEncoder().encode(value.filter(\.isValid)) {
             UserDefaults.standard.set(data, forKey: Keys.aliases)
         }
     }
