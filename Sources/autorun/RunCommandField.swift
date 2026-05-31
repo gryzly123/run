@@ -13,13 +13,15 @@ struct RunCommandField: NSViewRepresentable {
     var onRemoveHistory: (String) -> Void
     var onPreviewTextChange: (String) -> Void
     var onSubmit: () -> Void
+    var onCancel: () -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
             text: $text,
             focusTrigger: focusTrigger,
             onRemoveHistory: onRemoveHistory,
-            onSubmit: onSubmit
+            onSubmit: onSubmit,
+            onCancel: onCancel
         )
     }
 
@@ -29,6 +31,7 @@ struct RunCommandField: NSViewRepresentable {
         view.onRemoveHistory = { context.coordinator.onRemoveHistory($0) }
         view.onPreviewTextChange = onPreviewTextChange
         view.onSubmit = { context.coordinator.onSubmit() }
+        view.onCancel = { context.coordinator.onCancel() }
         view.configure(
             text: text,
             history: items,
@@ -57,6 +60,7 @@ struct RunCommandField: NSViewRepresentable {
         view.onRemoveHistory = { context.coordinator.onRemoveHistory($0) }
         view.onPreviewTextChange = onPreviewTextChange
         view.onSubmit = { context.coordinator.onSubmit() }
+        view.onCancel = { context.coordinator.onCancel() }
 
         if context.coordinator.focusTrigger != focusTrigger {
             context.coordinator.focusTrigger = focusTrigger
@@ -69,17 +73,20 @@ struct RunCommandField: NSViewRepresentable {
         var focusTrigger: Int
         var onRemoveHistory: (String) -> Void
         var onSubmit: () -> Void
+        var onCancel: () -> Void
 
         init(
             text: Binding<String>,
             focusTrigger: Int,
             onRemoveHistory: @escaping (String) -> Void,
-            onSubmit: @escaping () -> Void
+            onSubmit: @escaping () -> Void,
+            onCancel: @escaping () -> Void
         ) {
             self._text = text
             self.focusTrigger = focusTrigger
             self.onRemoveHistory = onRemoveHistory
             self.onSubmit = onSubmit
+            self.onCancel = onCancel
         }
     }
 }
@@ -89,6 +96,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     var onRemoveHistory: (String) -> Void = { _ in }
     var onPreviewTextChange: (String) -> Void = { _ in }
     var onSubmit: () -> Void = {}
+    var onCancel: () -> Void = {}
 
     private let textField = NSTextField()
     private let dropdownButton = NSButton()
@@ -243,7 +251,11 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             popup.hide()
             return true
         case #selector(NSResponder.cancelOperation(_:)):
-            popup.hide()
+            if popup.isVisible {
+                popup.hide()
+            } else {
+                onCancel()
+            }
             return true
         default:
             return false

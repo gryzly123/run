@@ -17,9 +17,7 @@ final class RunWindowController: NSWindowController {
         if AppSettings.shared.prefillLastCommand, let last = HistoryStore.shared.entries.first {
             controller.runView?.command = last
         }
-        NSApp.activate()
-        controller.showWindow(nil)
-        controller.focusInput()
+        controller.showAndFocus()
         return controller
     }
 
@@ -40,7 +38,7 @@ final class RunWindowController: NSWindowController {
         window.standardWindowButton(.zoomButton)?.isHidden = true
         window.isReleasedWhenClosed = false
         // participatesInCycle: visible in Mission Control, DockDoor, Cmd-Tab
-        window.collectionBehavior = [.managed, .participatesInCycle]
+        window.collectionBehavior = [.managed, .moveToActiveSpace, .participatesInCycle]
         window.center()
 
         super.init(window: window)
@@ -95,6 +93,16 @@ final class RunWindowController: NSWindowController {
 
     func focusInput() {
         runView?.triggerFocus()
+    }
+
+    func showAndFocus() {
+        guard let window else { return }
+
+        showWindow(nil)
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+        focusInput()
     }
 
     private func execute(_ command: String) {
