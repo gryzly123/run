@@ -35,6 +35,12 @@ enum AppearanceMode: String, CaseIterable, Codable {
     }
 }
 
+enum HiddenFileSuggestionMode: String, CaseIterable, Codable {
+    case always
+    case conditional
+    case never
+}
+
 enum SuggestionEllipsisMode: String, CaseIterable, Codable {
     case beginning, middle, end
 
@@ -120,6 +126,10 @@ final class AppSettings {
         didSet { save(directoryModeEnabled, forKey: Keys.directoryModeEnabled) }
     }
 
+    var hiddenFileSuggestionMode: HiddenFileSuggestionMode {
+        didSet { save(hiddenFileSuggestionMode.rawValue, forKey: Keys.hiddenFileSuggestionMode) }
+    }
+
     var shellModeEnabled: Bool {
         didSet { save(shellModeEnabled, forKey: Keys.shellModeEnabled) }
     }
@@ -161,6 +171,7 @@ final class AppSettings {
         static let fileModeEnabled = "fileModeEnabled"
         static let appModeEnabled = "appModeEnabled"
         static let directoryModeEnabled = "directoryModeEnabled"
+        static let hiddenFileSuggestionMode = "hiddenFileSuggestionMode"
         static let shellModeEnabled = "shellModeEnabled"
         static let prefillLastCommand = "prefillLastCommand"
         static let aliases = "aliases"
@@ -184,6 +195,7 @@ final class AppSettings {
         fileModeEnabled = defaults.value(forKey: Keys.fileModeEnabled, default: true)
         appModeEnabled = defaults.value(forKey: Keys.appModeEnabled, default: true)
         directoryModeEnabled = defaults.value(forKey: Keys.directoryModeEnabled, default: true)
+        hiddenFileSuggestionMode = defaults.value(forKey: Keys.hiddenFileSuggestionMode, default: .conditional)
         shellModeEnabled = defaults.value(forKey: Keys.shellModeEnabled, default: false)
         prefillLastCommand = defaults.value(forKey: Keys.prefillLastCommand, default: true)
         runWindowWidth = defaults.value(forKey: Keys.runWindowWidth, default: 420)

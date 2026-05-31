@@ -9,6 +9,7 @@ struct RunCommandField: NSViewRepresentable {
     let suggestionEllipsisMode: SuggestionEllipsisMode
     let fileModeEnabled: Bool
     let directoryModeEnabled: Bool
+    let hiddenFileSuggestionMode: HiddenFileSuggestionMode
     let focusTrigger: Int
     var onRemoveHistory: (String) -> Void
     var onPreviewTextChange: (String) -> Void
@@ -52,7 +53,8 @@ struct RunCommandField: NSViewRepresentable {
             boldCompletion: boldSuggestionCompletion,
             ellipsisMode: suggestionEllipsisMode,
             fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled
+            directoryModeEnabled: directoryModeEnabled,
+            hiddenFileSuggestionMode: hiddenFileSuggestionMode
         )
     }
 
@@ -81,6 +83,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         var ellipsisMode: SuggestionEllipsisMode
         var fileModeEnabled: Bool
         var directoryModeEnabled: Bool
+        var hiddenFileSuggestionMode: HiddenFileSuggestionMode
     }
 
     private let textField = NSTextField()
@@ -95,6 +98,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private var suggestionEllipsisMode: SuggestionEllipsisMode = .middle
     private var fileModeEnabled = true
     private var directoryModeEnabled = true
+    private var hiddenFileSuggestionMode: HiddenFileSuggestionMode = .conditional
     private var suggestionQuery = ""
     private var appearanceObserver: NSObjectProtocol?
 
@@ -157,6 +161,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         suggestionEllipsisMode = config.ellipsisMode
         fileModeEnabled = config.fileModeEnabled
         directoryModeEnabled = config.directoryModeEnabled
+        hiddenFileSuggestionMode = config.hiddenFileSuggestionMode
         if textField.stringValue != text {
             textField.stringValue = text
         }
@@ -365,7 +370,8 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             for: suggestionQuery,
             history: history,
             fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled
+            directoryModeEnabled: directoryModeEnabled,
+            hiddenFileSuggestionMode: hiddenFileSuggestionMode
         )
         dropdownButton.isEnabled = !suggestions.isEmpty
     }
@@ -884,12 +890,14 @@ struct CommandSuggestion {
         for input: String,
         history: [String],
         fileModeEnabled: Bool,
-        directoryModeEnabled: Bool
+        directoryModeEnabled: Bool,
+        hiddenFileSuggestionMode: HiddenFileSuggestionMode
     ) -> [CommandSuggestion] {
         pathSuggestions(
             for: input,
             fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled
+            directoryModeEnabled: directoryModeEnabled,
+            hiddenFileSuggestionMode: hiddenFileSuggestionMode
         ) + historySuggestions(
             for: input,
             history: history,
@@ -917,13 +925,18 @@ struct CommandSuggestion {
     private static func pathSuggestions(
         for input: String,
         fileModeEnabled: Bool,
-        directoryModeEnabled: Bool
+        directoryModeEnabled: Bool,
+        hiddenFileSuggestionMode: HiddenFileSuggestionMode
     ) -> [CommandSuggestion] {
         guard fileModeEnabled || directoryModeEnabled else { return [] }
         guard RunPath.isPathLike(input) else { return [] }
 
         let parts = pathParts(for: input)
-        let shouldShowHidden = parts.partial.hasPrefix(".")
+        let shouldShowHidden: Bool = switch hiddenFileSuggestionMode {
+        case .always:       true
+        case .conditional:  parts.partial.hasPrefix(".")
+        case .never:        false
+        }
         let options: FileManager.DirectoryEnumerationOptions = shouldShowHidden ? [] : [.skipsHiddenFiles]
 
         guard let contents = try? FileManager.default.contentsOfDirectory(

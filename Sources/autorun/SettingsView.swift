@@ -77,6 +77,7 @@ struct SettingsView: View {
                 Toggle("Launch at login", isOn: $settings.launchOnLogin)
                 Toggle("Pre-fill last command", isOn: $settings.prefillLastCommand)
                 historyLimitRow
+                hiddenFileSuggestionsRow
             }
             Section("Appearance") {
                 Picker("Mode", selection: $settings.appearanceMode) {
@@ -111,6 +112,22 @@ struct SettingsView: View {
 
     private var historyLimitRow: some View {
         numericRow("Command history", value: clamped($settings.historyLimit, to: 0...999), range: 0...999)
+    }
+
+    private var hiddenFileSuggestionsRow: some View {
+        Picker("Hidden file suggestions", selection: $settings.hiddenFileSuggestionMode) {
+            Text("Show always").tag(HiddenFileSuggestionMode.always)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Show conditionally")
+                Text("Hidden files and directories appear only when the dot character is typed into the command text field.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .tag(HiddenFileSuggestionMode.conditional)
+            Text("Never show").tag(HiddenFileSuggestionMode.never)
+        }
+        .pickerStyle(.radioGroup)
     }
 
     private var launchModeToggles: some View {
