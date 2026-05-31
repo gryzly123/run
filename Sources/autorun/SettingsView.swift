@@ -169,7 +169,7 @@ struct SettingsView: View {
     private func clamped(_ value: Binding<Int>, to range: ClosedRange<Int>) -> Binding<Int> {
         Binding(
             get: { value.wrappedValue },
-            set: { value.wrappedValue = min(max($0, range.lowerBound), range.upperBound) }
+            set: { value.wrappedValue = $0.clamped(to: range) }
         )
     }
 }

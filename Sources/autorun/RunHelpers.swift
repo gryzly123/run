@@ -20,6 +20,12 @@ enum RunPath {
     }
 }
 
+extension Comparable {
+    func clamped(to range: ClosedRange<Self>) -> Self {
+        min(max(self, range.lowerBound), range.upperBound)
+    }
+}
+
 extension String {
     var expandingTildeInPath: String {
         (self as NSString).expandingTildeInPath

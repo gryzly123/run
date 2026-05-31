@@ -16,31 +16,12 @@ struct RunCommandField: NSViewRepresentable {
     var onCancel: () -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(
-            text: $text,
-            focusTrigger: focusTrigger,
-            onRemoveHistory: onRemoveHistory,
-            onSubmit: onSubmit,
-            onCancel: onCancel
-        )
+        Coordinator(text: $text, focusTrigger: focusTrigger)
     }
 
     func makeNSView(context: Context) -> CommandFieldView {
         let view = CommandFieldView()
-        view.onTextChange = { context.coordinator.text = $0 }
-        view.onRemoveHistory = { context.coordinator.onRemoveHistory($0) }
-        view.onPreviewTextChange = onPreviewTextChange
-        view.onSubmit = { context.coordinator.onSubmit() }
-        view.onCancel = { context.coordinator.onCancel() }
-        view.configure(
-            text: text,
-            history: items,
-            visibleSuggestionLimit: visibleSuggestionLimit,
-            boldSuggestionCompletion: boldSuggestionCompletion,
-            suggestionEllipsisMode: suggestionEllipsisMode,
-            fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled
-        )
+        apply(to: view, context: context)
         DispatchQueue.main.async {
             view.focus(selectAll: true)
         }
@@ -48,45 +29,40 @@ struct RunCommandField: NSViewRepresentable {
     }
 
     func updateNSView(_ view: CommandFieldView, context: Context) {
-        view.configure(
-            text: text,
-            history: items,
-            visibleSuggestionLimit: visibleSuggestionLimit,
-            boldSuggestionCompletion: boldSuggestionCompletion,
-            suggestionEllipsisMode: suggestionEllipsisMode,
-            fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled
-        )
-        view.onRemoveHistory = { context.coordinator.onRemoveHistory($0) }
-        view.onPreviewTextChange = onPreviewTextChange
-        view.onSubmit = { context.coordinator.onSubmit() }
-        view.onCancel = { context.coordinator.onCancel() }
-
+        apply(to: view, context: context)
         if context.coordinator.focusTrigger != focusTrigger {
             context.coordinator.focusTrigger = focusTrigger
             view.focus(selectAll: true)
         }
     }
 
+    private func apply(to view: CommandFieldView, context: Context) {
+        view.onTextChange = { context.coordinator.text = $0 }
+        view.onRemoveHistory = onRemoveHistory
+        view.onPreviewTextChange = onPreviewTextChange
+        view.onSubmit = onSubmit
+        view.onCancel = onCancel
+        view.configure(text: text, config: config)
+    }
+
+    private var config: CommandFieldView.Config {
+        CommandFieldView.Config(
+            history: items,
+            visibleSuggestionLimit: visibleSuggestionLimit,
+            boldCompletion: boldSuggestionCompletion,
+            ellipsisMode: suggestionEllipsisMode,
+            fileModeEnabled: fileModeEnabled,
+            directoryModeEnabled: directoryModeEnabled
+        )
+    }
+
     final class Coordinator {
         @Binding var text: String
         var focusTrigger: Int
-        var onRemoveHistory: (String) -> Void
-        var onSubmit: () -> Void
-        var onCancel: () -> Void
 
-        init(
-            text: Binding<String>,
-            focusTrigger: Int,
-            onRemoveHistory: @escaping (String) -> Void,
-            onSubmit: @escaping () -> Void,
-            onCancel: @escaping () -> Void
-        ) {
+        init(text: Binding<String>, focusTrigger: Int) {
             self._text = text
             self.focusTrigger = focusTrigger
-            self.onRemoveHistory = onRemoveHistory
-            self.onSubmit = onSubmit
-            self.onCancel = onCancel
         }
     }
 }
@@ -98,9 +74,18 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     var onSubmit: () -> Void = {}
     var onCancel: () -> Void = {}
 
+    struct Config {
+        var history: [String]
+        var visibleSuggestionLimit: Int
+        var boldCompletion: Bool
+        var ellipsisMode: SuggestionEllipsisMode
+        var fileModeEnabled: Bool
+        var directoryModeEnabled: Bool
+    }
+
     private let textField = NSTextField()
     private let dropdownButton = NSButton()
-    private let popup = SuggestionPopupController()
+    private var popup: SuggestionPopupController?
     private var history: [String] = []
     private var suggestions: [CommandSuggestion] = []
     private var shouldSkipNextConfigureRefresh = false
@@ -126,12 +111,12 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         if let appearanceObserver {
             NotificationCenter.default.removeObserver(appearanceObserver)
         }
-        popup.hide()
+        popup?.hide()
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         if newWindow == nil {
-            popup.hide()
+            popup?.hide()
         }
         super.viewWillMove(toWindow: newWindow)
     }
@@ -165,21 +150,13 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         updatePopupFrame()
     }
 
-    func configure(
-        text: String,
-        history: [String],
-        visibleSuggestionLimit: Int,
-        boldSuggestionCompletion: Bool,
-        suggestionEllipsisMode: SuggestionEllipsisMode,
-        fileModeEnabled: Bool,
-        directoryModeEnabled: Bool
-    ) {
-        self.history = history
-        self.visibleSuggestionLimit = min(max(visibleSuggestionLimit, 3), 20)
-        self.boldSuggestionCompletion = boldSuggestionCompletion
-        self.suggestionEllipsisMode = suggestionEllipsisMode
-        self.fileModeEnabled = fileModeEnabled
-        self.directoryModeEnabled = directoryModeEnabled
+    func configure(text: String, config: Config) {
+        history = config.history
+        visibleSuggestionLimit = config.visibleSuggestionLimit.clamped(to: 3...20)
+        boldSuggestionCompletion = config.boldCompletion
+        suggestionEllipsisMode = config.ellipsisMode
+        fileModeEnabled = config.fileModeEnabled
+        directoryModeEnabled = config.directoryModeEnabled
         if textField.stringValue != text {
             textField.stringValue = text
         }
@@ -187,7 +164,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             shouldSkipNextConfigureRefresh = false
             return
         }
-        refreshSuggestions(showIfFocused: popup.isVisible)
+        refreshSuggestions(showIfFocused: popup?.isVisible == true)
     }
 
     func focus(selectAll: Bool) {
@@ -227,7 +204,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     func controlTextDidEndEditing(_ obj: Notification) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             if self.window?.firstResponder !== self.textField.currentEditor() {
-                self.popup.hide()
+                self.popup?.hide()
             }
         }
     }
@@ -244,15 +221,15 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             if runSelectedSuggestion() {
                 return true
             }
-            popup.hide()
+            popup?.hide()
             onSubmit()
             return true
         case #selector(NSResponder.insertTab(_:)):
-            popup.hide()
+            popup?.hide()
             return true
         case #selector(NSResponder.cancelOperation(_:)):
-            if popup.isVisible {
-                popup.hide()
+            if popup?.isVisible == true {
+                popup?.hide()
             } else {
                 onCancel()
             }
@@ -289,7 +266,6 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         dropdownButton.action = #selector(toggleSuggestions)
         addSubview(dropdownButton)
 
-        popup.delegate = self
         appearanceObserver = NotificationCenter.default.addObserver(
             forName: AppSettings.appearanceSettingsChanged,
             object: nil,
@@ -306,12 +282,28 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         textField.textColor = .labelColor
         textField.currentEditor()?.textColor = .labelColor
         dropdownButton.contentTintColor = .secondaryLabelColor
-        popup.applyAppearance(from: window)
+        popup?.applyAppearance(from: window)
+    }
+
+    private var suggestionStyle: SuggestionStyle {
+        SuggestionStyle(
+            query: suggestionQuery,
+            boldCompletion: boldSuggestionCompletion,
+            ellipsisMode: suggestionEllipsisMode
+        )
+    }
+
+    private func popupController() -> SuggestionPopupController {
+        if let popup { return popup }
+        let controller = SuggestionPopupController()
+        controller.delegate = self
+        popup = controller
+        return controller
     }
 
     @objc private func toggleSuggestions() {
-        if popup.isVisible {
-            popup.hide()
+        if popup?.isVisible == true {
+            popup?.hide()
         } else {
             showOrMoveSelection(by: 1)
         }
@@ -322,37 +314,29 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         updateSuggestions()
 
         if suggestions.isEmpty {
-            popup.hide()
+            popup?.hide()
         } else if showIfFocused && window?.firstResponder === textField.currentEditor() {
             showSuggestions(selecting: nil)
-        } else if popup.isVisible {
-            popup.update(
-                suggestions: suggestions,
-                selectedIndex: popup.selectedIndex,
-                query: suggestionQuery,
-                boldCompletion: boldSuggestionCompletion,
-                ellipsisMode: suggestionEllipsisMode
-            )
+        } else if let popup, popup.isVisible {
+            popup.update(suggestions: suggestions, selectedIndex: popup.selectedIndex, style: suggestionStyle)
             updatePopupFrame()
         }
     }
 
     private func showSuggestions(selecting selectedIndex: Int?) {
         guard !suggestions.isEmpty, let window else { return }
-        popup.show(
+        popupController().show(
             suggestions: suggestions,
             selectedIndex: selectedIndex,
             visibleSuggestionLimit: visibleSuggestionLimit,
-            query: suggestionQuery,
-            boldCompletion: boldSuggestionCompletion,
-            ellipsisMode: suggestionEllipsisMode,
+            style: suggestionStyle,
             relativeTo: self,
             parentWindow: window
         )
     }
 
     private func updatePopupFrame() {
-        guard popup.isVisible, let window else { return }
+        guard let popup, popup.isVisible, let window else { return }
         popup.position(
             relativeTo: self,
             parentWindow: window,
@@ -361,14 +345,14 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     private func showOrMoveSelection(by offset: Int) {
-        if !popup.isVisible {
+        if popup?.isVisible != true {
             updateSuggestions()
         }
         guard !suggestions.isEmpty else { return }
 
-        let current = popup.selectedIndex ?? (offset > 0 ? -1 : suggestions.count)
+        let current = popup?.selectedIndex ?? (offset > 0 ? -1 : suggestions.count)
         let next = (current + offset + suggestions.count) % suggestions.count
-        if popup.isVisible {
+        if let popup, popup.isVisible {
             popup.select(index: next)
         } else {
             showSuggestions(selecting: next)
@@ -387,10 +371,10 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     private func runSelectedSuggestion() -> Bool {
-        guard let suggestion = popup.selectedSuggestion else { return false }
+        guard let suggestion = popup?.selectedSuggestion else { return false }
         previewSuggestion(suggestion)
         commitVisibleText()
-        popup.hide()
+        popup?.hide()
         onSubmit()
         return true
     }
@@ -398,7 +382,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private func acceptSuggestion(_ suggestion: CommandSuggestion) {
         previewSuggestion(suggestion)
         commitVisibleText()
-        popup.hide()
+        popup?.hide()
         focus(selectAll: false)
     }
 
@@ -419,6 +403,12 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         let end = textField.stringValue.utf16.count
         textField.currentEditor()?.selectedRange = NSRange(location: end, length: 0)
     }
+}
+
+private struct SuggestionStyle {
+    var query: String
+    var boldCompletion: Bool
+    var ellipsisMode: SuggestionEllipsisMode
 }
 
 private protocol SuggestionPopupDelegate: AnyObject {
@@ -473,20 +463,12 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
         suggestions: [CommandSuggestion],
         selectedIndex: Int?,
         visibleSuggestionLimit: Int,
-        query: String,
-        boldCompletion: Bool,
-        ellipsisMode: SuggestionEllipsisMode,
+        style: SuggestionStyle,
         relativeTo anchorView: NSView,
         parentWindow: NSWindow
     ) {
         self.anchorView = anchorView
-        update(
-            suggestions: suggestions,
-            selectedIndex: selectedIndex,
-            query: query,
-            boldCompletion: boldCompletion,
-            ellipsisMode: ellipsisMode
-        )
+        update(suggestions: suggestions, selectedIndex: selectedIndex, style: style)
         position(
             relativeTo: anchorView,
             parentWindow: parentWindow,
@@ -506,17 +488,9 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
         tableView.reloadData()
     }
 
-    func update(
-        suggestions: [CommandSuggestion],
-        selectedIndex: Int?,
-        query: String,
-        boldCompletion: Bool,
-        ellipsisMode: SuggestionEllipsisMode
-    ) {
+    func update(suggestions: [CommandSuggestion], selectedIndex: Int?, style: SuggestionStyle) {
         self.suggestions = suggestions
-        tableView.query = query
-        tableView.boldCompletion = boldCompletion
-        tableView.ellipsisMode = ellipsisMode
+        tableView.suggestionStyle = style
         tableView.reloadData()
 
         if let selectedIndex, suggestions.indices.contains(selectedIndex) {
@@ -569,12 +543,7 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
         let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? SuggestionCellView
             ?? SuggestionCellView()
         cell.identifier = identifier
-        cell.configure(
-            with: suggestions[row],
-            query: self.tableView.query,
-            boldCompletion: self.tableView.boldCompletion,
-            ellipsisMode: self.tableView.ellipsisMode
-        )
+        cell.configure(with: suggestions[row], style: self.tableView.suggestionStyle)
         cell.setSelected(row == currentSelectedIndex)
         cell.onRemove = { [weak self] in
             guard let self, self.suggestions.indices.contains(row) else { return }
@@ -729,9 +698,7 @@ private final class SuggestionRowView: NSTableRowView {
 
 private final class SuggestionTableView: NSTableView {
     var onHoverRow: ((Int) -> Void)?
-    var query = ""
-    var boldCompletion = true
-    var ellipsisMode: SuggestionEllipsisMode = .middle
+    var suggestionStyle = SuggestionStyle(query: "", boldCompletion: true, ellipsisMode: .middle)
     private var trackingArea: NSTrackingArea?
 
     override func updateTrackingAreas() {
@@ -811,22 +778,12 @@ private final class SuggestionCellView: NSTableCellView {
         )
     }
 
-    func configure(
-        with suggestion: CommandSuggestion,
-        query: String,
-        boldCompletion: Bool,
-        ellipsisMode: SuggestionEllipsisMode
-    ) {
+    func configure(with suggestion: CommandSuggestion, style: SuggestionStyle) {
         let image = NSImage(systemSymbolName: suggestion.systemImageName, accessibilityDescription: nil)
         image?.isTemplate = true
         iconView.image = image
-        titleField.lineBreakMode = ellipsisMode.nsLineBreakMode
-        titleField.attributedStringValue = attributedTitle(
-            suggestion.value,
-            query: query,
-            boldCompletion: boldCompletion,
-            ellipsisMode: ellipsisMode
-        )
+        titleField.lineBreakMode = style.ellipsisMode.nsLineBreakMode
+        titleField.attributedStringValue = attributedTitle(suggestion.value, style: style)
         removeButton.isHidden = suggestion.kind != .history
         updateColors()
         needsLayout = true
@@ -873,28 +830,23 @@ private final class SuggestionCellView: NSTableCellView {
         }
     }
 
-    private func attributedTitle(
-        _ value: String,
-        query: String,
-        boldCompletion: Bool,
-        ellipsisMode: SuggestionEllipsisMode
-    ) -> NSAttributedString {
+    private func attributedTitle(_ value: String, style: SuggestionStyle) -> NSAttributedString {
         let font = NSFont.systemFont(ofSize: 12)
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.lineBreakMode = ellipsisMode.nsLineBreakMode
+        paragraphStyle.lineBreakMode = style.ellipsisMode.nsLineBreakMode
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .paragraphStyle: paragraphStyle,
         ]
         let title = NSMutableAttributedString(string: value, attributes: attributes)
 
-        guard boldCompletion,
-              !query.isEmpty,
-              value.range(of: query, options: [.caseInsensitive, .anchored]) != nil else {
+        guard style.boldCompletion,
+              !style.query.isEmpty,
+              value.range(of: style.query, options: [.caseInsensitive, .anchored]) != nil else {
             return title
         }
 
-        let prefixLength = query.utf16.count
+        let prefixLength = style.query.utf16.count
         guard prefixLength < title.length else { return title }
 
         title.addAttribute(
