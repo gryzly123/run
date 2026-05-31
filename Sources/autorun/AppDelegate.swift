@@ -4,10 +4,8 @@ import Carbon
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: RunWindowController?
     private var hotKeyRef: EventHotKeyRef?
-    private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        setupStatusItem()
         registerGlobalHotKey()
         showRunWindow()
     }
@@ -17,26 +15,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    private func setupStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        if let button = item.button {
-            button.image = NSImage(systemSymbolName: "macwindow.badge.plus", accessibilityDescription: "Run")
-        }
-
-        let showItem = NSMenuItem(title: "Show", action: #selector(showRunWindow), keyEquivalent: "r")
-        showItem.keyEquivalentModifierMask = .control
-        showItem.image = NSImage(systemSymbolName: "macwindow.badge.plus", accessibilityDescription: nil)
-
-        let menu = NSMenu()
-        menu.addItem(showItem)
-        menu.addItem(withTitle: "Settings", action: #selector(openSettings), keyEquivalent: "")
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
-        item.menu = menu
-
-        statusItem = item
-    }
-
     @objc func showRunWindow() {
         if let existing = windowController, existing.window?.isVisible == true {
             bringToFront(existing.window)
@@ -44,11 +22,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         windowController = RunWindowController.makeAndShow()
-    }
-
-    @objc func openSettings() {
-        NSApp.activate()
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
     }
 
     private func bringToFront(_ window: NSWindow?) {
