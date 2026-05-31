@@ -48,7 +48,7 @@ final class RunWindowController: NSWindowController {
         let proxy = RunViewProxy()
         self.runView = proxy
 
-        let rootView = RunViewContainer(
+        let rootView = RunView(
             proxy: proxy,
             history: history,
             onRun: { [weak self] command in self?.execute(command) },
@@ -138,24 +138,5 @@ final class RunViewProxy {
 
     func setCommand(_ value: String) {
         DispatchQueue.main.async { self.command = value }
-    }
-}
-
-private struct RunViewContainer: View {
-    @Bindable var proxy: RunViewProxy
-    let history: HistoryStore
-    var onRun: (String) -> Void
-    var onCancel: () -> Void
-    var onBrowse: () -> Void
-
-    var body: some View {
-        RunView(
-            command: $proxy.command,
-            history: history,
-            onRun: onRun,
-            onCancel: onCancel,
-            onBrowse: onBrowse,
-            focusTrigger: proxy.focusTrigger
-        )
     }
 }

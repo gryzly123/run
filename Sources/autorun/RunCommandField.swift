@@ -285,20 +285,12 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     private func applyTheme() {
-        layer?.backgroundColor = resolvedCGColor(.textBackgroundColor)
-        layer?.borderColor = resolvedCGColor(.separatorColor)
+        layer?.backgroundColor = effectiveAppearance.resolvedCGColor(.textBackgroundColor)
+        layer?.borderColor = effectiveAppearance.resolvedCGColor(.separatorColor)
         textField.textColor = .labelColor
         textField.currentEditor()?.textColor = .labelColor
         dropdownButton.contentTintColor = .secondaryLabelColor
         popup.applyAppearance(from: window)
-    }
-
-    private func resolvedCGColor(_ color: NSColor) -> CGColor {
-        var resolvedColor = color.cgColor
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            resolvedColor = color.cgColor
-        }
-        return resolvedColor
     }
 
     @objc private func toggleSuggestions() {
@@ -311,14 +303,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     private func refreshSuggestions(showIfFocused: Bool) {
-        suggestionQuery = textField.stringValue
-        suggestions = CommandSuggestion.suggestions(
-            for: textField.stringValue,
-            history: history,
-            fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled
-        )
-        dropdownButton.isEnabled = !suggestions.isEmpty
+        updateSuggestions()
 
         if suggestions.isEmpty {
             popup.hide()
@@ -361,14 +346,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     private func showOrMoveSelection(by offset: Int) {
         if !popup.isVisible {
-            suggestionQuery = textField.stringValue
-            suggestions = CommandSuggestion.suggestions(
-                for: textField.stringValue,
-                history: history,
-                fileModeEnabled: fileModeEnabled,
-                directoryModeEnabled: directoryModeEnabled
-            )
-            dropdownButton.isEnabled = !suggestions.isEmpty
+            updateSuggestions()
         }
         guard !suggestions.isEmpty else { return }
 
@@ -379,6 +357,17 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         } else {
             showSuggestions(selecting: next)
         }
+    }
+
+    private func updateSuggestions() {
+        suggestionQuery = textField.stringValue
+        suggestions = CommandSuggestion.suggestions(
+            for: suggestionQuery,
+            history: history,
+            fileModeEnabled: fileModeEnabled,
+            directoryModeEnabled: directoryModeEnabled
+        )
+        dropdownButton.isEnabled = !suggestions.isEmpty
     }
 
     private func runSelectedSuggestion() -> Bool {
@@ -490,7 +479,7 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
 
     func applyAppearance(from parentWindow: NSWindow?) {
         window.appearance = parentWindow?.effectiveAppearance ?? AppSettings.shared.appearanceMode.nsAppearance
-        contentView.layer?.borderColor = resolvedCGColor(.separatorColor)
+        contentView.layer?.borderColor = window.effectiveAppearance.resolvedCGColor(.separatorColor)
         tableView.reloadData()
     }
 
@@ -551,10 +540,6 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
         suggestions.count
     }
 
-    func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-        24
-    }
-
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         guard suggestions.indices.contains(row) else { return nil }
         let identifier = NSUserInterfaceItemIdentifier("SuggestionCell")
@@ -586,14 +571,6 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
 
     func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
         SuggestionRowView()
-    }
-
-    func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
-        true
-    }
-
-    func tableView(_ tableView: NSTableView, didClick tableColumn: NSTableColumn) {
-        chooseSelectedSuggestion()
     }
 
     private func setupWindow() {
@@ -642,14 +619,6 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
             scrollView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
         ])
         window.contentView = contentView
-    }
-
-    private func resolvedCGColor(_ color: NSColor) -> CGColor {
-        var resolvedColor = color.cgColor
-        window.effectiveAppearance.performAsCurrentDrawingAppearance {
-            resolvedColor = color.cgColor
-        }
-        return resolvedColor
     }
 
     @objc private func chooseSelectedSuggestion() {
@@ -914,8 +883,6 @@ struct CommandSuggestion {
     let value: String
     let kind: Kind
 
-    var id: String { "\(kind.rawValue):\(value)" }
-
     var systemImageName: String {
         switch kind {
         case .history: "clock"
@@ -964,7 +931,7 @@ struct CommandSuggestion {
         directoryModeEnabled: Bool
     ) -> [CommandSuggestion] {
         guard fileModeEnabled || directoryModeEnabled else { return [] }
-        guard input.hasPrefix("/") || input == "~" || input.hasPrefix("~/") else { return [] }
+        guard RunPath.isPathLike(input) else { return [] }
 
         let parts = pathParts(for: input)
         let shouldShowHidden = parts.partial.hasPrefix(".")
@@ -979,23 +946,20 @@ struct CommandSuggestion {
         }
 
         return contents
-            .filter { parts.partial.isEmpty || hasCaseInsensitivePrefix($0.lastPathComponent, parts.partial) }
-            .filter { url in
-                let isDirectory = isDirectory(url)
-                return isDirectory ? directoryModeEnabled : fileModeEnabled
+            .map { (url: $0, isDirectory: RunPath.isDirectory($0)) }
+            .filter { parts.partial.isEmpty || hasCaseInsensitivePrefix($0.url.lastPathComponent, parts.partial) }
+            .filter { item in
+                item.isDirectory ? directoryModeEnabled : fileModeEnabled
             }
             .sorted { lhs, rhs in
-                let lhsIsDirectory = isDirectory(lhs)
-                let rhsIsDirectory = isDirectory(rhs)
-                if lhsIsDirectory != rhsIsDirectory { return lhsIsDirectory }
-                return lhs.lastPathComponent.localizedCaseInsensitiveCompare(rhs.lastPathComponent) == .orderedAscending
+                if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
+                return lhs.url.lastPathComponent.localizedCaseInsensitiveCompare(rhs.url.lastPathComponent) == .orderedAscending
             }
-            .map { url in
-                let isDirectory = isDirectory(url)
+            .map { item in
                 let separator = parts.displayDirectory.hasSuffix("/") ? "" : "/"
                 return CommandSuggestion(
-                    value: "\(parts.displayDirectory)\(separator)\(url.lastPathComponent)",
-                    kind: isDirectory ? .directory : .file
+                    value: "\(parts.displayDirectory)\(separator)\(item.url.lastPathComponent)",
+                    kind: item.isDirectory ? .directory : .file
                 )
             }
     }
@@ -1005,7 +969,7 @@ struct CommandSuggestion {
             return (FileManager.default.homeDirectoryForCurrentUser.path, "~", "")
         }
 
-        let expandedInput = (input as NSString).expandingTildeInPath
+        let expandedInput = input.expandingTildeInPath
 
         if input.hasSuffix("/") {
             return (expandedInput, input, "")
@@ -1023,22 +987,17 @@ struct CommandSuggestion {
         )
     }
 
-    private static func isDirectory(_ url: URL) -> Bool {
-        (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-    }
-
     private static func isAllowedHistorySuggestion(
         _ value: String,
         fileModeEnabled: Bool,
         directoryModeEnabled: Bool
     ) -> Bool {
-        guard value.hasPrefix("/") || value == "~" || value.hasPrefix("~/") else { return true }
+        guard RunPath.isPathLike(value) else { return true }
 
-        var isDir: ObjCBool = false
-        let path = (value as NSString).expandingTildeInPath
-        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { return true }
+        let path = value.expandingTildeInPath
+        guard FileManager.default.fileExists(atPath: path) else { return true }
 
-        return isDir.boolValue ? directoryModeEnabled : fileModeEnabled
+        return RunPath.isDirectory(path) ? directoryModeEnabled : fileModeEnabled
     }
 
     private static func hasCaseInsensitivePrefix(_ value: String, _ prefix: String) -> Bool {

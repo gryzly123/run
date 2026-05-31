@@ -47,22 +47,11 @@ final class HistoryStore {
 
     // When saving to command history, normalize directory paths by always adding a trailing slash
     private func normalizedForHistory(_ command: String) -> String {
-        guard isPathLike(command), isDirectory(command), !command.hasSuffix("/") else {
+        guard RunPath.isPathLike(command), RunPath.isDirectory(command), !command.hasSuffix("/") else {
             return command
         }
 
         return "\(command)/"
-    }
-
-    private func isPathLike(_ command: String) -> Bool {
-        command.hasPrefix("/") || command == "~" || command.hasPrefix("~/")
-    }
-
-    private func isDirectory(_ command: String) -> Bool {
-        var isDir: ObjCBool = false
-        let path = (command as NSString).expandingTildeInPath
-        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { return false }
-        return isDir.boolValue
     }
 
     private func normalizedSuggestionKey(_ command: String) -> String {

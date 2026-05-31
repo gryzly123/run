@@ -13,13 +13,11 @@ private struct VibrancyBackground: NSViewRepresentable {
 }
 
 struct RunView: View {
-    @Binding var command: String
-
+    @Bindable var proxy: RunViewProxy
     let history: HistoryStore
     var onRun: (String) -> Void
     var onCancel: () -> Void
     var onBrowse: () -> Void
-    var focusTrigger: Int
 
     private var settings: AppSettings { .shared }
 
@@ -53,14 +51,14 @@ struct RunView: View {
                 .frame(width: 44, alignment: .trailing)
 
             RunCommandField(
-                text: $command,
+                text: $proxy.command,
                 items: history.entries,
                 visibleSuggestionLimit: settings.visibleSuggestionLimit,
                 boldSuggestionCompletion: settings.boldSuggestionCompletion,
                 suggestionEllipsisMode: settings.suggestionEllipsisMode,
                 fileModeEnabled: settings.fileModeEnabled,
                 directoryModeEnabled: settings.directoryModeEnabled,
-                focusTrigger: focusTrigger,
+                focusTrigger: proxy.focusTrigger,
                 onRemoveHistory: history.remove,
                 onSubmit: runCommand
             )
@@ -91,21 +89,20 @@ struct RunView: View {
     }
 
     private func runCommand() {
-        let trimmed = command.trimmingCharacters(in: .whitespaces)
+        let trimmed = proxy.command.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
         onRun(trimmed)
     }
 }
 
 #Preview {
-    @Previewable @State var command = ""
+    @Previewable @State var proxy = RunViewProxy()
     RunView(
-        command: $command,
+        proxy: proxy,
         history: HistoryStore.shared,
         onRun: { _ in },
         onCancel: { },
-        onBrowse: { },
-        focusTrigger: 0
+        onBrowse: { }
     )
     .frame(width: 420)
 }

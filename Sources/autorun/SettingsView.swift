@@ -85,8 +85,8 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                vibrancyToggle
-                visibleSuggestionLimitRow
+                Toggle("Vibrancy", isOn: $settings.vibrancyEnabled)
+                numericRow("Visible suggestions", value: clamped($settings.visibleSuggestionLimit, to: 3...20), range: 3...20)
                 Toggle("Bold suggestion completion", isOn: $settings.boldSuggestionCompletion)
                 Picker("Ellipsizing", selection: $settings.suggestionEllipsisMode) {
                     ForEach(SuggestionEllipsisMode.allCases, id: \.self) { mode in
@@ -99,31 +99,7 @@ struct SettingsView: View {
                 AliasesTableView(aliases: $settings.aliases)
             }
             Section("Launch Modes") {
-                modeToggle(
-                    label: "Application",
-                    description: "Launch apps by name from /Applications and ~/Applications. Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
-                    isOn: $settings.appModeEnabled
-                )
-                modeToggle(
-                    label: "File",
-                    description: "Open files. Paths must be absolute (starting with / or ~)",
-                    isOn: $settings.fileModeEnabled
-                )
-                modeToggle(
-                    label: "Directory",
-                    description: "Open folders. Paths must be absolute (starting with / or ~)",
-                    isOn: $settings.directoryModeEnabled
-                )
-                modeToggle(
-                    label: "URL",
-                    description: "Open HTTP/HTTPS/FTP links in the default browser",
-                    isOn: $settings.urlModeEnabled
-                )
-                modeToggle(
-                    label: "Shell",
-                    description: "Execute arbitrary shell commands via /bin/zsh",
-                    isOn: $settings.shellModeEnabled
-                )
+                launchModeToggles
             }
         }
         .formStyle(.grouped)
@@ -133,30 +109,48 @@ struct SettingsView: View {
         .background(SettingsCloseValidator())
     }
 
-    private var vibrancyToggle: some View {
-        Toggle("Vibrancy", isOn: $settings.vibrancyEnabled)
+    private var historyLimitRow: some View {
+        numericRow("Command history", value: clamped($settings.historyLimit, to: 0...999), range: 0...999)
     }
 
-    private var historyLimitRow: some View {
-        HStack {
-            Text("Command history")
-            Spacer()
-            TextField("", value: clampedHistoryLimit, format: .number)
-                .frame(width: 56)
-                .multilineTextAlignment(.trailing)
-            Stepper("", value: clampedHistoryLimit, in: 0...999)
-                .labelsHidden()
+    private var launchModeToggles: some View {
+        Group {
+            modeToggle(
+                label: "Application",
+                description: "Launch apps by name from /Applications and ~/Applications. Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
+                isOn: $settings.appModeEnabled
+            )
+            modeToggle(
+                label: "File",
+                description: "Open files. Paths must be absolute (starting with / or ~)",
+                isOn: $settings.fileModeEnabled
+            )
+            modeToggle(
+                label: "Directory",
+                description: "Open folders. Paths must be absolute (starting with / or ~)",
+                isOn: $settings.directoryModeEnabled
+            )
+            modeToggle(
+                label: "URL",
+                description: "Open HTTP/HTTPS/FTP links in the default browser",
+                isOn: $settings.urlModeEnabled
+            )
+            modeToggle(
+                label: "Shell",
+                description: "Execute arbitrary shell commands via /bin/zsh",
+                isOn: $settings.shellModeEnabled
+            )
         }
     }
 
-    private var visibleSuggestionLimitRow: some View {
+    private func numericRow(_ label: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
         HStack {
-            Text("Visible suggestions")
+            Text(label)
             Spacer()
-            TextField("", value: clampedVisibleSuggestionLimit, format: .number)
+            TextField("", value: value, format: .number)
                 .frame(width: 56)
                 .multilineTextAlignment(.trailing)
-            Stepper("", value: clampedVisibleSuggestionLimit, in: 3...20)
+            Stepper("", value: value, in: range)
                 .labelsHidden()
         }
     }
@@ -172,17 +166,10 @@ struct SettingsView: View {
         }
     }
 
-    private var clampedHistoryLimit: Binding<Int> {
+    private func clamped(_ value: Binding<Int>, to range: ClosedRange<Int>) -> Binding<Int> {
         Binding(
-            get: { settings.historyLimit },
-            set: { settings.historyLimit = min(max($0, 0), 999) }
-        )
-    }
-
-    private var clampedVisibleSuggestionLimit: Binding<Int> {
-        Binding(
-            get: { settings.visibleSuggestionLimit },
-            set: { settings.visibleSuggestionLimit = min(max($0, 3), 20) }
+            get: { value.wrappedValue },
+            set: { value.wrappedValue = min(max($0, range.lowerBound), range.upperBound) }
         )
     }
 }
