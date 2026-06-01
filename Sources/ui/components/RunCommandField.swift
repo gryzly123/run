@@ -87,6 +87,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     private let textField = NSTextField()
+    private let clearButton = NSButton()
     private let dropdownButton = NSButton()
     private var popup: SuggestionPopupController?
     private var history: [String] = []
@@ -144,7 +145,13 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         super.layout()
         let buttonWidth: CGFloat = 19
         textField.frame = bounds.insetBy(dx: 5, dy: 2)
-        textField.frame.size.width -= buttonWidth
+        textField.frame.size.width -= 2 * buttonWidth
+        clearButton.frame = NSRect(
+            x: bounds.maxX - 2 * buttonWidth,
+            y: bounds.minY + 2,
+            width: buttonWidth - 2,
+            height: bounds.height - 4
+        )
         dropdownButton.frame = NSRect(
             x: bounds.maxX - buttonWidth,
             y: bounds.minY + 2,
@@ -164,6 +171,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         hiddenFileSuggestionMode = config.hiddenFileSuggestionMode
         if textField.stringValue != text {
             textField.stringValue = text
+            updateClearButton()
         }
         guard !shouldSkipNextConfigureRefresh else {
             shouldSkipNextConfigureRefresh = false
@@ -203,6 +211,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     func controlTextDidChange(_ notification: Notification) {
         onTextChange(textField.stringValue)
+        updateClearButton()
         refreshSuggestions(showIfFocused: true)
     }
 
@@ -263,6 +272,15 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         textField.delegate = self
         addSubview(textField)
 
+        clearButton.isBordered = false
+        clearButton.bezelStyle = .regularSquare
+        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Clear")
+        clearButton.imagePosition = .imageOnly
+        clearButton.target = self
+        clearButton.action = #selector(clearText)
+        clearButton.isHidden = true
+        addSubview(clearButton)
+
         dropdownButton.isBordered = false
         dropdownButton.bezelStyle = .regularSquare
         dropdownButton.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: "Show suggestions")
@@ -286,6 +304,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         layer?.borderColor = effectiveAppearance.resolvedCGColor(.separatorColor)
         textField.textColor = .labelColor
         textField.currentEditor()?.textColor = .labelColor
+        clearButton.contentTintColor = .secondaryLabelColor
         dropdownButton.contentTintColor = .secondaryLabelColor
         popup?.applyAppearance(from: window)
     }
@@ -304,6 +323,19 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         controller.delegate = self
         popup = controller
         return controller
+    }
+
+    @objc private func clearText() {
+        textField.stringValue = ""
+        onTextChange("")
+        updateClearButton()
+        refreshSuggestions(showIfFocused: false)
+        popup?.hide()
+        window?.makeFirstResponder(textField)
+    }
+
+    private func updateClearButton() {
+        clearButton.isHidden = textField.stringValue.isEmpty
     }
 
     @objc private func toggleSuggestions() {
@@ -396,6 +428,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         guard textField.stringValue != suggestion.value else { return }
         focusRequestID += 1
         textField.stringValue = suggestion.value
+        updateClearButton()
         onPreviewTextChange(suggestion.value)
         placeInsertionPointAtEnd()
     }
@@ -898,28 +931,16 @@ struct CommandSuggestion {
             fileModeEnabled: fileModeEnabled,
             directoryModeEnabled: directoryModeEnabled,
             hiddenFileSuggestionMode: hiddenFileSuggestionMode
-        ) + historySuggestions(
-            for: input,
-            history: history,
-            fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled
-        )
+        ) + historySuggestions(for: input, history: history)
     }
 
-    private static func historySuggestions(
-        for input: String,
-        history: [String],
-        fileModeEnabled: Bool,
-        directoryModeEnabled: Bool
-    ) -> [CommandSuggestion] {
+    private static func historySuggestions(for input: String, history: [String]) -> [CommandSuggestion] {
         let query = input.trimmingCharacters(in: .whitespacesAndNewlines)
         let matches = query.isEmpty
             ? history
             : history.filter { $0.localizedCaseInsensitiveContains(query) }
 
-        return matches
-            .filter { isAllowedHistorySuggestion($0, fileModeEnabled: fileModeEnabled, directoryModeEnabled: directoryModeEnabled) }
-            .map { CommandSuggestion(value: $0, kind: .history) }
+        return matches.map { CommandSuggestion(value: $0, kind: .history) }
     }
 
     private static func pathSuggestions(
@@ -987,19 +1008,6 @@ struct CommandSuggestion {
             displayDirectory,
             (input as NSString).lastPathComponent
         )
-    }
-
-    private static func isAllowedHistorySuggestion(
-        _ value: String,
-        fileModeEnabled: Bool,
-        directoryModeEnabled: Bool
-    ) -> Bool {
-        guard RunPath.isPathLike(value) else { return true }
-
-        let path = value.expandingTildeInPath
-        guard FileManager.default.fileExists(atPath: path) else { return true }
-
-        return RunPath.isDirectory(path) ? directoryModeEnabled : fileModeEnabled
     }
 
     private static func hasCaseInsensitivePrefix(_ value: String, _ prefix: String) -> Bool {
