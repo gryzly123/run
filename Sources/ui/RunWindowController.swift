@@ -106,9 +106,9 @@ final class RunWindowController: NSWindowController {
     }
 
     private func execute(_ command: String) {
-        history.add(command)
         do {
             try CommandDispatcher.run(command)
+            history.add(command)
             close()
         } catch {
             presentError(error)

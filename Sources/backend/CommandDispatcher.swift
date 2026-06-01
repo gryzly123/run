@@ -1,8 +1,10 @@
 import AppKit
 
-enum DispatchError: Error {
+enum DispatchError: LocalizedError {
     case notFound(String)
     case launchFailed(String, Error)
+
+    var errorDescription: String? { "Command couldn't be executed." }
 }
 
 struct CommandDispatcher {
