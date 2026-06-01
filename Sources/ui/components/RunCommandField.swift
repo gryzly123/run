@@ -101,6 +101,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private var directoryModeEnabled = true
     private var hiddenFileSuggestionMode: HiddenFileSuggestionMode = .conditional
     private var suggestionQuery = ""
+    private var preNavigationText: String?
     private var appearanceObserver: NSObjectProtocol?
 
     override init(frame frameRect: NSRect) {
@@ -210,6 +211,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     func controlTextDidChange(_ notification: Notification) {
+        preNavigationText = nil
         onTextChange(textField.stringValue)
         updateClearButton()
         refreshSuggestions(showIfFocused: true)
@@ -239,10 +241,19 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             onSubmit()
             return true
         case #selector(NSResponder.insertTab(_:)):
-            popup?.hide()
+            if popup?.isVisible == true {
+                if popup?.selectedSuggestion != nil {
+                    commitVisibleText()
+                }
+                popup?.hide()
+            }
             return true
         case #selector(NSResponder.cancelOperation(_:)):
             if popup?.isVisible == true {
+                if let original = preNavigationText {
+                    restorePreNavigationText(original)
+                    commitVisibleText()
+                }
                 popup?.hide()
             } else {
                 onCancel()
@@ -326,6 +337,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     @objc private func clearText() {
+        preNavigationText = nil
         textField.stringValue = ""
         onTextChange("")
         updateClearButton()
@@ -387,13 +399,33 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         }
         guard !suggestions.isEmpty else { return }
 
-        let current = popup?.selectedIndex ?? (offset > 0 ? -1 : suggestions.count)
-        let next = (current + offset + suggestions.count) % suggestions.count
-        if let popup, popup.isVisible {
+        if preNavigationText == nil {
+            preNavigationText = textField.stringValue
+        }
+
+        let count = suggestions.count
+        let current = popup?.selectedIndex ?? count
+        let next = (current + offset + count + 1) % (count + 1)
+
+        if next == count {
+            popup?.deselect()
+            if let original = preNavigationText {
+                restorePreNavigationText(original)
+            }
+        } else if let popup, popup.isVisible {
             popup.select(index: next)
         } else {
             showSuggestions(selecting: next)
         }
+    }
+
+    private func restorePreNavigationText(_ text: String) {
+        guard textField.stringValue != text else { return }
+        focusRequestID += 1
+        textField.stringValue = text
+        updateClearButton()
+        onPreviewTextChange(text)
+        placeInsertionPointAtEnd()
     }
 
     private func updateSuggestions() {
@@ -434,6 +466,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     private func commitVisibleText() {
+        preNavigationText = nil
         shouldSkipNextConfigureRefresh = true
         onTextChange(textField.stringValue)
     }
@@ -563,6 +596,12 @@ private final class SuggestionPopupController: NSObject, NSTableViewDataSource, 
             height: height
         )
         window.setFrame(frame, display: true)
+    }
+
+    func deselect() {
+        currentSelectedIndex = nil
+        tableView.deselectAll(nil)
+        updateVisibleSelectionState()
     }
 
     func hide() {
