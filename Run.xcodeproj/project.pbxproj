@@ -67,19 +67,51 @@
 			isa = PBXGroup;
 			children = (
 				AAAAAA000000000000000011 /* RunApp.swift */,
-				AAAAAA000000000000000012 /* AppDelegate.swift */,
-				AAAAAA000000000000000013 /* RunWindowController.swift */,
-				AAAAAA000000000000000014 /* RunView.swift */,
-				AAAAAA00000000000000001E /* RunCommandField.swift */,
-				AAAAAA000000000000000016 /* HistoryStore.swift */,
-				AAAAAA000000000000000017 /* CommandDispatcher.swift */,
-				AAAAAA000000000000000018 /* AppSettings.swift */,
-				AAAAAA000000000000000019 /* SettingsView.swift */,
-				AAAAAA00000000000000001D /* AliasesTableView.swift */,
-				AAAAAA00000000000000001F /* RunHelpers.swift */,
+				BBBBBB000000000000000001 /* backend */,
+				BBBBBB000000000000000002 /* ui */,
 			);
 			name = Sources;
-			path = Sources/autorun;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000001 /* backend */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAA000000000000000018 /* AppSettings.swift */,
+				AAAAAA000000000000000017 /* CommandDispatcher.swift */,
+				AAAAAA000000000000000016 /* HistoryStore.swift */,
+				AAAAAA00000000000000001F /* RunHelpers.swift */,
+			);
+			path = backend;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000002 /* ui */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAA000000000000000012 /* AppDelegate.swift */,
+				AAAAAA000000000000000013 /* RunWindowController.swift */,
+				BBBBBB000000000000000003 /* views */,
+				BBBBBB000000000000000004 /* components */,
+			);
+			path = ui;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000003 /* views */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAA000000000000000014 /* RunView.swift */,
+				AAAAAA000000000000000019 /* SettingsView.swift */,
+			);
+			path = views;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000004 /* components */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAA00000000000000001D /* AliasesTableView.swift */,
+				AAAAAA00000000000000001E /* RunCommandField.swift */,
+			);
+			path = components;
 			sourceTree = "<group>";
 		};
 		AAAAAA000000000000000004 /* Products */ = {
