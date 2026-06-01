@@ -70,20 +70,25 @@ private struct SettingsCloseValidator: NSViewRepresentable {
 
 struct SettingsView: View {
     @Bindable private var settings = AppSettings.shared
+    @State private var selectedTab = 0
 
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             GeneralSettingsPane()
                 .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(0)
 
             AppearanceSettingsPane()
                 .tabItem { Label("Appearance", systemImage: "paintbrush") }
+                .tag(1)
 
             LaunchModesSettingsPane()
                 .tabItem { Label("Launch Modes", systemImage: "bolt") }
+                .tag(2)
 
             AliasesSettingsPane()
                 .tabItem { Label("Aliases", systemImage: "list.bullet.rectangle.portrait") }
+                .tag(3)
         }
         .preferredColorScheme(settings.appearanceMode.resolvedColorScheme)
         .background(SettingsCloseValidator())
