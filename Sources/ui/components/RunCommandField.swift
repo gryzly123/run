@@ -204,10 +204,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     func suggestionPopupDidRequestRemoval(_ suggestion: CommandSuggestion) {
-        guard suggestion.kind == .history else { return }
-        history.removeAll { $0 == suggestion.value }
-        onRemoveHistory(suggestion.value)
-        refreshSuggestions(showIfFocused: true)
+        removeSuggestion(suggestion)
     }
 
     func controlTextDidChange(_ notification: Notification) {
@@ -248,6 +245,13 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
                 popup?.hide()
             }
             return true
+        case #selector(NSResponder.deleteToBeginningOfLine(_:)),
+             #selector(NSResponder.deleteForward(_:)):
+            if popup?.isVisible == true, let suggestion = popup?.selectedSuggestion, suggestion.kind == .history {
+                removeSuggestion(suggestion)
+                return true
+            }
+            return false
         case #selector(NSResponder.cancelOperation(_:)):
             if popup?.isVisible == true {
                 if let original = preNavigationText {
@@ -357,6 +361,33 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             showOrMoveSelection(by: 1)
         }
         focus(selectAll: false)
+    }
+
+    private func removeSuggestion(_ suggestion: CommandSuggestion) {
+        guard suggestion.kind == .history else { return }
+        let removedIndex = suggestions.firstIndex(where: { $0.value == suggestion.value })
+        let selectedIndex = popup?.selectedIndex
+        history.removeAll { $0 == suggestion.value }
+        onRemoveHistory(suggestion.value)
+        if textField.stringValue != suggestionQuery {
+            textField.stringValue = suggestionQuery
+            updateClearButton()
+        }
+        updateSuggestions()
+        guard !suggestions.isEmpty else {
+            popup?.hide()
+            return
+        }
+        let newSelection = reselectionIndex(removedAt: removedIndex, previousSelection: selectedIndex, newCount: suggestions.count)
+        popup?.update(suggestions: suggestions, selectedIndex: newSelection, style: suggestionStyle)
+        updatePopupFrame()
+    }
+
+    private func reselectionIndex(removedAt removed: Int?, previousSelection selected: Int?, newCount: Int) -> Int? {
+        guard let removed, let selected else { return selected.map { min($0, newCount - 1) } }
+        if selected == removed { return min(selected, newCount - 1) }
+        if selected > removed { return selected - 1 }
+        return selected
     }
 
     private func refreshSuggestions(showIfFocused: Bool) {
