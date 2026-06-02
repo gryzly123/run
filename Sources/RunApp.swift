@@ -7,19 +7,23 @@ struct RunApp: App {
 
     var body: some Scene {
         MenuBarExtra("Run", systemImage: "macwindow.badge.plus") {
-            Button("Show") {
+            Button {
                 appDelegate.showRunWindow()
+            } label: {
+                Label("Show", systemImage: "macwindow.badge.plus")
             }
             .keyboardShortcut("r", modifiers: .control)
 
             SettingsLink {
-                Text("Settings")
+                Label("Settings", systemImage: "gear")
             }
 
             Divider()
 
-            Button("Quit") {
+            Button {
                 NSApplication.shared.terminate(nil)
+            } label: {
+                Label("Quit", systemImage: "xmark.rectangle")
             }
         }
 
