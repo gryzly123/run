@@ -23,24 +23,56 @@ struct RunView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            descriptionText
+            if settings.showCueText {
+                descriptionText
+            }
             openRow
-            Divider()
-            buttonRow
+            if settings.showButtons {
+                Divider()
+                buttonRow
+            }
         }
         .padding(EdgeInsets(top: 16, leading: 16, bottom: 12, trailing: 16))
         .background(settings.vibrancyEnabled ? AnyView(VibrancyBackground()) : AnyView(EmptyView()))
     }
 
     private var descriptionText: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "macwindow.badge.plus")
-                .font(.system(size: 30))
-                .foregroundStyle(.primary)
+        HStack(alignment: .center, spacing: 8) {
+            if settings.showCueIcon {
+                runIcon
+            }
             Text("Type the name of a program, folder, document, or Internet resource, and macOS will open it for you.")
                 .font(.system(size: 12))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private var runIcon: some View {
+        let size = settings.iconSize
+        switch settings.menuBarIconMode {
+        case .window, .terminal:
+            if let name = settings.menuBarIconMode.systemImageName {
+                Image(systemName: name)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(.primary)
+                    .frame(width: size, height: size)
+            }
+        case .app:
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+        case .custom:
+            if let data = settings.customMenuBarIconData,
+               let nsImage = NSImage(data: data) {
+                Image(nsImage: nsImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            }
         }
     }
 
@@ -86,7 +118,7 @@ struct RunView: View {
             Button("Cancel") { onCancel() }
                 .keyboardShortcut(.cancelAction)
                 .controlSize(.regular)
-            Button("Browse...") { onBrowse() }
+            Button("Browse…") { onBrowse() }
                 .controlSize(.regular)
         }
     }
