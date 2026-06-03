@@ -3,6 +3,27 @@ import Observation
 import ServiceManagement
 import SwiftUI
 
+enum MenuBarIconMode: String, CaseIterable, Codable {
+    case window, terminal, app, custom
+
+    var localizedName: String {
+        switch self {
+        case .window:   "Window"
+        case .terminal: "Terminal"
+        case .app:      "App"
+        case .custom:   "Custom"
+        }
+    }
+
+    var systemImageName: String? {
+        switch self {
+        case .window:          "macwindow.badge.plus"
+        case .terminal:        "apple.terminal"
+        case .app, .custom:    nil
+        }
+    }
+}
+
 enum AppearanceMode: String, CaseIterable, Codable {
     case system, light, dark
 
@@ -162,6 +183,36 @@ final class AppSettings {
         }
     }
 
+    var menuBarIconMode: MenuBarIconMode {
+        didSet { save(menuBarIconMode.rawValue, forKey: Keys.menuBarIconMode) }
+    }
+
+    var iconSize: CGFloat {
+        didSet { save(iconSize, forKey: Keys.iconSize) }
+    }
+
+    var showCueText: Bool {
+        didSet { save(showCueText, forKey: Keys.showCueText) }
+    }
+
+    var showCueIcon: Bool {
+        didSet { save(showCueIcon, forKey: Keys.showCueIcon) }
+    }
+
+    var showButtons: Bool {
+        didSet { save(showButtons, forKey: Keys.showButtons) }
+    }
+
+    var customMenuBarIconData: Data? {
+        didSet {
+            if let data = customMenuBarIconData {
+                save(data, forKey: Keys.customMenuBarIconData)
+            } else {
+                UserDefaults.standard.removeObject(forKey: Keys.customMenuBarIconData)
+            }
+        }
+    }
+
     static let appearanceSettingsChanged = Notification.Name("AppSettings.appearanceSettingsChanged")
 
     private enum Keys {
@@ -180,6 +231,12 @@ final class AppSettings {
         static let runWindowWidth = "runWindowWidth"
         static let vibrancyEnabled = "vibrancyEnabled"
         static let appearanceMode = "appearanceMode"
+        static let menuBarIconMode = "menuBarIconMode"
+        static let iconSize = "iconSize"
+        static let showCueText = "showCueText"
+        static let showCueIcon = "showCueIcon"
+        static let showButtons = "showButtons"
+        static let customMenuBarIconData = "customMenuBarIconData"
     }
 
     private static let defaultAliases: [CommandAlias] = [
@@ -203,6 +260,12 @@ final class AppSettings {
         runWindowWidth = defaults.value(forKey: Keys.runWindowWidth, default: 420)
         vibrancyEnabled = defaults.value(forKey: Keys.vibrancyEnabled, default: false)
         appearanceMode = defaults.value(forKey: Keys.appearanceMode, default: .system)
+        menuBarIconMode = defaults.value(forKey: Keys.menuBarIconMode, default: .window)
+        iconSize = defaults.value(forKey: Keys.iconSize, default: 40.0)
+        showCueText = defaults.value(forKey: Keys.showCueText, default: true)
+        showCueIcon = defaults.value(forKey: Keys.showCueIcon, default: true)
+        showButtons = defaults.value(forKey: Keys.showButtons, default: true)
+        customMenuBarIconData = defaults.data(forKey: Keys.customMenuBarIconData)
         aliases = defaults.decoded([CommandAlias].self, forKey: Keys.aliases, default: Self.defaultAliases)
     }
 

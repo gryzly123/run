@@ -142,7 +142,7 @@ private struct AppearanceSettingsPane: View {
 
     var body: some View {
         Form {
-            Section {
+            Section("Colors") {
                 Picker("Mode", selection: $settings.appearanceMode) {
                     ForEach(AppearanceMode.allCases, id: \.self) { mode in
                         Text(mode.localizedName).tag(mode)
@@ -150,6 +150,53 @@ private struct AppearanceSettingsPane: View {
                 }
                 .pickerStyle(.segmented)
                 Toggle("Vibrancy", isOn: $settings.vibrancyEnabled)
+            }
+            Section("Layout") {
+                Toggle(isOn: $settings.showButtons) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Show Buttons")
+                        Text("Enter and Escape keys can be used in place of OK and Cancel buttons. The settings window can be opened from the tray icon.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Toggle("Show cue text", isOn: $settings.showCueText)
+                if settings.showCueText {
+                    Toggle("Show cue icon", isOn: $settings.showCueIcon)
+                    if settings.showCueIcon {
+                        LabeledContent {
+                            VStack(alignment: .trailing, spacing: 8) {
+                                Picker("", selection: $settings.menuBarIconMode) {
+                                    ForEach(MenuBarIconMode.allCases, id: \.self) { mode in
+                                        Text(mode.localizedName).tag(mode).disabled(mode == .app)
+                                    }
+                                }
+                                .pickerStyle(.segmented)
+                                .labelsHidden()
+                                if settings.menuBarIconMode == .custom {
+                                    Button("Set Custom Image…") { pickCustomIcon() }
+                                }
+                            }
+                        } label: {
+                            Text("Cue icon")
+                        }
+                        LabeledContent {
+                            HStack(spacing: 8) {
+                                Slider(value: $settings.iconSize, in: 32...60, step: 1)
+                                    .frame(width: 120)
+                                Text("\(Int(settings.iconSize)) pt")
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                                    .frame(width: 36, alignment: .trailing)
+                            }
+                        } label: {
+                            Text("Icon size")
+                        }
+                    }
+                }
+            }
+            Section("Suggestions") {
                 numericRow("Visible suggestions", value: clamped($settings.visibleSuggestionLimit, to: 3...20), range: 3...20)
                 Toggle("Bold suggestion completion", isOn: $settings.boldSuggestionCompletion)
                 LabeledContent {
@@ -175,6 +222,20 @@ private struct AppearanceSettingsPane: View {
         .scrollDisabled(true)
         .frame(width: 400)
         .fixedSize()
+    }
+
+    private func pickCustomIcon() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose an Icon Image"
+        panel.allowedContentTypes = [.png, .jpeg, .gif, .tiff, .bmp]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let nsImage = NSImage(contentsOf: url),
+              let data = nsImage.scaledPNGData(maxSide: 256) else { return }
+        settings.customMenuBarIconData = data
     }
 }
 
@@ -257,6 +318,34 @@ private func clamped(_ value: Binding<Int>, to range: ClosedRange<Int>) -> Bindi
         get: { value.wrappedValue },
         set: { value.wrappedValue = $0.clamped(to: range) }
     )
+}
+
+private extension NSImage {
+    func scaledPNGData(maxSide: CGFloat) -> Data? {
+        guard let source = cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+
+        let srcW = CGFloat(source.width)
+        let srcH = CGFloat(source.height)
+        let scale = maxSide / max(srcW, srcH)
+        let targetW = Int((srcW * scale).rounded())
+        let targetH = Int((srcH * scale).rounded())
+
+        guard let ctx = CGContext(
+            data: nil,
+            width: targetW,
+            height: targetH,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+
+        ctx.interpolationQuality = .high
+        ctx.draw(source, in: CGRect(x: 0, y: 0, width: targetW, height: targetH))
+
+        guard let scaled = ctx.makeImage() else { return nil }
+        return NSBitmapImageRep(cgImage: scaled).representation(using: .png, properties: [:])
+    }
 }
 
 #Preview {
