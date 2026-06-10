@@ -197,7 +197,23 @@ private struct AppearanceSettingsPane: View {
                 }
             }
             Section("Suggestions") {
-                numericRow("Visible suggestions", value: clamped($settings.visibleSuggestionLimit, to: 3...20), range: 3...20)
+                LabeledContent {
+                    HStack {
+                        TextField("", value: clamped($settings.visibleSuggestionLimit, to: 3...20), format: .number)
+                            .frame(width: 56)
+                            .multilineTextAlignment(.trailing)
+                        Stepper("", value: clamped($settings.visibleSuggestionLimit, to: 3...20), in: 3...20)
+                            .labelsHidden()
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Visible suggestions")
+                        Text("Determines the number of suggestions that can be displayed without scrolling. Doesn't influence the total number of suggestions displayed.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 Toggle("Bold suggestion completion", isOn: $settings.boldSuggestionCompletion)
                 LabeledContent {
                     Picker("", selection: $settings.suggestionEllipsisMode) {
@@ -265,11 +281,7 @@ private struct LaunchModesSettingsPane: View {
                     description: "Open HTTP/HTTPS/FTP links in the default browser",
                     isOn: $settings.urlModeEnabled
                 )
-                modeToggle(
-                    label: "Shell",
-                    description: "Execute arbitrary shell commands via /bin/zsh",
-                    isOn: $settings.shellModeEnabled
-                )
+
             }
         }
         .formStyle(.grouped)
