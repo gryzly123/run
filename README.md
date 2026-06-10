@@ -12,7 +12,6 @@ A macOS app that mimics the Windows Run dialog.
   - Directory paths → Finder
   - File paths → default app for that file type
   - App names (case-insensitive, e.g. `appstore` → `App Store.app`) → launched from `/Applications`, `/System/Applications`, and `~/Applications`
-  - Anything else → passed to `/bin/zsh -c`
 - **Browse...** button — opens an `NSOpenPanel` to pick a file or folder
 
 ## Building

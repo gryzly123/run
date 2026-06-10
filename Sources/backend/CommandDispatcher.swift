@@ -2,7 +2,6 @@ import AppKit
 
 enum DispatchError: LocalizedError {
     case notFound(String)
-    case launchFailed(String, Error)
 
     var errorDescription: String? { "Command couldn't be executed." }
 }
@@ -40,11 +39,7 @@ struct CommandDispatcher {
             return
         }
 
-        guard settings.shellModeEnabled else {
-            throw DispatchError.notFound(command)
-        }
-
-        try runInShell(command)
+        throw DispatchError.notFound(command)
     }
 
     private static func resolveAlias(_ input: String, using settings: AppSettings) -> String {
@@ -113,14 +108,5 @@ struct CommandDispatcher {
         return nil
     }
 
-    private static func runInShell(_ command: String) throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
-        process.arguments = ["-c", command]
-        do {
-            try process.run()
-        } catch {
-            throw DispatchError.launchFailed(command, error)
-        }
-    }
+
 }
