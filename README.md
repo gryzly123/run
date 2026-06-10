@@ -1,20 +1,50 @@
 # Run
 
-A macOS app that mimics the Windows Run dialog.
+*Classic Windows Run prompt. On macOS, on steroids.*
+
+Run is a macOS app that mimics the classic Windows Run dialog. 
 
 ## Features
 
-- **History** — up to 30 recent commands (configurable via `maxEntries` in `HistoryStore.swift`), persisted across launches
-- **Global hotkey** — `Control-R` shows the window from anywhere, with the text field already focused
-- **Stays in Dock** — keeps running in the background when the window is closed
+- **Global hotkey** - `Control-R` shows the Run dialog from anywhere, with the text field already focused
 - **Smart dispatch:**
-  - Web URLs (`https://...` or bare hostnames like `github.com`) → default browser
-  - Directory paths → Finder
-  - File paths → default app for that file type
-  - App names (case-insensitive, e.g. `appstore` → `App Store.app`) → launched from `/Applications`, `/System/Applications`, and `~/Applications`
-- **Browse...** button — opens an `NSOpenPanel` to pick a file or folder
+  - App names (case-insensitive, no-whitespace matching, no extension needed: e.g. `appstore` → `App Store.app`)
+  - Absolute file and directory paths (`/...` or `~...`) → default app for that file type (Finder for directories)
+  - Web URLs (`http://`, `https://`, `ftp://` links and or bare hostnames like `github.com`) → default browser
+  - Every mode can be independently toggled on or off
+- **Aliases** - define custom shorthand commands that map to any target, with exact matching and **regex support**
+- **Fully operable by keyboard** - accept or cancel suggestions with Tab and Escape, open them with Enter 
+- **Theming** - appearance customization tweaks
+- **Command history** - the prompt saves previously used commands (configurable limit, 30 by default)
+- **Lives in the menu bar** - accessible from the menu bar tray icon at any time; no Dock icon
+- **Browse** button - You never used it on Windows anyway, but it's here and fully working for your amusement 😉
+
+## Appearance settings
+
+- **Color mode** - System default, Light, or Dark
+- **Vibrancy** - frosted-glass background effect
+- **Window width** - adjustable dialog width
+- **Buttons** - show or hide the OK / Cancel / Browse row (keyboard shortcuts `Enter` / `Escape` always work)
+- **Cue text and icon** - show or hide the description text and the icon beside it
+- **Custom prompt icon** - set your own image as the prompt icon
+
+### Aliases
+
+Exact aliases take priority over regex aliases. In regex aliases, the alias field is treated as a full-match regex pattern, and the target field may reference capture groups as `{1}`, `{2}`, etc.
+
+Some examples:
+* `calc` → `Calculator.app`
+* `cmd` → `iTerm.app`
+* `gh/(.+)` → `https://github.com/{1}` lets you type eg. `gh/torvalds/linux` to open that GitHub URL
+* `([A-Z]+)-([0-9]+)` → `jira.your-org.com/issue/{1}-{2}` lets you quickly access Jira tickets
 
 ## Building
+
+### Xcode (recommended)
+
+Open `Run.xcodeproj` and build the `Run` scheme.
+
+### Command line
 
 ```bash
 make          # builds Run.app in the project directory
