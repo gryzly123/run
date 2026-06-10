@@ -153,10 +153,6 @@ final class AppSettings {
         didSet { save(hiddenFileSuggestionMode.rawValue, forKey: Keys.hiddenFileSuggestionMode) }
     }
 
-    var shellModeEnabled: Bool {
-        didSet { save(shellModeEnabled, forKey: Keys.shellModeEnabled) }
-    }
-
     var prefillLastCommand: Bool {
         didSet { save(prefillLastCommand, forKey: Keys.prefillLastCommand) }
     }
@@ -225,7 +221,6 @@ final class AppSettings {
         static let appModeEnabled = "appModeEnabled"
         static let directoryModeEnabled = "directoryModeEnabled"
         static let hiddenFileSuggestionMode = "hiddenFileSuggestionMode"
-        static let shellModeEnabled = "shellModeEnabled"
         static let prefillLastCommand = "prefillLastCommand"
         static let aliases = "aliases"
         static let runWindowWidth = "runWindowWidth"
@@ -255,7 +250,6 @@ final class AppSettings {
         appModeEnabled = defaults.value(forKey: Keys.appModeEnabled, default: true)
         directoryModeEnabled = defaults.value(forKey: Keys.directoryModeEnabled, default: true)
         hiddenFileSuggestionMode = defaults.value(forKey: Keys.hiddenFileSuggestionMode, default: .conditional)
-        shellModeEnabled = defaults.value(forKey: Keys.shellModeEnabled, default: false)
         prefillLastCommand = defaults.value(forKey: Keys.prefillLastCommand, default: true)
         runWindowWidth = defaults.value(forKey: Keys.runWindowWidth, default: 420)
         vibrancyEnabled = defaults.value(forKey: Keys.vibrancyEnabled, default: false)
