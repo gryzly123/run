@@ -1,0 +1,143 @@
+import Foundation
+import Testing
+@testable import RunCore
+
+@Suite struct CommandResolverTests {
+    let calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app")
+    let textEdit = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
+
+    var fileSystem = FakeFileSystem([
+        "/Users/test/",
+        "/Users/test/notes.txt",
+        "/Users/test/Documents/",
+    ])
+
+    func resolver(_ options: DispatchOptions = DispatchOptions()) -> CommandResolver {
+        CommandResolver(
+            options: options,
+            apps: FakeAppLocator(apps: ["calculator": calculator, "textedit": textEdit]),
+            fileSystem: fileSystem
+        )
+    }
+
+    // MARK: Apps
+
+    @Test func resolvesAppByName() throws {
+        #expect(try resolver().resolve("calculator") == .app(calculator))
+    }
+
+    @Test func resolvesAppThroughAlias() throws {
+        let options = DispatchOptions(aliases: [CommandAlias(alias: "calc", target: "Calculator.app")])
+        #expect(try resolver(options).resolve("calc") == .app(calculator))
+    }
+
+    @Test func appModeDisabledSkipsApps() {
+        #expect(throws: DispatchError.notFound("calculator")) {
+            try resolver(DispatchOptions(appModeEnabled: false)).resolve("calculator")
+        }
+    }
+
+    // MARK: Paths
+
+    @Test func resolvesFileWithTilde() throws {
+        #expect(try resolver().resolve("~/notes.txt") == .path(URL(fileURLWithPath: "/Users/test/notes.txt"), openWith: nil))
+    }
+
+    @Test func resolvesDirectory() throws {
+        #expect(try resolver().resolve("/Users/test/Documents") == .path(URL(fileURLWithPath: "/Users/test/Documents"), openWith: nil))
+    }
+
+    @Test func missingPathIsNotFound() {
+        #expect(throws: DispatchError.notFound("/nope")) {
+            try resolver().resolve("/nope")
+        }
+    }
+
+    @Test func fileModeDisabledSkipsFilesButNotDirectories() throws {
+        let r = resolver(DispatchOptions(fileModeEnabled: false))
+        #expect(throws: DispatchError.self) { try r.resolve("~/notes.txt") }
+        #expect(try r.resolve("~/Documents") == .path(URL(fileURLWithPath: "/Users/test/Documents"), openWith: nil))
+    }
+
+    @Test func directoryModeDisabledSkipsDirectories() {
+        #expect(throws: DispatchError.self) {
+            try resolver(DispatchOptions(directoryModeEnabled: false)).resolve("~/Documents")
+        }
+    }
+
+    @Test func relativePathIsNotOpenedAsFile() {
+        #expect(throws: DispatchError.self) {
+            try resolver(DispatchOptions(urlModeEnabled: false)).resolve("notes.txt")
+        }
+    }
+
+    /// Documents current behavior: any `name.ext` with a 2+ letter extension looks like a hostname.
+    @Test func bareFileNameFallsBackToWebURL() throws {
+        #expect(try resolver().resolve("notes.txt") == .web(URL(string: "https://notes.txt")!))
+    }
+
+    // MARK: Open with app
+
+    @Test func opensPathWithSpecifiedApp() throws {
+        #expect(try resolver().resolve("~/notes.txt@TextEdit.app") ==
+            .path(URL(fileURLWithPath: "/Users/test/notes.txt"), openWith: textEdit))
+    }
+
+    @Test func unknownSpecifiedAppThrows() {
+        #expect(throws: DispatchError.notFound("Nope.app")) {
+            try resolver().resolve("~/notes.txt@Nope.app")
+        }
+    }
+
+    @Test func openWithDisabledTreatsAtSignAsPartOfPath() {
+        #expect(throws: DispatchError.self) {
+            try resolver(DispatchOptions(openWithSpecifiedAppEnabled: false)).resolve("~/notes.txt@TextEdit.app")
+        }
+    }
+
+    @Test(arguments: [
+        ("~/a@TextEdit.app", "~/a", "TextEdit.app"),
+        ("~/a@b@Some App.APP", "~/a@b", "Some App.APP"),
+        ("~/a@.app", "~/a@.app", nil),
+        ("@TextEdit.app", "@TextEdit.app", nil),
+        ("~/a@TextEdit", "~/a@TextEdit", nil),
+        ("~/a", "~/a", nil),
+    ] as [(String, String, String?)])
+    func parsesOpenWithSuffix(input: String, path: String, app: String?) {
+        #expect(CommandResolver.openWithRequest(from: input) == .init(path: path, applicationName: app))
+    }
+
+    // MARK: Web URLs
+
+    @Test(arguments: [
+        ("https://example.com", "https://example.com"),
+        ("http://example.com/a?b=c", "http://example.com/a?b=c"),
+        ("ftp://files.example.com", "ftp://files.example.com"),
+        ("github.com", "https://github.com"),
+        ("github.com/torvalds/linux", "https://github.com/torvalds/linux"),
+        ("localhost.dev:8080/x", "https://localhost.dev:8080/x"),
+    ])
+    func detectsWebURLs(input: String, expected: String) {
+        #expect(CommandResolver.webURL(from: input) == URL(string: expected))
+    }
+
+    @Test(arguments: ["calculator", "foo bar.com", "file:///etc", "mailto:a@b.com", "a.b", "-x.com"])
+    func rejectsNonWebInput(input: String) {
+        #expect(CommandResolver.webURL(from: input) == nil)
+    }
+
+    @Test func urlModeDisabledSkipsUrls() {
+        #expect(throws: DispatchError.notFound("github.com")) {
+            try resolver(DispatchOptions(urlModeEnabled: false)).resolve("github.com")
+        }
+    }
+
+    @Test func appTakesPriorityOverUrl() throws {
+        let r = CommandResolver(
+            options: DispatchOptions(),
+            apps: FakeAppLocator(apps: ["example.com": calculator]),
+            fileSystem: fileSystem
+        )
+        #expect(try r.resolve("example.com") == .app(calculator))
+    }
+}

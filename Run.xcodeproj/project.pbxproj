@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -20,6 +20,7 @@
 		AAAAAA00000000000000002C /* AliasesTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001D /* AliasesTableView.swift */; };
 		AAAAAA00000000000000002D /* RunCommandField.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001E /* RunCommandField.swift */; };
 		AAAAAA00000000000000002E /* RunHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001F /* RunHelpers.swift */; };
+		DDDDDD000000000000000003 /* RunCore in Frameworks */ = {isa = PBXBuildFile; productRef = DDDDDD000000000000000002 /* RunCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +47,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AAAAAA00000000000000002B /* ServiceManagement.framework in Frameworks */,
+				DDDDDD000000000000000003 /* RunCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -146,6 +148,9 @@
 			dependencies = (
 			);
 			name = Run;
+			packageProductDependencies = (
+				DDDDDD000000000000000002 /* RunCore */,
+			);
 			productName = Run;
 			productReference = AAAAAA000000000000000005 /* Run.app */;
 			productType = "com.apple.product-type.application";
@@ -174,6 +179,9 @@
 				Base,
 			);
 			mainGroup = AAAAAA000000000000000002;
+			packageReferences = (
+				DDDDDD000000000000000001 /* XCLocalSwiftPackageReference "." */,
+			);
 			productRefGroup = AAAAAA000000000000000004 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -332,6 +340,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DDDDDD000000000000000001 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DDDDDD000000000000000002 /* RunCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RunCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AAAAAA000000000000000001 /* Project object */;
 }

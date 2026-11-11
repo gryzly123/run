@@ -1,4 +1,5 @@
 import SwiftUI
+import RunCore
 
 struct AliasesTableView: View {
     @Binding var aliases: [CommandAlias]

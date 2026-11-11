@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import RunCore
 
 struct RunCommandField: NSViewRepresentable {
     @Binding var text: String
@@ -968,119 +969,5 @@ private final class SuggestionCellView: NSTableCellView {
 
     @objc private func removeSuggestion() {
         onRemove?()
-    }
-}
-
-struct CommandSuggestion {
-    enum Kind: String {
-        case history
-        case directory
-        case file
-    }
-
-    let value: String
-    let kind: Kind
-
-    var systemImageName: String {
-        switch kind {
-        case .history: "clock"
-        case .directory: "folder"
-        case .file: "doc"
-        }
-    }
-
-    static func suggestions(
-        for input: String,
-        history: [String],
-        fileModeEnabled: Bool,
-        directoryModeEnabled: Bool,
-        hiddenFileSuggestionMode: HiddenFileSuggestionMode
-    ) -> [CommandSuggestion] {
-        pathSuggestions(
-            for: input,
-            fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled,
-            hiddenFileSuggestionMode: hiddenFileSuggestionMode
-        ) + historySuggestions(for: input, history: history)
-    }
-
-    private static func historySuggestions(for input: String, history: [String]) -> [CommandSuggestion] {
-        let query = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matches = query.isEmpty
-            ? history
-            : history.filter { $0.localizedCaseInsensitiveContains(query) }
-
-        return matches.map { CommandSuggestion(value: $0, kind: .history) }
-    }
-
-    private static func pathSuggestions(
-        for input: String,
-        fileModeEnabled: Bool,
-        directoryModeEnabled: Bool,
-        hiddenFileSuggestionMode: HiddenFileSuggestionMode
-    ) -> [CommandSuggestion] {
-        guard fileModeEnabled || directoryModeEnabled else { return [] }
-        guard RunPath.isPathLike(input) else { return [] }
-
-        let parts = pathParts(for: input)
-        let shouldShowHidden: Bool = switch hiddenFileSuggestionMode {
-        case .always:       true
-        case .conditional:  parts.partial.hasPrefix(".")
-        case .never:        false
-        }
-        let options: FileManager.DirectoryEnumerationOptions = shouldShowHidden ? [] : [.skipsHiddenFiles]
-
-        guard let contents = try? FileManager.default.contentsOfDirectory(
-            at: URL(fileURLWithPath: parts.directoryPath),
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: options
-        ) else {
-            return []
-        }
-
-        return contents
-            .map { (url: $0, isDirectory: RunPath.isDirectory($0)) }
-            .filter { parts.partial.isEmpty || hasCaseInsensitivePrefix($0.url.lastPathComponent, parts.partial) }
-            .filter { item in
-                item.isDirectory ? directoryModeEnabled : fileModeEnabled
-            }
-            .sorted { lhs, rhs in
-                if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
-                return lhs.url.lastPathComponent.localizedCaseInsensitiveCompare(rhs.url.lastPathComponent) == .orderedAscending
-            }
-            .map { item in
-                let separator = parts.displayDirectory.hasSuffix("/") ? "" : "/"
-                return CommandSuggestion(
-                    value: "\(parts.displayDirectory)\(separator)\(item.url.lastPathComponent)",
-                    kind: item.isDirectory ? .directory : .file
-                )
-            }
-    }
-
-    private static func pathParts(for input: String) -> (directoryPath: String, displayDirectory: String, partial: String) {
-        if input == "~" {
-            return (FileManager.default.homeDirectoryForCurrentUser.path, "~", "")
-        }
-
-        let expandedInput = input.expandingTildeInPath
-
-        if input.hasSuffix("/") {
-            return (expandedInput, input, "")
-        }
-
-        var displayDirectory = (input as NSString).deletingLastPathComponent
-        if displayDirectory.isEmpty {
-            displayDirectory = "/"
-        }
-
-        return (
-            (expandedInput as NSString).deletingLastPathComponent,
-            displayDirectory,
-            (input as NSString).lastPathComponent
-        )
-    }
-
-    private static func hasCaseInsensitivePrefix(_ value: String, _ prefix: String) -> Bool {
-        value.range(of: prefix, options: [.caseInsensitive, .anchored]) != nil
     }
 }
