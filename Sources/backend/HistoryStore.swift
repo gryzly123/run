@@ -1,11 +1,13 @@
 import Foundation
 import Observation
+import RunCore
 
 @Observable
 final class HistoryStore {
     static let shared = HistoryStore()
 
     private let defaultsKey = "commandHistory"
+    private let fileSystem: FileSystem = LocalFileSystem()
 
     private(set) var entries: [String] = []
 
@@ -47,7 +49,9 @@ final class HistoryStore {
 
     // When saving to command history, normalize directory paths by always adding a trailing slash
     private func normalizedForHistory(_ command: String) -> String {
-        guard RunPath.isPathLike(command), RunPath.isDirectory(command), !command.hasSuffix("/") else {
+        guard RunPath.isPathLike(command),
+              fileSystem.isDirectory(atPath: fileSystem.expandingTilde(in: command)),
+              !command.hasSuffix("/") else {
             return command
         }
 

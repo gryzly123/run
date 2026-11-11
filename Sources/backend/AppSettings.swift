@@ -2,6 +2,7 @@ import AppKit
 import Observation
 import ServiceManagement
 import SwiftUI
+import RunCore
 
 enum MenuBarIconMode: String, CaseIterable, Codable {
     case window, terminal, app, custom
@@ -56,12 +57,6 @@ enum AppearanceMode: String, CaseIterable, Codable {
     }
 }
 
-enum HiddenFileSuggestionMode: String, CaseIterable, Codable {
-    case always
-    case conditional
-    case never
-}
-
 enum SuggestionEllipsisMode: String, CaseIterable, Codable {
     case beginning, middle, end
 
@@ -80,30 +75,6 @@ enum SuggestionEllipsisMode: String, CaseIterable, Codable {
         case .end:       .byTruncatingTail
         }
     }
-}
-
-struct CommandAlias: Codable, Identifiable {
-    var id: UUID
-    var alias: String
-    var target: String
-
-    init(id: UUID = UUID(), alias: String, target: String) {
-        self.id = id
-        self.alias = alias
-        self.target = target
-    }
-
-    var isFullyEmpty: Bool {
-        alias.trimmingCharacters(in: .whitespaces).isEmpty &&
-        target.trimmingCharacters(in: .whitespaces).isEmpty
-    }
-
-    var isIncomplete: Bool {
-        alias.trimmingCharacters(in: .whitespaces).isEmpty !=
-        target.trimmingCharacters(in: .whitespaces).isEmpty
-    }
-
-    var isValid: Bool { !isFullyEmpty && !isIncomplete }
 }
 
 @Observable

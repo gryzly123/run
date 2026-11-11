@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import RunCore
 
 private struct SettingsCloseValidator: NSViewRepresentable {
     func makeCoordinator() -> Coordinator {

@@ -1,6 +1,7 @@
 import AppKit
 import Observation
 import SwiftUI
+import RunCore
 
 final class RunWindowController: NSWindowController {
     private let history = HistoryStore.shared
