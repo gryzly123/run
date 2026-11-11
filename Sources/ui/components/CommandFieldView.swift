@@ -1,0 +1,431 @@
+import AppKit
+import RunCore
+
+final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelegate {
+    var onTextChange: (String) -> Void = { _ in }
+    var onRemoveHistory: (String) -> Void = { _ in }
+    var onPreviewTextChange: (String) -> Void = { _ in }
+    var onSubmit: () -> Void = {}
+    var onCancel: () -> Void = {}
+
+    struct Configuration {
+        var history: [String] = []
+        var visibleSuggestionLimit = 7
+        var boldSuggestionCompletion = true
+        var suggestionEllipsisMode: SuggestionEllipsisMode = .middle
+        var fileModeEnabled = true
+        var directoryModeEnabled = true
+        var hiddenFileSuggestionMode: HiddenFileSuggestionMode = .conditional
+    }
+
+    private let textField = NSTextField()
+    private let clearButton = NSButton()
+    private let dropdownButton = NSButton()
+    private var popup: SuggestionPopupController?
+    private var configuration = Configuration()
+    private var suggestions: [CommandSuggestion] = []
+    private var shouldSkipNextConfigureRefresh = false
+    private var focusRequestID = 0
+    private var suggestionQuery = ""
+    private var navigator = SuggestionNavigator()
+    private var appearanceObserver: NSObjectProtocol?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        setupView()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var acceptsFirstResponder: Bool { true }
+
+    deinit {
+        if let appearanceObserver {
+            NotificationCenter.default.removeObserver(appearanceObserver)
+        }
+        popup?.hide()
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil {
+            popup?.hide()
+        }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        applyTheme()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyTheme()
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        window?.makeFirstResponder(textField)
+        return true
+    }
+
+    override func layout() {
+        super.layout()
+        let buttonWidth: CGFloat = 19
+        textField.frame = bounds.insetBy(dx: 5, dy: 2)
+        textField.frame.size.width -= 2 * buttonWidth
+        clearButton.frame = NSRect(
+            x: bounds.maxX - 2 * buttonWidth,
+            y: bounds.minY + 2,
+            width: buttonWidth - 2,
+            height: bounds.height - 4
+        )
+        dropdownButton.frame = NSRect(
+            x: bounds.maxX - buttonWidth,
+            y: bounds.minY + 2,
+            width: buttonWidth - 2,
+            height: bounds.height - 4
+        )
+        updatePopupFrame()
+    }
+
+    func configure(text: String, configuration: Configuration) {
+        self.configuration = configuration
+        if textField.stringValue != text {
+            textField.stringValue = text
+            updateClearButton()
+        }
+        guard !shouldSkipNextConfigureRefresh else {
+            shouldSkipNextConfigureRefresh = false
+            return
+        }
+        refreshSuggestions(showIfFocused: popup?.isVisible == true)
+    }
+
+    func focus(selectAll: Bool) {
+        focusRequestID += 1
+        let requestID = focusRequestID
+        DispatchQueue.main.async {
+            guard self.focusRequestID == requestID else { return }
+            self.window?.makeFirstResponder(self.textField)
+            if selectAll {
+                self.textField.currentEditor()?.selectAll(nil)
+            } else {
+                self.placeInsertionPointAtEnd()
+            }
+        }
+    }
+
+    func suggestionPopupDidChoose(_ suggestion: CommandSuggestion) {
+        acceptSuggestion(suggestion)
+    }
+
+    func suggestionPopupSelectionDidChange(_ suggestion: CommandSuggestion) {
+        previewSuggestion(suggestion)
+    }
+
+    func suggestionPopupDidRequestRemoval(_ suggestion: CommandSuggestion) {
+        removeSuggestion(suggestion)
+    }
+
+    func controlTextDidChange(_ notification: Notification) {
+        navigator.finishNavigation()
+        onTextChange(textField.stringValue)
+        updateClearButton()
+        refreshSuggestions(showIfFocused: true)
+    }
+
+    func controlTextDidEndEditing(_ obj: Notification) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            if self.window?.firstResponder !== self.textField.currentEditor() {
+                self.popup?.hide()
+            }
+        }
+    }
+
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        switch selector {
+        case #selector(NSResponder.moveDown(_:)):
+            showOrMoveSelection(by: 1)
+            return true
+        case #selector(NSResponder.moveUp(_:)):
+            showOrMoveSelection(by: -1)
+            return true
+        case #selector(NSResponder.insertNewline(_:)):
+            if runSelectedSuggestion() {
+                return true
+            }
+            popup?.hide()
+            onSubmit()
+            return true
+        case #selector(NSResponder.insertTab(_:)):
+            if popup?.isVisible == true {
+                if popup?.selectedSuggestion != nil {
+                    commitVisibleText()
+                }
+                popup?.hide()
+            }
+            return true
+        case #selector(NSResponder.deleteToBeginningOfLine(_:)),
+             #selector(NSResponder.deleteForward(_:)):
+            if popup?.isVisible == true, let suggestion = popup?.selectedSuggestion, suggestion.kind == .history {
+                removeSuggestion(suggestion)
+                return true
+            }
+            return false
+        case #selector(NSResponder.cancelOperation(_:)):
+            if popup?.isVisible == true {
+                if let typedText = navigator.textBeforeNavigation {
+                    restoreTypedText(typedText)
+                    commitVisibleText()
+                }
+                popup?.hide()
+            } else {
+                onCancel()
+            }
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func setupView() {
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.textBackgroundColor.cgColor
+        layer?.borderColor = NSColor.separatorColor.cgColor
+        layer?.borderWidth = 1
+        layer?.cornerRadius = 4
+
+        textField.isBordered = false
+        textField.drawsBackground = false
+        textField.focusRingType = .none
+        textField.font = .systemFont(ofSize: NSFont.systemFontSize)
+        textField.lineBreakMode = .byTruncatingTail
+        textField.maximumNumberOfLines = 1
+        textField.cell?.wraps = false
+        textField.cell?.isScrollable = true
+        textField.cell?.usesSingleLineMode = true
+        textField.delegate = self
+        addSubview(textField)
+
+        clearButton.isBordered = false
+        clearButton.bezelStyle = .regularSquare
+        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Clear")
+        clearButton.imagePosition = .imageOnly
+        clearButton.target = self
+        clearButton.action = #selector(clearText)
+        clearButton.isHidden = true
+        addSubview(clearButton)
+
+        dropdownButton.isBordered = false
+        dropdownButton.bezelStyle = .regularSquare
+        dropdownButton.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: "Show suggestions")
+        dropdownButton.imagePosition = .imageOnly
+        dropdownButton.target = self
+        dropdownButton.action = #selector(toggleSuggestions)
+        addSubview(dropdownButton)
+
+        appearanceObserver = NotificationCenter.default.addObserver(
+            forName: AppSettings.appearanceSettingsChanged,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.applyTheme()
+        }
+        applyTheme()
+    }
+
+    private func applyTheme() {
+        layer?.backgroundColor = effectiveAppearance.resolvedCGColor(.textBackgroundColor)
+        layer?.borderColor = effectiveAppearance.resolvedCGColor(.separatorColor)
+        textField.textColor = .labelColor
+        textField.currentEditor()?.textColor = .labelColor
+        clearButton.contentTintColor = .secondaryLabelColor
+        dropdownButton.contentTintColor = .secondaryLabelColor
+        popup?.applyAppearance(from: window)
+    }
+
+    private var visibleSuggestionLimit: Int {
+        configuration.visibleSuggestionLimit.clamped(to: 3...20)
+    }
+
+    private var suggestionStyle: SuggestionStyle {
+        SuggestionStyle(
+            query: suggestionQuery,
+            boldCompletion: configuration.boldSuggestionCompletion,
+            ellipsisMode: configuration.suggestionEllipsisMode
+        )
+    }
+
+    private func popupController() -> SuggestionPopupController {
+        if let popup { return popup }
+        let controller = SuggestionPopupController()
+        controller.delegate = self
+        popup = controller
+        return controller
+    }
+
+    @objc private func clearText() {
+        navigator.finishNavigation()
+        textField.stringValue = ""
+        onTextChange("")
+        updateClearButton()
+        refreshSuggestions(showIfFocused: false)
+        popup?.hide()
+        window?.makeFirstResponder(textField)
+    }
+
+    private func updateClearButton() {
+        clearButton.isHidden = textField.stringValue.isEmpty
+    }
+
+    @objc private func toggleSuggestions() {
+        if popup?.isVisible == true {
+            popup?.hide()
+        } else {
+            showOrMoveSelection(by: 1)
+        }
+        focus(selectAll: false)
+    }
+
+    private func removeSuggestion(_ suggestion: CommandSuggestion) {
+        guard suggestion.kind == .history else { return }
+        let removedIndex = suggestions.firstIndex(where: { $0.value == suggestion.value })
+        let selectedIndex = popup?.selectedIndex
+        configuration.history.removeAll { $0 == suggestion.value }
+        onRemoveHistory(suggestion.value)
+        if textField.stringValue != suggestionQuery {
+            textField.stringValue = suggestionQuery
+            updateClearButton()
+        }
+        updateSuggestions()
+        guard !suggestions.isEmpty else {
+            popup?.hide()
+            return
+        }
+        let newSelection = SuggestionNavigator.selectionAfterRemoving(
+            at: removedIndex,
+            previousSelection: selectedIndex,
+            remainingCount: suggestions.count
+        )
+        popup?.update(suggestions: suggestions, selectedIndex: newSelection, style: suggestionStyle)
+        updatePopupFrame()
+    }
+
+    private func refreshSuggestions(showIfFocused: Bool) {
+        updateSuggestions()
+
+        if suggestions.isEmpty {
+            popup?.hide()
+        } else if showIfFocused && window?.firstResponder === textField.currentEditor() {
+            showSuggestions(selecting: nil)
+        } else if let popup, popup.isVisible {
+            popup.update(suggestions: suggestions, selectedIndex: popup.selectedIndex, style: suggestionStyle)
+            updatePopupFrame()
+        }
+    }
+
+    private func showSuggestions(selecting selectedIndex: Int?) {
+        guard !suggestions.isEmpty, let window else { return }
+        popupController().show(
+            suggestions: suggestions,
+            selectedIndex: selectedIndex,
+            visibleSuggestionLimit: visibleSuggestionLimit,
+            style: suggestionStyle,
+            relativeTo: self,
+            parentWindow: window
+        )
+    }
+
+    private func updatePopupFrame() {
+        guard let popup, popup.isVisible, let window else { return }
+        popup.position(
+            relativeTo: self,
+            parentWindow: window,
+            visibleSuggestionLimit: visibleSuggestionLimit
+        )
+    }
+
+    private func showOrMoveSelection(by offset: Int) {
+        if popup?.isVisible != true {
+            updateSuggestions()
+        }
+        guard !suggestions.isEmpty else { return }
+
+        let nextIndex = navigator.moveSelection(
+            from: popup?.selectedIndex,
+            by: offset,
+            suggestionCount: suggestions.count,
+            currentText: textField.stringValue
+        )
+
+        if let nextIndex {
+            if let popup, popup.isVisible {
+                popup.select(index: nextIndex)
+            } else {
+                showSuggestions(selecting: nextIndex)
+            }
+        } else {
+            popup?.deselect()
+            if let typedText = navigator.textBeforeNavigation {
+                restoreTypedText(typedText)
+            }
+        }
+    }
+
+    private func restoreTypedText(_ text: String) {
+        guard textField.stringValue != text else { return }
+        focusRequestID += 1
+        textField.stringValue = text
+        updateClearButton()
+        onPreviewTextChange(text)
+        placeInsertionPointAtEnd()
+    }
+
+    private func updateSuggestions() {
+        suggestionQuery = textField.stringValue
+        suggestions = CommandSuggestion.suggestions(
+            for: suggestionQuery,
+            history: configuration.history,
+            fileModeEnabled: configuration.fileModeEnabled,
+            directoryModeEnabled: configuration.directoryModeEnabled,
+            hiddenFileSuggestionMode: configuration.hiddenFileSuggestionMode
+        )
+        dropdownButton.isEnabled = !suggestions.isEmpty
+    }
+
+    private func runSelectedSuggestion() -> Bool {
+        guard let suggestion = popup?.selectedSuggestion else { return false }
+        previewSuggestion(suggestion)
+        commitVisibleText()
+        popup?.hide()
+        onSubmit()
+        return true
+    }
+
+    private func acceptSuggestion(_ suggestion: CommandSuggestion) {
+        previewSuggestion(suggestion)
+        commitVisibleText()
+        popup?.hide()
+        focus(selectAll: false)
+    }
+
+    private func previewSuggestion(_ suggestion: CommandSuggestion) {
+        guard textField.stringValue != suggestion.value else { return }
+        focusRequestID += 1
+        textField.stringValue = suggestion.value
+        updateClearButton()
+        onPreviewTextChange(suggestion.value)
+        placeInsertionPointAtEnd()
+    }
+
+    private func commitVisibleText() {
+        navigator.finishNavigation()
+        shouldSkipNextConfigureRefresh = true
+        onTextChange(textField.stringValue)
+    }
+
+    private func placeInsertionPointAtEnd() {
+        let end = textField.stringValue.utf16.count
+        textField.currentEditor()?.selectedRange = NSRange(location: end, length: 0)
+    }
+}

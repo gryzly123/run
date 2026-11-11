@@ -85,13 +85,7 @@ struct RunView: View {
 
             RunCommandField(
                 text: $proxy.command,
-                items: history.newestFirstEntries,
-                visibleSuggestionLimit: settings.visibleSuggestionLimit,
-                boldSuggestionCompletion: settings.boldSuggestionCompletion,
-                suggestionEllipsisMode: settings.suggestionEllipsisMode,
-                fileModeEnabled: settings.fileModeEnabled,
-                directoryModeEnabled: settings.directoryModeEnabled,
-                hiddenFileSuggestionMode: settings.hiddenFileSuggestionMode,
+                configuration: commandFieldConfiguration,
                 focusTrigger: proxy.focusTrigger,
                 onRemoveHistory: history.remove,
                 onPreviewTextChange: proxy.setPreviewCommand,
@@ -102,6 +96,18 @@ struct RunView: View {
             .zIndex(1)
         }
         .zIndex(1)
+    }
+
+    private var commandFieldConfiguration: CommandFieldView.Configuration {
+        CommandFieldView.Configuration(
+            history: history.newestFirstEntries,
+            visibleSuggestionLimit: settings.visibleSuggestionLimit,
+            boldSuggestionCompletion: settings.boldSuggestionCompletion,
+            suggestionEllipsisMode: settings.suggestionEllipsisMode,
+            fileModeEnabled: settings.fileModeEnabled,
+            directoryModeEnabled: settings.directoryModeEnabled,
+            hiddenFileSuggestionMode: settings.hiddenFileSuggestionMode
+        )
     }
 
     private var buttonRow: some View {
