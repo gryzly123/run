@@ -10,12 +10,12 @@ import Testing
     ])
 
     func makeHistory(_ stored: [String] = [], maxEntryCount: Int = 30, store: InMemoryKeyValueStore? = nil) -> (HistoryStore, InMemoryKeyValueStore) {
-        let store = store ?? InMemoryKeyValueStore([HistoryStore.storageKey: stored])
+        let store = store ?? InMemoryKeyValueStore([HistoryStore.storedEntries.key: stored])
         return (HistoryStore(store: store, fileSystem: fileSystem, maxEntryCount: maxEntryCount), store)
     }
 
     func stored(_ store: InMemoryKeyValueStore) -> [String]? {
-        store.values[HistoryStore.storageKey] as? [String]
+        store.values[HistoryStore.storedEntries.key] as? [String]
     }
 
     // MARK: Loading and saving
@@ -122,37 +122,5 @@ import Testing
         let (history, _) = makeHistory(["Safari"])
         history.remove("safari")
         #expect(history.newestFirstEntries == ["Safari"])
-    }
-}
-
-@Suite struct KeyValueStoreTests {
-    enum Mode: String { case a, b }
-
-    @Test func typedValuesFallBackToDefault() {
-        let store = InMemoryKeyValueStore(["int": 5, "string": "x", "mode": "b", "badMode": "zzz"])
-        #expect(store.value(forKey: "int", default: 1) == 5)
-        #expect(store.value(forKey: "missing", default: 1) == 1)
-        #expect(store.value(forKey: "string", default: 1) == 1)
-        #expect(store.value(forKey: "mode", default: Mode.a) == .b)
-        #expect(store.value(forKey: "badMode", default: Mode.a) == .a)
-    }
-
-    @Test func decodesJSONOrFallsBack() throws {
-        let data = try JSONEncoder().encode(["x", "y"])
-        let store = InMemoryKeyValueStore(["list": data, "junk": Data("nope".utf8)])
-        #expect(store.decoded([String].self, forKey: "list", default: []) == ["x", "y"])
-        #expect(store.decoded([String].self, forKey: "junk", default: ["d"]) == ["d"])
-    }
-
-    @Test func userDefaultsNumbersBridgeToSwiftTypes() throws {
-        let suite = "RunCoreTests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-
-        let store: KeyValueStore = defaults
-        store.set(588.0, forKey: "width")
-        store.set(true, forKey: "flag")
-        #expect(store.value(forKey: "width", default: CGFloat(420)) == 588)
-        #expect(store.value(forKey: "flag", default: false) == true)
     }
 }

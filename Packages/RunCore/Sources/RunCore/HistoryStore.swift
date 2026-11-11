@@ -4,7 +4,7 @@ import Observation
 /// Previously run commands, most recent first, persisted in a `KeyValueStore`.
 @Observable
 public final class HistoryStore {
-    static let storageKey = "commandHistory"
+    static let storedEntries = Setting("commandHistory", default: [String]())
 
     @ObservationIgnored private let store: KeyValueStore
     @ObservationIgnored private let fileSystem: FileSystem
@@ -19,7 +19,7 @@ public final class HistoryStore {
         self.store = store
         self.fileSystem = fileSystem
         self.maxEntryCount = maxEntryCount
-        self.newestFirstEntries = store.value(forKey: Self.storageKey, default: [String]())
+        self.newestFirstEntries = store.value(for: Self.storedEntries)
     }
 
     public func add(_ command: String) {
@@ -46,7 +46,7 @@ public final class HistoryStore {
     }
 
     private func save() {
-        store.set(newestFirstEntries, forKey: Self.storageKey)
+        store.set(newestFirstEntries, for: Self.storedEntries)
     }
 
     private func addingTrailingSlashIfDirectory(_ command: String) -> String {

@@ -90,168 +90,148 @@ final class AppSettings {
 
     var historyLimit: Int {
         didSet {
-            save(historyLimit, forKey: Keys.historyLimit)
+            store.set(historyLimit, for: Stored.historyLimit)
             onHistoryLimitChange?(historyLimit)
         }
     }
 
     var visibleSuggestionLimit: Int {
-        didSet { save(visibleSuggestionLimit, forKey: Keys.visibleSuggestionLimit) }
+        didSet { store.set(visibleSuggestionLimit, for: Stored.visibleSuggestionLimit) }
     }
 
     var boldSuggestionCompletion: Bool {
-        didSet { save(boldSuggestionCompletion, forKey: Keys.boldSuggestionCompletion) }
+        didSet { store.set(boldSuggestionCompletion, for: Stored.boldSuggestionCompletion) }
     }
 
     var suggestionEllipsisMode: SuggestionEllipsisMode {
-        didSet { save(suggestionEllipsisMode.rawValue, forKey: Keys.suggestionEllipsisMode) }
+        didSet { store.set(suggestionEllipsisMode, for: Stored.suggestionEllipsisMode) }
     }
 
     var urlModeEnabled: Bool {
-        didSet { save(urlModeEnabled, forKey: Keys.urlModeEnabled) }
+        didSet { store.set(urlModeEnabled, for: Stored.urlModeEnabled) }
     }
 
     var fileModeEnabled: Bool {
-        didSet { save(fileModeEnabled, forKey: Keys.fileModeEnabled) }
+        didSet { store.set(fileModeEnabled, for: Stored.fileModeEnabled) }
     }
 
     var appModeEnabled: Bool {
-        didSet { save(appModeEnabled, forKey: Keys.appModeEnabled) }
+        didSet { store.set(appModeEnabled, for: Stored.appModeEnabled) }
     }
 
     var directoryModeEnabled: Bool {
-        didSet { save(directoryModeEnabled, forKey: Keys.directoryModeEnabled) }
+        didSet { store.set(directoryModeEnabled, for: Stored.directoryModeEnabled) }
     }
 
     var openWithSpecifiedAppEnabled: Bool {
-        didSet { save(openWithSpecifiedAppEnabled, forKey: Keys.openWithSpecifiedAppEnabled) }
+        didSet { store.set(openWithSpecifiedAppEnabled, for: Stored.openWithSpecifiedAppEnabled) }
     }
 
     var hiddenFileSuggestionMode: HiddenFileSuggestionMode {
-        didSet { save(hiddenFileSuggestionMode.rawValue, forKey: Keys.hiddenFileSuggestionMode) }
+        didSet { store.set(hiddenFileSuggestionMode, for: Stored.hiddenFileSuggestionMode) }
     }
 
     var prefillLastCommand: Bool {
-        didSet { save(prefillLastCommand, forKey: Keys.prefillLastCommand) }
+        didSet { store.set(prefillLastCommand, for: Stored.prefillLastCommand) }
     }
 
     var aliases: [CommandAlias] {
-        willSet { saveAliases(newValue) }
+        willSet { store.set(newValue.filter(\.isValid), for: Stored.aliases) }
     }
 
     var runWindowWidth: CGFloat {
-        didSet { save(runWindowWidth, forKey: Keys.runWindowWidth) }
+        didSet { store.set(runWindowWidth, for: Stored.runWindowWidth) }
     }
 
     var vibrancyEnabled: Bool {
         didSet {
-            save(vibrancyEnabled, forKey: Keys.vibrancyEnabled)
+            store.set(vibrancyEnabled, for: Stored.vibrancyEnabled)
             notifyAppearanceChanged()
         }
     }
 
     var appearanceMode: AppearanceMode {
         didSet {
-            save(appearanceMode.rawValue, forKey: Keys.appearanceMode)
+            store.set(appearanceMode, for: Stored.appearanceMode)
             notifyAppearanceChanged()
         }
     }
 
     var menuBarIconMode: MenuBarIconMode {
-        didSet { save(menuBarIconMode.rawValue, forKey: Keys.menuBarIconMode) }
+        didSet { store.set(menuBarIconMode, for: Stored.menuBarIconMode) }
     }
 
     var iconSize: CGFloat {
-        didSet { save(iconSize, forKey: Keys.iconSize) }
+        didSet { store.set(iconSize, for: Stored.iconSize) }
     }
 
     var showCueText: Bool {
-        didSet { save(showCueText, forKey: Keys.showCueText) }
+        didSet { store.set(showCueText, for: Stored.showCueText) }
     }
 
     var showCueIcon: Bool {
-        didSet { save(showCueIcon, forKey: Keys.showCueIcon) }
+        didSet { store.set(showCueIcon, for: Stored.showCueIcon) }
     }
 
     var showButtons: Bool {
-        didSet { save(showButtons, forKey: Keys.showButtons) }
+        didSet { store.set(showButtons, for: Stored.showButtons) }
     }
 
     var customMenuBarIconData: Data? {
-        didSet {
-            if let data = customMenuBarIconData {
-                save(data, forKey: Keys.customMenuBarIconData)
-            } else {
-                store.removeObject(forKey: Keys.customMenuBarIconData)
-            }
-        }
+        didSet { store.set(customMenuBarIconData, for: Stored.customMenuBarIconData) }
     }
 
     static let appearanceSettingsChanged = Notification.Name("AppSettings.appearanceSettingsChanged")
 
-    private enum Keys {
-        static let historyLimit = "historyLimit"
-        static let visibleSuggestionLimit = "visibleSuggestionLimit"
-        static let boldSuggestionCompletion = "boldSuggestionCompletion"
-        static let suggestionEllipsisMode = "suggestionEllipsisMode"
-        static let urlModeEnabled = "urlModeEnabled"
-        static let fileModeEnabled = "fileModeEnabled"
-        static let appModeEnabled = "appModeEnabled"
-        static let directoryModeEnabled = "directoryModeEnabled"
-        static let openWithSpecifiedAppEnabled = "openWithSpecifiedAppEnabled"
-        static let hiddenFileSuggestionMode = "hiddenFileSuggestionMode"
-        static let prefillLastCommand = "prefillLastCommand"
-        static let aliases = "aliases"
-        static let runWindowWidth = "runWindowWidth"
-        static let vibrancyEnabled = "vibrancyEnabled"
-        static let appearanceMode = "appearanceMode"
-        static let menuBarIconMode = "menuBarIconMode"
-        static let iconSize = "iconSize"
-        static let showCueText = "showCueText"
-        static let showCueIcon = "showCueIcon"
-        static let showButtons = "showButtons"
-        static let customMenuBarIconData = "customMenuBarIconData"
+    private enum Stored {
+        static let historyLimit = Setting("historyLimit", default: 30)
+        static let visibleSuggestionLimit = Setting("visibleSuggestionLimit", default: 7)
+        static let boldSuggestionCompletion = Setting("boldSuggestionCompletion", default: true)
+        static let suggestionEllipsisMode = Setting("suggestionEllipsisMode", default: SuggestionEllipsisMode.middle)
+        static let urlModeEnabled = Setting("urlModeEnabled", default: true)
+        static let fileModeEnabled = Setting("fileModeEnabled", default: true)
+        static let appModeEnabled = Setting("appModeEnabled", default: true)
+        static let directoryModeEnabled = Setting("directoryModeEnabled", default: true)
+        static let openWithSpecifiedAppEnabled = Setting("openWithSpecifiedAppEnabled", default: true)
+        static let hiddenFileSuggestionMode = Setting("hiddenFileSuggestionMode", default: HiddenFileSuggestionMode.conditional)
+        static let prefillLastCommand = Setting("prefillLastCommand", default: true)
+        static let aliases = Setting.json("aliases", default: [CommandAlias(alias: "calc", target: "Calculator.app")])
+        static let runWindowWidth = Setting("runWindowWidth", default: CGFloat(420))
+        static let vibrancyEnabled = Setting("vibrancyEnabled", default: false)
+        static let appearanceMode = Setting("appearanceMode", default: AppearanceMode.system)
+        static let menuBarIconMode = Setting("menuBarIconMode", default: MenuBarIconMode.window)
+        static let iconSize = Setting("iconSize", default: CGFloat(40))
+        static let showCueText = Setting("showCueText", default: true)
+        static let showCueIcon = Setting("showCueIcon", default: true)
+        static let showButtons = Setting("showButtons", default: true)
+        static let customMenuBarIconData = Setting<Data?>("customMenuBarIconData")
     }
-
-    private static let defaultAliases: [CommandAlias] = [
-        CommandAlias(alias: "calc", target: "Calculator.app")
-    ]
 
     init(store: KeyValueStore, loginItem: LoginItemService) {
         self.store = store
         self.loginItem = loginItem
         launchOnLogin = loginItem.isEnabled
-        historyLimit = store.value(forKey: Keys.historyLimit, default: 30)
-        visibleSuggestionLimit = store.value(forKey: Keys.visibleSuggestionLimit, default: 7)
-        boldSuggestionCompletion = store.value(forKey: Keys.boldSuggestionCompletion, default: true)
-        suggestionEllipsisMode = store.value(forKey: Keys.suggestionEllipsisMode, default: .middle)
-        urlModeEnabled = store.value(forKey: Keys.urlModeEnabled, default: true)
-        fileModeEnabled = store.value(forKey: Keys.fileModeEnabled, default: true)
-        appModeEnabled = store.value(forKey: Keys.appModeEnabled, default: true)
-        directoryModeEnabled = store.value(forKey: Keys.directoryModeEnabled, default: true)
-        openWithSpecifiedAppEnabled = store.value(forKey: Keys.openWithSpecifiedAppEnabled, default: true)
-        hiddenFileSuggestionMode = store.value(forKey: Keys.hiddenFileSuggestionMode, default: .conditional)
-        prefillLastCommand = store.value(forKey: Keys.prefillLastCommand, default: true)
-        runWindowWidth = store.value(forKey: Keys.runWindowWidth, default: 420)
-        vibrancyEnabled = store.value(forKey: Keys.vibrancyEnabled, default: false)
-        appearanceMode = store.value(forKey: Keys.appearanceMode, default: .system)
-        menuBarIconMode = store.value(forKey: Keys.menuBarIconMode, default: .window)
-        iconSize = store.value(forKey: Keys.iconSize, default: 40.0)
-        showCueText = store.value(forKey: Keys.showCueText, default: true)
-        showCueIcon = store.value(forKey: Keys.showCueIcon, default: true)
-        showButtons = store.value(forKey: Keys.showButtons, default: true)
-        customMenuBarIconData = store.object(forKey: Keys.customMenuBarIconData) as? Data
-        aliases = store.decoded([CommandAlias].self, forKey: Keys.aliases, default: Self.defaultAliases)
-    }
-
-    private func save(_ value: Any, forKey key: String) {
-        store.set(value, forKey: key)
-    }
-
-    private func saveAliases(_ value: [CommandAlias]) {
-        if let data = try? JSONEncoder().encode(value.filter(\.isValid)) {
-            store.set(data, forKey: Keys.aliases)
-        }
+        historyLimit = store.value(for: Stored.historyLimit)
+        visibleSuggestionLimit = store.value(for: Stored.visibleSuggestionLimit)
+        boldSuggestionCompletion = store.value(for: Stored.boldSuggestionCompletion)
+        suggestionEllipsisMode = store.value(for: Stored.suggestionEllipsisMode)
+        urlModeEnabled = store.value(for: Stored.urlModeEnabled)
+        fileModeEnabled = store.value(for: Stored.fileModeEnabled)
+        appModeEnabled = store.value(for: Stored.appModeEnabled)
+        directoryModeEnabled = store.value(for: Stored.directoryModeEnabled)
+        openWithSpecifiedAppEnabled = store.value(for: Stored.openWithSpecifiedAppEnabled)
+        hiddenFileSuggestionMode = store.value(for: Stored.hiddenFileSuggestionMode)
+        prefillLastCommand = store.value(for: Stored.prefillLastCommand)
+        aliases = store.value(for: Stored.aliases)
+        runWindowWidth = store.value(for: Stored.runWindowWidth)
+        vibrancyEnabled = store.value(for: Stored.vibrancyEnabled)
+        appearanceMode = store.value(for: Stored.appearanceMode)
+        menuBarIconMode = store.value(for: Stored.menuBarIconMode)
+        iconSize = store.value(for: Stored.iconSize)
+        showCueText = store.value(for: Stored.showCueText)
+        showCueIcon = store.value(for: Stored.showCueIcon)
+        showButtons = store.value(for: Stored.showButtons)
+        customMenuBarIconData = store.value(for: Stored.customMenuBarIconData)
     }
 
     private func notifyAppearanceChanged() {
