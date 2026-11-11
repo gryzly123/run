@@ -108,8 +108,8 @@ import Testing
         ("/Users", "/", "/", "Users"),
         ("/Users/test/a/b", "/Users/test/a", "/Users/test/a", "b"),
     ])
-    func splitsPath(input: String, directory: String, display: String, partial: String) {
+    func splitsPath(input: String, expanded: String, typed: String, partialName: String) {
         #expect(CommandSuggestion.pathParts(for: input, fileSystem: fileSystem) ==
-            .init(directoryPath: directory, displayDirectory: display, partial: partial))
+            .init(expandedDirectory: expanded, typedDirectory: typed, partialName: partialName))
     }
 }

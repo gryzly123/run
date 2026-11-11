@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import RunCore
 
 private struct VibrancyBackground: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {
@@ -84,7 +85,7 @@ struct RunView: View {
 
             RunCommandField(
                 text: $proxy.command,
-                items: history.entries,
+                items: history.newestFirstEntries,
                 visibleSuggestionLimit: settings.visibleSuggestionLimit,
                 boldSuggestionCompletion: settings.boldSuggestionCompletion,
                 suggestionEllipsisMode: settings.suggestionEllipsisMode,

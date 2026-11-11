@@ -39,9 +39,13 @@ import Testing
         #expect(AliasResolver.resolve("xgh/foo", aliases: aliases) == "xgh/foo")
     }
 
-    @Test func invalidRegexIsIgnored() {
+    @Test func aliasWithInvalidRegexStillMatchesExactly() {
         let aliases = [CommandAlias(alias: "c++(", target: "x")]
-        #expect(AliasResolver.resolve("c++(", aliases: aliases) == "x") // still matches exactly
+        #expect(AliasResolver.resolve("c++(", aliases: aliases) == "x")
+    }
+
+    @Test func aliasWithInvalidRegexIsSkippedAsRegex() {
+        let aliases = [CommandAlias(alias: "c++(", target: "x")]
         #expect(AliasResolver.resolve("c", aliases: aliases) == "c")
     }
 

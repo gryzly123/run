@@ -11,10 +11,10 @@ struct CommandDispatcher {
         self.executor = executor
     }
 
-    static func run(_ input: String) throws {
-        let fileSystem = LocalFileSystem()
+    static func run(_ input: String, environment: AppEnvironment = .live) throws {
+        let fileSystem = environment.fileSystem
         let resolver = CommandResolver(
-            options: AppSettings.shared.dispatchOptions,
+            options: environment.settings.dispatchOptions,
             apps: DirectoryAppLocator(fileSystem: fileSystem),
             fileSystem: fileSystem
         )

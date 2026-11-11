@@ -79,7 +79,10 @@ enum SuggestionEllipsisMode: String, CaseIterable, Codable {
 
 @Observable
 final class AppSettings {
-    static let shared = AppSettings()
+    @ObservationIgnored private let store: KeyValueStore
+    @ObservationIgnored private let loginItem: LoginItemService
+
+    @ObservationIgnored var onHistoryLimitChange: ((Int) -> Void)?
 
     var launchOnLogin: Bool {
         didSet { applyLaunchOnLogin() }
@@ -88,7 +91,7 @@ final class AppSettings {
     var historyLimit: Int {
         didSet {
             save(historyLimit, forKey: Keys.historyLimit)
-            HistoryStore.shared.trim(to: historyLimit)
+            onHistoryLimitChange?(historyLimit)
         }
     }
 
@@ -179,7 +182,7 @@ final class AppSettings {
             if let data = customMenuBarIconData {
                 save(data, forKey: Keys.customMenuBarIconData)
             } else {
-                UserDefaults.standard.removeObject(forKey: Keys.customMenuBarIconData)
+                store.removeObject(forKey: Keys.customMenuBarIconData)
             }
         }
     }
@@ -214,39 +217,40 @@ final class AppSettings {
         CommandAlias(alias: "calc", target: "Calculator.app")
     ]
 
-    private init() {
-        let defaults = UserDefaults.standard
-        launchOnLogin = SMAppService.mainApp.status == .enabled
-        historyLimit = defaults.value(forKey: Keys.historyLimit, default: 30)
-        visibleSuggestionLimit = defaults.value(forKey: Keys.visibleSuggestionLimit, default: 7)
-        boldSuggestionCompletion = defaults.value(forKey: Keys.boldSuggestionCompletion, default: true)
-        suggestionEllipsisMode = defaults.value(forKey: Keys.suggestionEllipsisMode, default: .middle)
-        urlModeEnabled = defaults.value(forKey: Keys.urlModeEnabled, default: true)
-        fileModeEnabled = defaults.value(forKey: Keys.fileModeEnabled, default: true)
-        appModeEnabled = defaults.value(forKey: Keys.appModeEnabled, default: true)
-        directoryModeEnabled = defaults.value(forKey: Keys.directoryModeEnabled, default: true)
-        openWithSpecifiedAppEnabled = defaults.value(forKey: Keys.openWithSpecifiedAppEnabled, default: true)
-        hiddenFileSuggestionMode = defaults.value(forKey: Keys.hiddenFileSuggestionMode, default: .conditional)
-        prefillLastCommand = defaults.value(forKey: Keys.prefillLastCommand, default: true)
-        runWindowWidth = defaults.value(forKey: Keys.runWindowWidth, default: 420)
-        vibrancyEnabled = defaults.value(forKey: Keys.vibrancyEnabled, default: false)
-        appearanceMode = defaults.value(forKey: Keys.appearanceMode, default: .system)
-        menuBarIconMode = defaults.value(forKey: Keys.menuBarIconMode, default: .window)
-        iconSize = defaults.value(forKey: Keys.iconSize, default: 40.0)
-        showCueText = defaults.value(forKey: Keys.showCueText, default: true)
-        showCueIcon = defaults.value(forKey: Keys.showCueIcon, default: true)
-        showButtons = defaults.value(forKey: Keys.showButtons, default: true)
-        customMenuBarIconData = defaults.data(forKey: Keys.customMenuBarIconData)
-        aliases = defaults.decoded([CommandAlias].self, forKey: Keys.aliases, default: Self.defaultAliases)
+    init(store: KeyValueStore, loginItem: LoginItemService) {
+        self.store = store
+        self.loginItem = loginItem
+        launchOnLogin = loginItem.isEnabled
+        historyLimit = store.value(forKey: Keys.historyLimit, default: 30)
+        visibleSuggestionLimit = store.value(forKey: Keys.visibleSuggestionLimit, default: 7)
+        boldSuggestionCompletion = store.value(forKey: Keys.boldSuggestionCompletion, default: true)
+        suggestionEllipsisMode = store.value(forKey: Keys.suggestionEllipsisMode, default: .middle)
+        urlModeEnabled = store.value(forKey: Keys.urlModeEnabled, default: true)
+        fileModeEnabled = store.value(forKey: Keys.fileModeEnabled, default: true)
+        appModeEnabled = store.value(forKey: Keys.appModeEnabled, default: true)
+        directoryModeEnabled = store.value(forKey: Keys.directoryModeEnabled, default: true)
+        openWithSpecifiedAppEnabled = store.value(forKey: Keys.openWithSpecifiedAppEnabled, default: true)
+        hiddenFileSuggestionMode = store.value(forKey: Keys.hiddenFileSuggestionMode, default: .conditional)
+        prefillLastCommand = store.value(forKey: Keys.prefillLastCommand, default: true)
+        runWindowWidth = store.value(forKey: Keys.runWindowWidth, default: 420)
+        vibrancyEnabled = store.value(forKey: Keys.vibrancyEnabled, default: false)
+        appearanceMode = store.value(forKey: Keys.appearanceMode, default: .system)
+        menuBarIconMode = store.value(forKey: Keys.menuBarIconMode, default: .window)
+        iconSize = store.value(forKey: Keys.iconSize, default: 40.0)
+        showCueText = store.value(forKey: Keys.showCueText, default: true)
+        showCueIcon = store.value(forKey: Keys.showCueIcon, default: true)
+        showButtons = store.value(forKey: Keys.showButtons, default: true)
+        customMenuBarIconData = store.object(forKey: Keys.customMenuBarIconData) as? Data
+        aliases = store.decoded([CommandAlias].self, forKey: Keys.aliases, default: Self.defaultAliases)
     }
 
     private func save(_ value: Any, forKey key: String) {
-        UserDefaults.standard.set(value, forKey: key)
+        store.set(value, forKey: key)
     }
 
     private func saveAliases(_ value: [CommandAlias]) {
         if let data = try? JSONEncoder().encode(value.filter(\.isValid)) {
-            UserDefaults.standard.set(data, forKey: Keys.aliases)
+            store.set(data, forKey: Keys.aliases)
         }
     }
 
@@ -255,28 +259,30 @@ final class AppSettings {
     }
 
     private func applyLaunchOnLogin() {
-        if launchOnLogin {
-            try? SMAppService.mainApp.register()
-        } else {
-            try? SMAppService.mainApp.unregister()
+        guard launchOnLogin != loginItem.isEnabled else { return }
+        do {
+            try loginItem.setEnabled(launchOnLogin)
+        } catch {
+            // Keep the toggle in sync with reality when (un)registering fails.
+            launchOnLogin = loginItem.isEnabled
         }
     }
 }
 
-private extension UserDefaults {
-    func value<T>(forKey key: String, default defaultValue: T) -> T {
-        object(forKey: key) as? T ?? defaultValue
-    }
+/// Starting the app at login, abstracted from `SMAppService` so settings can be tested.
+protocol LoginItemService {
+    var isEnabled: Bool { get }
+    func setEnabled(_ enabled: Bool) throws
+}
 
-    func value<T: RawRepresentable>(forKey key: String, default defaultValue: T) -> T where T.RawValue == String {
-        string(forKey: key).flatMap(T.init(rawValue:)) ?? defaultValue
-    }
+struct MainAppLoginItem: LoginItemService {
+    var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
 
-    func decoded<T: Decodable>(_ type: T.Type, forKey key: String, default defaultValue: T) -> T {
-        guard let data = data(forKey: key),
-              let decoded = try? JSONDecoder().decode(type, from: data) else {
-            return defaultValue
+    func setEnabled(_ enabled: Bool) throws {
+        if enabled {
+            try SMAppService.mainApp.register()
+        } else {
+            try SMAppService.mainApp.unregister()
         }
-        return decoded
     }
 }

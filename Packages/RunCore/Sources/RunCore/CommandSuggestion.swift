@@ -29,7 +29,6 @@ public struct CommandSuggestion: Equatable {
         }
     }
 
-    /// Path completions (directories first) followed by matching history entries.
     public static func suggestions(
         for input: String,
         history: [String],
@@ -64,22 +63,22 @@ public struct CommandSuggestion: Equatable {
         fileSystem: FileSystem
     ) -> [CommandSuggestion] {
         guard fileModeEnabled || directoryModeEnabled else { return [] }
-        guard RunPath.isPathLike(input) else { return [] }
+        guard RunPath.isAbsoluteOrHomePath(input) else { return [] }
 
         let parts = pathParts(for: input, fileSystem: fileSystem)
         let includeHidden: Bool = switch hiddenFileSuggestionMode {
         case .always:       true
-        case .conditional:  parts.partial.hasPrefix(".")
+        case .conditional:  parts.partialName.hasPrefix(".")
         case .never:        false
         }
 
-        guard let contents = fileSystem.contentsOfDirectory(atPath: parts.directoryPath, includingHidden: includeHidden) else {
+        guard let contents = fileSystem.contentsOfDirectory(atPath: parts.expandedDirectory, includingHidden: includeHidden) else {
             return []
         }
 
-        let separator = parts.displayDirectory.hasSuffix("/") ? "" : "/"
+        let separator = parts.typedDirectory.hasSuffix("/") ? "" : "/"
         return contents
-            .filter { parts.partial.isEmpty || hasCaseInsensitivePrefix($0.name, parts.partial) }
+            .filter { parts.partialName.isEmpty || hasCaseInsensitivePrefix($0.name, parts.partialName) }
             .filter { $0.isDirectory ? directoryModeEnabled : fileModeEnabled }
             .sorted { lhs, rhs in
                 if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
@@ -87,41 +86,38 @@ public struct CommandSuggestion: Equatable {
             }
             .map { item in
                 CommandSuggestion(
-                    value: "\(parts.displayDirectory)\(separator)\(item.name)",
+                    value: "\(parts.typedDirectory)\(separator)\(item.name)",
                     kind: item.isDirectory ? .directory : .file
                 )
             }
     }
 
     struct PathParts: Equatable {
-        /// Expanded directory to list.
-        let directoryPath: String
-        /// Directory as the user typed it, used to build suggestion text.
-        let displayDirectory: String
-        /// The partially typed last component.
-        let partial: String
+        let expandedDirectory: String
+        let typedDirectory: String
+        let partialName: String
     }
 
     static func pathParts(for input: String, fileSystem: FileSystem) -> PathParts {
         if input == "~" {
-            return PathParts(directoryPath: fileSystem.expandingTilde(in: "~"), displayDirectory: "~", partial: "")
+            return PathParts(expandedDirectory: fileSystem.expandingTilde(in: "~"), typedDirectory: "~", partialName: "")
         }
 
         let expandedInput = fileSystem.expandingTilde(in: input)
 
         if input.hasSuffix("/") {
-            return PathParts(directoryPath: expandedInput, displayDirectory: input, partial: "")
+            return PathParts(expandedDirectory: expandedInput, typedDirectory: input, partialName: "")
         }
 
-        var displayDirectory = (input as NSString).deletingLastPathComponent
-        if displayDirectory.isEmpty {
-            displayDirectory = "/"
+        var typedDirectory = (input as NSString).deletingLastPathComponent
+        if typedDirectory.isEmpty {
+            typedDirectory = "/"
         }
 
         return PathParts(
-            directoryPath: (expandedInput as NSString).deletingLastPathComponent,
-            displayDirectory: displayDirectory,
-            partial: (input as NSString).lastPathComponent
+            expandedDirectory: (expandedInput as NSString).deletingLastPathComponent,
+            typedDirectory: typedDirectory,
+            partialName: (input as NSString).lastPathComponent
         )
     }
 

@@ -12,7 +12,7 @@
 		AAAAAA000000000000000022 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000012 /* AppDelegate.swift */; };
 		AAAAAA000000000000000023 /* RunWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000013 /* RunWindowController.swift */; };
 		AAAAAA000000000000000024 /* RunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000014 /* RunView.swift */; };
-		AAAAAA000000000000000026 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000016 /* HistoryStore.swift */; };
+		AAAAAA000000000000000026 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000016 /* AppEnvironment.swift */; };
 		AAAAAA000000000000000027 /* CommandDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000017 /* CommandDispatcher.swift */; };
 		AAAAAA000000000000000028 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000018 /* AppSettings.swift */; };
 		AAAAAA000000000000000029 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000019 /* SettingsView.swift */; };
@@ -31,7 +31,7 @@
 		AAAAAA000000000000000012 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000013 /* RunWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunWindowController.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000014 /* RunView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunView.swift; sourceTree = "<group>"; };
-		AAAAAA000000000000000016 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
+		AAAAAA000000000000000016 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000017 /* CommandDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandDispatcher.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000018 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000019 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -81,7 +81,7 @@
 			children = (
 				AAAAAA000000000000000018 /* AppSettings.swift */,
 				AAAAAA000000000000000017 /* CommandDispatcher.swift */,
-				AAAAAA000000000000000016 /* HistoryStore.swift */,
+				AAAAAA000000000000000016 /* AppEnvironment.swift */,
 				AAAAAA00000000000000001F /* RunHelpers.swift */,
 			);
 			path = backend;
@@ -212,7 +212,7 @@
 				AAAAAA000000000000000023 /* RunWindowController.swift in Sources */,
 				AAAAAA000000000000000024 /* RunView.swift in Sources */,
 				AAAAAA00000000000000002D /* RunCommandField.swift in Sources */,
-				AAAAAA000000000000000026 /* HistoryStore.swift in Sources */,
+				AAAAAA000000000000000026 /* AppEnvironment.swift in Sources */,
 				AAAAAA000000000000000027 /* CommandDispatcher.swift in Sources */,
 				AAAAAA000000000000000028 /* AppSettings.swift in Sources */,
 				AAAAAA000000000000000029 /* SettingsView.swift in Sources */,
