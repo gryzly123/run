@@ -59,8 +59,8 @@ public struct CommandResolver {
         }
 
         let request = options.openWithSpecifiedAppEnabled
-            ? Self.openWithRequest(from: command)
-            : OpenWithRequest(path: command, applicationName: nil)
+            ? Self.openWithSpecificAppRequest(from: command)
+            : OpenWithSpecificAppRequest(path: command, applicationName: nil)
         let expanded = fileSystem.expandingTilde(in: request.path)
 
         if RunPath.startsWithSlashOrTilde(request.path), fileSystem.fileExists(atPath: expanded) {
@@ -87,14 +87,14 @@ public struct CommandResolver {
 
     // MARK: - Pure parsing helpers
 
-    struct OpenWithRequest: Equatable {
+    struct OpenWithSpecificAppRequest: Equatable {
         let path: String
         let applicationName: String?
     }
 
-    static func openWithRequest(from command: String) -> OpenWithRequest {
+    static func openWithSpecificAppRequest(from command: String) -> OpenWithSpecificAppRequest {
         guard let separator = command.lastIndex(of: "@") else {
-            return OpenWithRequest(path: command, applicationName: nil)
+            return OpenWithSpecificAppRequest(path: command, applicationName: nil)
         }
 
         let path = String(command[..<separator])
@@ -103,10 +103,10 @@ public struct CommandResolver {
         guard !path.isEmpty,
               applicationName.count > ".app".count,
               applicationName.lowercased().hasSuffix(".app") else {
-            return OpenWithRequest(path: command, applicationName: nil)
+            return OpenWithSpecificAppRequest(path: command, applicationName: nil)
         }
 
-        return OpenWithRequest(path: path, applicationName: applicationName)
+        return OpenWithSpecificAppRequest(path: path, applicationName: applicationName)
     }
 
     static func webURL(from input: String) -> URL? {
