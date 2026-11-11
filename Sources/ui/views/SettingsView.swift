@@ -281,7 +281,13 @@ private struct LaunchModesSettingsPane: View {
                     description: "Open HTTP/HTTPS/FTP links in the default browser",
                     isOn: $settings.urlModeEnabled
                 )
-
+            }
+            Section {
+                modeToggle(
+                    label: "Open with specified app",
+                    description: "If file or directory ends with @appname.app, it is opened with this app rather than the system default.",
+                    isOn: $settings.openWithSpecifiedAppEnabled
+                )
             }
         }
         .formStyle(.grouped)
