@@ -1,6 +1,5 @@
 import Foundation
 
-/// A single item found when listing a directory.
 public struct DirectoryEntry: Equatable {
     public let name: String
     public let isDirectory: Bool
@@ -11,18 +10,15 @@ public struct DirectoryEntry: Equatable {
     }
 }
 
-/// The filesystem operations RunCore needs, abstracted so they can be faked in tests.
-///
+/// Filesystem abstraction class.
 /// Methods other than `expandingTilde(in:)` expect already-expanded, absolute paths.
 public protocol FileSystem {
     func expandingTilde(in path: String) -> String
     func fileExists(atPath path: String) -> Bool
     func isDirectory(atPath path: String) -> Bool
-    /// Lists a directory, or returns `nil` when it can't be read.
     func contentsOfDirectory(atPath path: String, includingHidden: Bool) -> [DirectoryEntry]?
 }
 
-/// `FileSystem` backed by `FileManager`.
 public struct LocalFileSystem: FileSystem {
     private let fileManager: FileManager
 

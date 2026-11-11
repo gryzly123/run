@@ -15,7 +15,7 @@ final class RunWindowController: NSWindowController {
     static func makeAndShow(onClose: @escaping () -> Void) -> RunWindowController {
         let controller = RunWindowController()
         controller.onClose = onClose
-        if AppSettings.shared.prefillLastCommand, let last = HistoryStore.shared.entries.first {
+        if AppSettings.shared.prefillLastCommand, let last = HistoryStore.shared.newestFirstEntries.first {
             controller.runView?.command = last
         }
         controller.showAndFocus()

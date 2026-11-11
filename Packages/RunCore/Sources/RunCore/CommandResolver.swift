@@ -63,7 +63,7 @@ public struct CommandResolver {
             : OpenWithRequest(path: command, applicationName: nil)
         let expanded = fileSystem.expandingTilde(in: request.path)
 
-        if RunPath.isAbsolute(request.path), fileSystem.fileExists(atPath: expanded) {
+        if RunPath.startsWithSlashOrTilde(request.path), fileSystem.fileExists(atPath: expanded) {
             let isDirectory = fileSystem.isDirectory(atPath: expanded)
             if isDirectory ? options.directoryModeEnabled : options.fileModeEnabled {
                 return .path(URL(fileURLWithPath: expanded), openWith: try appURL(named: request.applicationName))
@@ -92,7 +92,6 @@ public struct CommandResolver {
         let applicationName: String?
     }
 
-    /// Splits `path@Some App.app` into the path and the app to open it with.
     static func openWithRequest(from command: String) -> OpenWithRequest {
         guard let separator = command.lastIndex(of: "@") else {
             return OpenWithRequest(path: command, applicationName: nil)
@@ -110,7 +109,6 @@ public struct CommandResolver {
         return OpenWithRequest(path: path, applicationName: applicationName)
     }
 
-    /// `http(s)://` and `ftp://` URLs, or bare hostnames like `github.com/foo` (opened as https).
     static func webURL(from input: String) -> URL? {
         if let url = URL(string: input), let scheme = url.scheme,
            ["http", "https", "ftp"].contains(scheme), url.host != nil {

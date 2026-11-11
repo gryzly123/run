@@ -71,8 +71,7 @@ import Testing
         }
     }
 
-    /// Documents current behavior: any `name.ext` with a 2+ letter extension looks like a hostname.
-    @Test func bareFileNameFallsBackToWebURL() throws {
+    @Test func bareFileNameWithTwoLetterOrLongerExtensionIsTreatedAsHostname() throws {
         #expect(try resolver().resolve("notes.txt") == .web(URL(string: "https://notes.txt")!))
     }
 

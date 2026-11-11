@@ -1,15 +1,14 @@
 import Foundation
 @testable import RunCore
 
-/// In-memory filesystem. Paths ending in `/` in `entries` keys are directories.
+/// In-memory filesystem built from a list of absolute paths, where directories end with `/`.
 struct FakeFileSystem: FileSystem {
     var home = "/Users/test"
-    /// Absolute paths of every file and directory. Directories end with `/`.
-    var paths: Set<String> = []
+    var existingPaths: Set<String> = []
 
-    init(home: String = "/Users/test", _ paths: [String] = []) {
+    init(home: String = "/Users/test", _ existingPaths: [String] = []) {
         self.home = home
-        self.paths = Set(paths)
+        self.existingPaths = Set(existingPaths)
     }
 
     func expandingTilde(in path: String) -> String {
@@ -19,19 +18,19 @@ struct FakeFileSystem: FileSystem {
     }
 
     func fileExists(atPath path: String) -> Bool {
-        paths.contains(path) || paths.contains(directoryKey(path))
+        existingPaths.contains(path) || existingPaths.contains(directoryKey(path))
     }
 
     func isDirectory(atPath path: String) -> Bool {
-        paths.contains(directoryKey(path))
+        existingPaths.contains(directoryKey(path))
     }
 
     func contentsOfDirectory(atPath path: String, includingHidden: Bool) -> [DirectoryEntry]? {
         let prefix = directoryKey(path)
-        guard paths.contains(prefix) || path == "/" else { return nil }
+        guard existingPaths.contains(prefix) || path == "/" else { return nil }
 
         var seen = Set<String>()
-        return paths.compactMap { candidate -> DirectoryEntry? in
+        return existingPaths.compactMap { candidate -> DirectoryEntry? in
             guard candidate.hasPrefix(prefix), candidate != prefix else { return nil }
             let rest = candidate.dropFirst(prefix.count)
             let components = rest.split(separator: "/", omittingEmptySubsequences: true)
