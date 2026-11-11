@@ -7,6 +7,11 @@ enum DispatchError: LocalizedError {
 }
 
 struct CommandDispatcher {
+    private struct PathOpenRequest {
+        let path: String
+        let applicationName: String?
+    }
+
     private static let appSearchPaths: [String] = [
         "/Applications",
         "/Applications/Utilities",
@@ -19,17 +24,18 @@ struct CommandDispatcher {
         let settings = AppSettings.shared
         let command = resolveAlias(input, using: settings)
 
-        let expanded = command.expandingTildeInPath
-
         if settings.appModeEnabled, let appURL = findApp(named: command) {
             NSWorkspace.shared.open(appURL)
             return
         }
 
-        if RunPath.isAbsolute(command), FileManager.default.fileExists(atPath: expanded) {
+        let pathOpenRequest = pathOpenRequest(from: command, using: settings)
+        let expanded = pathOpenRequest.path.expandingTildeInPath
+
+        if RunPath.isAbsolute(pathOpenRequest.path), FileManager.default.fileExists(atPath: expanded) {
             let isDirectory = RunPath.isDirectory(expanded)
             if isDirectory ? settings.directoryModeEnabled : settings.fileModeEnabled {
-                NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
+                try open(URL(fileURLWithPath: expanded), withApplicationNamed: pathOpenRequest.applicationName)
                 return
             }
         }
@@ -53,6 +59,41 @@ struct CommandDispatcher {
             }
         }
         return input
+    }
+
+    private static func pathOpenRequest(from command: String, using settings: AppSettings) -> PathOpenRequest {
+        guard settings.openWithSpecifiedAppEnabled,
+              let separator = command.lastIndex(of: "@") else {
+            return PathOpenRequest(path: command, applicationName: nil)
+        }
+
+        let path = String(command[..<separator])
+        let applicationName = String(command[command.index(after: separator)...])
+
+        guard !path.isEmpty,
+              applicationName.count > ".app".count,
+              applicationName.lowercased().hasSuffix(".app") else {
+            return PathOpenRequest(path: command, applicationName: nil)
+        }
+
+        return PathOpenRequest(path: path, applicationName: applicationName)
+    }
+
+    private static func open(_ url: URL, withApplicationNamed applicationName: String?) throws {
+        guard let applicationName else {
+            NSWorkspace.shared.open(url)
+            return
+        }
+
+        guard let appURL = findApp(named: applicationName) else {
+            throw DispatchError.notFound(applicationName)
+        }
+
+        NSWorkspace.shared.open(
+            [url],
+            withApplicationAt: appURL,
+            configuration: NSWorkspace.OpenConfiguration()
+        )
     }
 
     private static func regexResolve(input: String, pattern: String, target: String) -> String? {

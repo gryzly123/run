@@ -149,6 +149,10 @@ final class AppSettings {
         didSet { save(directoryModeEnabled, forKey: Keys.directoryModeEnabled) }
     }
 
+    var openWithSpecifiedAppEnabled: Bool {
+        didSet { save(openWithSpecifiedAppEnabled, forKey: Keys.openWithSpecifiedAppEnabled) }
+    }
+
     var hiddenFileSuggestionMode: HiddenFileSuggestionMode {
         didSet { save(hiddenFileSuggestionMode.rawValue, forKey: Keys.hiddenFileSuggestionMode) }
     }
@@ -220,6 +224,7 @@ final class AppSettings {
         static let fileModeEnabled = "fileModeEnabled"
         static let appModeEnabled = "appModeEnabled"
         static let directoryModeEnabled = "directoryModeEnabled"
+        static let openWithSpecifiedAppEnabled = "openWithSpecifiedAppEnabled"
         static let hiddenFileSuggestionMode = "hiddenFileSuggestionMode"
         static let prefillLastCommand = "prefillLastCommand"
         static let aliases = "aliases"
@@ -249,6 +254,7 @@ final class AppSettings {
         fileModeEnabled = defaults.value(forKey: Keys.fileModeEnabled, default: true)
         appModeEnabled = defaults.value(forKey: Keys.appModeEnabled, default: true)
         directoryModeEnabled = defaults.value(forKey: Keys.directoryModeEnabled, default: true)
+        openWithSpecifiedAppEnabled = defaults.value(forKey: Keys.openWithSpecifiedAppEnabled, default: true)
         hiddenFileSuggestionMode = defaults.value(forKey: Keys.hiddenFileSuggestionMode, default: .conditional)
         prefillLastCommand = defaults.value(forKey: Keys.prefillLastCommand, default: true)
         runWindowWidth = defaults.value(forKey: Keys.runWindowWidth, default: 420)
