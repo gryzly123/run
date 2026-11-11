@@ -47,9 +47,23 @@ Open `Run.xcodeproj` and build the `Run` scheme.
 ### Command line
 
 ```bash
-make          # builds Run.app in the project directory
+make          # builds a universal, ad-hoc signed Run.app in the project directory
 make install  # additionally copies Run.app to /Applications
-make clean    # removes Run.app and .build
+make test     # runs the RunCore unit tests
+make clean    # removes Run.app and build output
 ```
 
-Requires Xcode command-line tools (`xcode-select --install`).
+Requires Xcode (the app is built with `xcodebuild`).
+
+## Project layout
+
+```
+Run.xcodeproj         the app target "Run"; links RunCore as a local package
+Sources/              app code only (SwiftUI/AppKit)
+Packages/RunCore/     Swift package with the UI-free logic
+    Sources/RunCore/      command resolution, aliases, path suggestions
+    Tests/RunCoreTests/   unit tests (Swift Testing)
+```
+
+Open `Run.xcodeproj` to work on the app. To run the tests in Xcode, open `Packages/RunCore/Package.swift`
+and use the `RunCore` scheme (⌘U), or run `make test` from the terminal.
