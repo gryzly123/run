@@ -30,21 +30,3 @@ public final class InMemoryKeyValueStore: KeyValueStore {
         values[key] = nil
     }
 }
-
-extension KeyValueStore {
-    public func value<T>(forKey key: String, default defaultValue: T) -> T {
-        object(forKey: key) as? T ?? defaultValue
-    }
-
-    public func value<T: RawRepresentable>(forKey key: String, default defaultValue: T) -> T where T.RawValue == String {
-        (object(forKey: key) as? String).flatMap(T.init(rawValue:)) ?? defaultValue
-    }
-
-    public func decoded<T: Decodable>(_ type: T.Type, forKey key: String, default defaultValue: T) -> T {
-        guard let data = object(forKey: key) as? Data,
-              let decoded = try? JSONDecoder().decode(type, from: data) else {
-            return defaultValue
-        }
-        return decoded
-    }
-}
