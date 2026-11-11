@@ -180,7 +180,7 @@
 			);
 			mainGroup = AAAAAA000000000000000002;
 			packageReferences = (
-				DDDDDD000000000000000001 /* XCLocalSwiftPackageReference "." */,
+				DDDDDD000000000000000001 /* XCLocalSwiftPackageReference "Packages/RunCore" */,
 			);
 			productRefGroup = AAAAAA000000000000000004 /* Products */;
 			projectDirPath = "";
@@ -342,9 +342,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		DDDDDD000000000000000001 /* XCLocalSwiftPackageReference "." */ = {
+		DDDDDD000000000000000001 /* XCLocalSwiftPackageReference "Packages/RunCore" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = .;
+			relativePath = Packages/RunCore;
 		};
 /* End XCLocalSwiftPackageReference section */
 
