@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import RunCore
 
-private struct SettingsCloseValidator: NSViewRepresentable {
+private struct SettingsWindowConfigurator: NSViewRepresentable {
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
@@ -39,6 +39,7 @@ private struct SettingsCloseValidator: NSViewRepresentable {
             }
 
             self.window = window
+            window.collectionBehavior.insert(.moveToActiveSpace)
             previousDelegate = window.delegate
             window.delegate = self
         }
@@ -92,7 +93,7 @@ struct SettingsView: View {
                 .tag(3)
         }
         .preferredColorScheme(settings.appearanceMode.resolvedColorScheme)
-        .background(SettingsCloseValidator())
+        .background(SettingsWindowConfigurator())
     }
 }
 
