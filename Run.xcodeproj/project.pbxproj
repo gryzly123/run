@@ -19,7 +19,7 @@
 		AAAAAA00000000000000002B /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001B /* ServiceManagement.framework */; };
 		AAAAAA00000000000000002C /* AliasesTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001D /* AliasesTableView.swift */; };
 		AAAAAA00000000000000002D /* RunCommandField.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001E /* RunCommandField.swift */; };
-		AAAAAA00000000000000002E /* RunHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001F /* RunHelpers.swift */; };
+		AAAAAA00000000000000002E /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001F /* Extensions.swift */; };
 		DDDDDD000000000000000003 /* RunCore in Frameworks */ = {isa = PBXBuildFile; productRef = DDDDDD000000000000000002 /* RunCore */; };
 		EEEEEE000000000000000101 /* CommandFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEEEEE000000000000000001 /* CommandFieldView.swift */; };
 		EEEEEE000000000000000102 /* SuggestionPopupController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEEEEE000000000000000002 /* SuggestionPopupController.swift */; };
@@ -41,7 +41,7 @@
 		AAAAAA00000000000000001B /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
 		AAAAAA00000000000000001D /* AliasesTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AliasesTableView.swift; sourceTree = "<group>"; };
 		AAAAAA00000000000000001E /* RunCommandField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunCommandField.swift; sourceTree = "<group>"; };
-		AAAAAA00000000000000001F /* RunHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunHelpers.swift; sourceTree = "<group>"; };
+		AAAAAA00000000000000001F /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		EEEEEE000000000000000001 /* CommandFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandFieldView.swift; sourceTree = "<group>"; };
 		EEEEEE000000000000000002 /* SuggestionPopupController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionPopupController.swift; sourceTree = "<group>"; };
 		EEEEEE000000000000000003 /* SuggestionTableViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionTableViews.swift; sourceTree = "<group>"; };
@@ -74,55 +74,55 @@
 		AAAAAA000000000000000003 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
-				AAAAAA000000000000000011 /* RunApp.swift */,
-				BBBBBB000000000000000001 /* backend */,
-				BBBBBB000000000000000002 /* ui */,
+				BBBBBB000000000000000001 /* App */,
+				BBBBBB000000000000000002 /* RunWindow */,
+				BBBBBB000000000000000003 /* CommandField */,
+				BBBBBB000000000000000004 /* Settings */,
 			);
 			name = Sources;
 			path = Sources;
 			sourceTree = "<group>";
 		};
-		BBBBBB000000000000000001 /* backend */ = {
+		BBBBBB000000000000000001 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				AAAAAA000000000000000018 /* AppSettings.swift */,
-				AAAAAA000000000000000017 /* CommandDispatcher.swift */,
-				AAAAAA000000000000000016 /* AppEnvironment.swift */,
-				AAAAAA00000000000000001F /* RunHelpers.swift */,
-			);
-			path = backend;
-			sourceTree = "<group>";
-		};
-		BBBBBB000000000000000002 /* ui */ = {
-			isa = PBXGroup;
-			children = (
+				AAAAAA000000000000000011 /* RunApp.swift */,
 				AAAAAA000000000000000012 /* AppDelegate.swift */,
+				AAAAAA000000000000000016 /* AppEnvironment.swift */,
+				AAAAAA00000000000000001F /* Extensions.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000002 /* RunWindow */ = {
+			isa = PBXGroup;
+			children = (
 				AAAAAA000000000000000013 /* RunWindowController.swift */,
-				BBBBBB000000000000000003 /* views */,
-				BBBBBB000000000000000004 /* components */,
-			);
-			path = ui;
-			sourceTree = "<group>";
-		};
-		BBBBBB000000000000000003 /* views */ = {
-			isa = PBXGroup;
-			children = (
 				AAAAAA000000000000000014 /* RunView.swift */,
-				AAAAAA000000000000000019 /* SettingsView.swift */,
+				AAAAAA000000000000000017 /* CommandDispatcher.swift */,
 			);
-			path = views;
+			path = RunWindow;
 			sourceTree = "<group>";
 		};
-		BBBBBB000000000000000004 /* components */ = {
+		BBBBBB000000000000000003 /* CommandField */ = {
 			isa = PBXGroup;
 			children = (
-				AAAAAA00000000000000001D /* AliasesTableView.swift */,
-				AAAAAA00000000000000001E /* RunCommandField.swift */,
 				EEEEEE000000000000000001 /* CommandFieldView.swift */,
+				AAAAAA00000000000000001E /* RunCommandField.swift */,
 				EEEEEE000000000000000002 /* SuggestionPopupController.swift */,
 				EEEEEE000000000000000003 /* SuggestionTableViews.swift */,
 			);
-			path = components;
+			path = CommandField;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000004 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAA000000000000000018 /* AppSettings.swift */,
+				AAAAAA000000000000000019 /* SettingsView.swift */,
+				AAAAAA00000000000000001D /* AliasesTableView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		AAAAAA000000000000000004 /* Products */ = {
@@ -229,7 +229,7 @@
 				AAAAAA000000000000000028 /* AppSettings.swift in Sources */,
 				AAAAAA000000000000000029 /* SettingsView.swift in Sources */,
 				AAAAAA00000000000000002C /* AliasesTableView.swift in Sources */,
-				AAAAAA00000000000000002E /* RunHelpers.swift in Sources */,
+				AAAAAA00000000000000002E /* Extensions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

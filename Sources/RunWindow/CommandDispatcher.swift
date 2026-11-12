@@ -14,7 +14,7 @@ struct CommandDispatcher {
     static func run(_ input: String, environment: AppEnvironment = .live) throws {
         let fileSystem = environment.fileSystem
         let resolver = CommandResolver(
-            options: environment.settings.dispatchOptions,
+            options: environment.settings.resolverOptions,
             apps: DirectoryAppLocator(fileSystem: fileSystem),
             fileSystem: fileSystem
         )
@@ -41,8 +41,8 @@ struct CommandExecutor {
 }
 
 extension AppSettings {
-    var dispatchOptions: DispatchOptions {
-        DispatchOptions(
+    var resolverOptions: CommandResolver.Options {
+        CommandResolver.Options(
             appModeEnabled: appModeEnabled,
             fileModeEnabled: fileModeEnabled,
             directoryModeEnabled: directoryModeEnabled,
@@ -50,5 +50,21 @@ extension AppSettings {
             openWithSpecifiedAppEnabled: openWithSpecifiedAppEnabled,
             aliases: aliases
         )
+    }
+}
+
+extension CommandResolutionError: @retroactive LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .notFound: "Couldn't find that file, folder or app."
+        case .openWithAppNotFound: "Couldn't find the app to open the file with."
+        }
+    }
+
+    public var recoverySuggestion: String? {
+        switch self {
+        case .notFound: "Check the spelling and try again."
+        case .openWithAppNotFound: "Check the app name after “@” and try again."
+        }
     }
 }

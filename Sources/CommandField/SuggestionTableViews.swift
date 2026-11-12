@@ -94,7 +94,7 @@ final class SuggestionCellView: NSTableCellView {
     }
 
     func configure(with suggestion: CommandSuggestion, style: SuggestionStyle) {
-        let image = NSImage(systemSymbolName: suggestion.systemImageName, accessibilityDescription: nil)
+        let image = NSImage(systemSymbolName: suggestion.kind.systemImageName, accessibilityDescription: nil)
         image?.isTemplate = true
         iconView.image = image
         titleField.lineBreakMode = style.ellipsisMode.nsLineBreakMode
@@ -174,5 +174,15 @@ final class SuggestionCellView: NSTableCellView {
 
     @objc private func removeSuggestion() {
         onRemove?()
+    }
+}
+
+private extension CommandSuggestion.Kind {
+    var systemImageName: String {
+        switch self {
+        case .history: "clock"
+        case .directory: "folder"
+        case .file: "doc"
+        }
     }
 }
