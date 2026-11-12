@@ -24,7 +24,7 @@ struct AliasesTableView: View {
                 }
                 .width(ideal: 580)
             }
-            .frame(minHeight: 80, maxHeight: 380)
+            .frame(height: 380)
 
             Divider()
 
