@@ -83,7 +83,7 @@ import Testing
     }
 
     @Test func unknownSpecifiedAppThrows() {
-        #expect(throws: DispatchError.notFound("Nope.app")) {
+        #expect(throws: DispatchError.openWithAppNotFound("Nope.app")) {
             try resolver().resolve("~/notes.txt@Nope.app")
         }
     }

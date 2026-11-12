@@ -2,8 +2,21 @@ import Foundation
 
 public enum DispatchError: LocalizedError, Equatable {
     case notFound(String)
+    case openWithAppNotFound(String)
 
-    public var errorDescription: String? { "Command couldn't be executed." }
+    public var errorDescription: String? {
+        switch self {
+        case .notFound: "Couldn't find that file, folder or app."
+        case .openWithAppNotFound: "Couldn't find the app to open it with."
+        }
+    }
+
+    public var recoverySuggestion: String? {
+        switch self {
+        case .notFound: "Check the spelling and try again."
+        case .openWithAppNotFound: "Check the app name after “@” and try again."
+        }
+    }
 }
 
 /// What the user typed, interpreted. Carrying it out is the app's job.
@@ -80,7 +93,7 @@ public struct CommandResolver {
     private func appURL(named applicationName: String?) throws -> URL? {
         guard let applicationName else { return nil }
         guard let url = apps.findApp(named: applicationName) else {
-            throw DispatchError.notFound(applicationName)
+            throw DispatchError.openWithAppNotFound(applicationName)
         }
         return url
     }

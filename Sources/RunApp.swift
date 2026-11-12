@@ -12,7 +12,7 @@ struct RunApp: App {
             } label: {
                 Label("Show", systemImage: "macwindow.badge.plus")
             }
-            .keyboardShortcut("r", modifiers: .control)
+            .keyboardShortcut(RunHotKey.key, modifiers: RunHotKey.modifiers)
 
             SettingsLink {
                 Label("Settings", systemImage: "gear")
