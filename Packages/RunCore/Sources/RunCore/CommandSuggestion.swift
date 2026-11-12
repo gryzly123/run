@@ -21,14 +21,6 @@ public struct CommandSuggestion: Equatable {
         self.kind = kind
     }
 
-    public var systemImageName: String {
-        switch kind {
-        case .history: "clock"
-        case .directory: "folder"
-        case .file: "doc"
-        }
-    }
-
     public static func suggestions(
         for input: String,
         history: [String],

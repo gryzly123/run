@@ -1,22 +1,9 @@
 import Foundation
 
-public enum DispatchError: LocalizedError, Equatable {
+/// Why input couldn't be resolved. User-facing wording is up to the app.
+public enum CommandResolutionError: Error, Equatable {
     case notFound(String)
     case openWithAppNotFound(String)
-
-    public var errorDescription: String? {
-        switch self {
-        case .notFound: "Couldn't find that file, folder or app."
-        case .openWithAppNotFound: "Couldn't find the app to open it with."
-        }
-    }
-
-    public var recoverySuggestion: String? {
-        switch self {
-        case .notFound: "Check the spelling and try again."
-        case .openWithAppNotFound: "Check the app name after “@” and try again."
-        }
-    }
 }
 
 /// What the user typed, interpreted. Carrying it out is the app's job.
@@ -26,39 +13,39 @@ public enum ResolvedCommand: Equatable {
     case web(URL)
 }
 
-/// The settings that affect how input is interpreted.
-public struct DispatchOptions: Equatable {
-    public var appModeEnabled = true
-    public var fileModeEnabled = true
-    public var directoryModeEnabled = true
-    public var urlModeEnabled = true
-    public var openWithSpecifiedAppEnabled = true
-    public var aliases: [CommandAlias] = []
-
-    public init(
-        appModeEnabled: Bool = true,
-        fileModeEnabled: Bool = true,
-        directoryModeEnabled: Bool = true,
-        urlModeEnabled: Bool = true,
-        openWithSpecifiedAppEnabled: Bool = true,
-        aliases: [CommandAlias] = []
-    ) {
-        self.appModeEnabled = appModeEnabled
-        self.fileModeEnabled = fileModeEnabled
-        self.directoryModeEnabled = directoryModeEnabled
-        self.urlModeEnabled = urlModeEnabled
-        self.openWithSpecifiedAppEnabled = openWithSpecifiedAppEnabled
-        self.aliases = aliases
-    }
-}
-
 /// Turns input into a `ResolvedCommand`, trying in order: aliases, apps, files/directories, web URLs.
 public struct CommandResolver {
-    private let options: DispatchOptions
+    /// The settings that affect how input is interpreted.
+    public struct Options: Equatable {
+        public var appModeEnabled = true
+        public var fileModeEnabled = true
+        public var directoryModeEnabled = true
+        public var urlModeEnabled = true
+        public var openWithSpecifiedAppEnabled = true
+        public var aliases: [CommandAlias] = []
+
+        public init(
+            appModeEnabled: Bool = true,
+            fileModeEnabled: Bool = true,
+            directoryModeEnabled: Bool = true,
+            urlModeEnabled: Bool = true,
+            openWithSpecifiedAppEnabled: Bool = true,
+            aliases: [CommandAlias] = []
+        ) {
+            self.appModeEnabled = appModeEnabled
+            self.fileModeEnabled = fileModeEnabled
+            self.directoryModeEnabled = directoryModeEnabled
+            self.urlModeEnabled = urlModeEnabled
+            self.openWithSpecifiedAppEnabled = openWithSpecifiedAppEnabled
+            self.aliases = aliases
+        }
+    }
+
+    private let options: Options
     private let apps: AppLocator
     private let fileSystem: FileSystem
 
-    public init(options: DispatchOptions, apps: AppLocator, fileSystem: FileSystem) {
+    public init(options: Options, apps: AppLocator, fileSystem: FileSystem) {
         self.options = options
         self.apps = apps
         self.fileSystem = fileSystem
@@ -76,7 +63,7 @@ public struct CommandResolver {
             : OpenWithSpecificAppRequest(path: command, applicationName: nil)
         let expanded = fileSystem.expandingTilde(in: request.path)
 
-        if RunPath.startsWithSlashOrTilde(request.path), fileSystem.fileExists(atPath: expanded) {
+        if RunPath.isAbsoluteOrHomePath(request.path), fileSystem.fileExists(atPath: expanded) {
             let isDirectory = fileSystem.isDirectory(atPath: expanded)
             if isDirectory ? options.directoryModeEnabled : options.fileModeEnabled {
                 return .path(URL(fileURLWithPath: expanded), openWith: try appURL(named: request.applicationName))
@@ -87,13 +74,13 @@ public struct CommandResolver {
             return .web(url)
         }
 
-        throw DispatchError.notFound(command)
+        throw CommandResolutionError.notFound(command)
     }
 
     private func appURL(named applicationName: String?) throws -> URL? {
         guard let applicationName else { return nil }
         guard let url = apps.findApp(named: applicationName) else {
-            throw DispatchError.openWithAppNotFound(applicationName)
+            throw CommandResolutionError.openWithAppNotFound(applicationName)
         }
         return url
     }

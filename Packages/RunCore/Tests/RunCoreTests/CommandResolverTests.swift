@@ -12,7 +12,7 @@ import Testing
         "/Users/test/Documents/",
     ])
 
-    func resolver(_ options: DispatchOptions = DispatchOptions()) -> CommandResolver {
+    func resolver(_ options: CommandResolver.Options = CommandResolver.Options()) -> CommandResolver {
         CommandResolver(
             options: options,
             apps: FakeAppLocator(apps: ["calculator": calculator, "textedit": textEdit]),
@@ -27,13 +27,13 @@ import Testing
     }
 
     @Test func resolvesAppThroughAlias() throws {
-        let options = DispatchOptions(aliases: [CommandAlias(alias: "calc", target: "Calculator.app")])
+        let options = CommandResolver.Options(aliases: [CommandAlias(alias: "calc", target: "Calculator.app")])
         #expect(try resolver(options).resolve("calc") == .app(calculator))
     }
 
     @Test func appModeDisabledSkipsApps() {
-        #expect(throws: DispatchError.notFound("calculator")) {
-            try resolver(DispatchOptions(appModeEnabled: false)).resolve("calculator")
+        #expect(throws: CommandResolutionError.notFound("calculator")) {
+            try resolver(CommandResolver.Options(appModeEnabled: false)).resolve("calculator")
         }
     }
 
@@ -48,26 +48,26 @@ import Testing
     }
 
     @Test func missingPathIsNotFound() {
-        #expect(throws: DispatchError.notFound("/nope")) {
+        #expect(throws: CommandResolutionError.notFound("/nope")) {
             try resolver().resolve("/nope")
         }
     }
 
     @Test func fileModeDisabledSkipsFilesButNotDirectories() throws {
-        let r = resolver(DispatchOptions(fileModeEnabled: false))
-        #expect(throws: DispatchError.self) { try r.resolve("~/notes.txt") }
+        let r = resolver(CommandResolver.Options(fileModeEnabled: false))
+        #expect(throws: CommandResolutionError.self) { try r.resolve("~/notes.txt") }
         #expect(try r.resolve("~/Documents") == .path(URL(fileURLWithPath: "/Users/test/Documents"), openWith: nil))
     }
 
     @Test func directoryModeDisabledSkipsDirectories() {
-        #expect(throws: DispatchError.self) {
-            try resolver(DispatchOptions(directoryModeEnabled: false)).resolve("~/Documents")
+        #expect(throws: CommandResolutionError.self) {
+            try resolver(CommandResolver.Options(directoryModeEnabled: false)).resolve("~/Documents")
         }
     }
 
     @Test func relativePathIsNotOpenedAsFile() {
-        #expect(throws: DispatchError.self) {
-            try resolver(DispatchOptions(urlModeEnabled: false)).resolve("notes.txt")
+        #expect(throws: CommandResolutionError.self) {
+            try resolver(CommandResolver.Options(urlModeEnabled: false)).resolve("notes.txt")
         }
     }
 
@@ -83,14 +83,14 @@ import Testing
     }
 
     @Test func unknownSpecifiedAppThrows() {
-        #expect(throws: DispatchError.openWithAppNotFound("Nope.app")) {
+        #expect(throws: CommandResolutionError.openWithAppNotFound("Nope.app")) {
             try resolver().resolve("~/notes.txt@Nope.app")
         }
     }
 
     @Test func openWithDisabledTreatsAtSignAsPartOfPath() {
-        #expect(throws: DispatchError.self) {
-            try resolver(DispatchOptions(openWithSpecifiedAppEnabled: false)).resolve("~/notes.txt@TextEdit.app")
+        #expect(throws: CommandResolutionError.self) {
+            try resolver(CommandResolver.Options(openWithSpecifiedAppEnabled: false)).resolve("~/notes.txt@TextEdit.app")
         }
     }
 
@@ -126,14 +126,14 @@ import Testing
     }
 
     @Test func urlModeDisabledSkipsUrls() {
-        #expect(throws: DispatchError.notFound("github.com")) {
-            try resolver(DispatchOptions(urlModeEnabled: false)).resolve("github.com")
+        #expect(throws: CommandResolutionError.notFound("github.com")) {
+            try resolver(CommandResolver.Options(urlModeEnabled: false)).resolve("github.com")
         }
     }
 
     @Test func appTakesPriorityOverUrl() throws {
         let r = CommandResolver(
-            options: DispatchOptions(),
+            options: CommandResolver.Options(),
             apps: FakeAppLocator(apps: ["example.com": calculator]),
             fileSystem: fileSystem
         )
