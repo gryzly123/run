@@ -306,7 +306,7 @@ private struct AliasesSettingsPane: View {
         AliasesTableView(aliases: $settings.aliases)
             .padding()
             .frame(width: 800)
-            .fixedSize(horizontal: true, vertical: false)
+            .fixedSize()
     }
 }
 
