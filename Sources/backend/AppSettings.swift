@@ -4,7 +4,7 @@ import ServiceManagement
 import SwiftUI
 import RunCore
 
-enum MenuBarIconMode: String, CaseIterable, Codable {
+enum CueIconMode: String, CaseIterable, Codable {
     case window, terminal, app, custom
 
     var localizedName: String {
@@ -157,8 +157,8 @@ final class AppSettings {
         }
     }
 
-    var menuBarIconMode: MenuBarIconMode {
-        didSet { store.set(menuBarIconMode, for: Stored.menuBarIconMode) }
+    var cueIconMode: CueIconMode {
+        didSet { store.set(cueIconMode, for: Stored.cueIconMode) }
     }
 
     var iconSize: CGFloat {
@@ -177,8 +177,8 @@ final class AppSettings {
         didSet { store.set(showButtons, for: Stored.showButtons) }
     }
 
-    var customMenuBarIconData: Data? {
-        didSet { store.set(customMenuBarIconData, for: Stored.customMenuBarIconData) }
+    var customCueIconData: Data? {
+        didSet { store.set(customCueIconData, for: Stored.customCueIconData) }
     }
 
     static let appearanceSettingsChanged = Notification.Name("AppSettings.appearanceSettingsChanged")
@@ -199,12 +199,12 @@ final class AppSettings {
         static let runWindowWidth = Setting("runWindowWidth", default: CGFloat(420))
         static let vibrancyEnabled = Setting("vibrancyEnabled", default: false)
         static let appearanceMode = Setting("appearanceMode", default: AppearanceMode.system)
-        static let menuBarIconMode = Setting("menuBarIconMode", default: MenuBarIconMode.window)
+        static let cueIconMode = Setting("menuBarIconMode", default: CueIconMode.window)
         static let iconSize = Setting("iconSize", default: CGFloat(40))
         static let showCueText = Setting("showCueText", default: true)
         static let showCueIcon = Setting("showCueIcon", default: true)
         static let showButtons = Setting("showButtons", default: true)
-        static let customMenuBarIconData = Setting<Data?>("customMenuBarIconData")
+        static let customCueIconData = Setting<Data?>("customMenuBarIconData")
     }
 
     init(store: KeyValueStore, loginItem: LoginItemService) {
@@ -226,12 +226,12 @@ final class AppSettings {
         runWindowWidth = store.value(for: Stored.runWindowWidth)
         vibrancyEnabled = store.value(for: Stored.vibrancyEnabled)
         appearanceMode = store.value(for: Stored.appearanceMode)
-        menuBarIconMode = store.value(for: Stored.menuBarIconMode)
+        cueIconMode = store.value(for: Stored.cueIconMode)
         iconSize = store.value(for: Stored.iconSize)
         showCueText = store.value(for: Stored.showCueText)
         showCueIcon = store.value(for: Stored.showCueIcon)
         showButtons = store.value(for: Stored.showButtons)
-        customMenuBarIconData = store.value(for: Stored.customMenuBarIconData)
+        customCueIconData = store.value(for: Stored.customCueIconData)
     }
 
     private func notifyAppearanceChanged() {

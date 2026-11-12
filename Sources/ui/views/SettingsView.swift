@@ -168,14 +168,14 @@ private struct AppearanceSettingsPane: View {
                     if settings.showCueIcon {
                         LabeledContent {
                             VStack(alignment: .trailing, spacing: 8) {
-                                Picker("", selection: $settings.menuBarIconMode) {
-                                    ForEach(MenuBarIconMode.allCases, id: \.self) { mode in
+                                Picker("", selection: $settings.cueIconMode) {
+                                    ForEach(CueIconMode.allCases, id: \.self) { mode in
                                         Text(mode.localizedName).tag(mode).disabled(mode == .app)
                                     }
                                 }
                                 .pickerStyle(.segmented)
                                 .labelsHidden()
-                                if settings.menuBarIconMode == .custom {
+                                if settings.cueIconMode == .custom {
                                     Button("Set Custom Image…") { pickCustomIcon() }
                                 }
                             }
@@ -252,7 +252,7 @@ private struct AppearanceSettingsPane: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard let nsImage = NSImage(contentsOf: url),
               let data = nsImage.scaledPNGData(maxSide: 256) else { return }
-        settings.customMenuBarIconData = data
+        settings.customCueIconData = data
     }
 }
 
