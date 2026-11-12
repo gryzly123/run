@@ -117,11 +117,12 @@ final class RunWindowController: NSWindowController {
     }
 
     private func browse() {
+        guard let window else { return }
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.beginSheetModal(for: window!) { [weak self] response in
+        panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let url = panel.url else { return }
             self?.runView?.setCommand(url.path)
         }

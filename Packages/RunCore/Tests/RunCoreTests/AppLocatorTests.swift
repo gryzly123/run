@@ -9,6 +9,8 @@ import Testing
             "/Applications/",
             "/Applications/App Store.app/",
             "/Applications/Readme.txt",
+            "/Applications/Shouting.APP/",
+            "/Applications/My.application.app/",
             "/System/Applications/",
             "/System/Applications/Calculator.app/",
             "/System/Applications/App Store.app/",
@@ -27,6 +29,15 @@ import Testing
     @Test func ignoresNonAppItems() {
         #expect(locator.findApp(named: "readme.txt") == nil)
         #expect(locator.findApp(named: "readme") == nil)
+    }
+
+    @Test func findsBundlesWithUppercaseExtension() {
+        #expect(locator.findApp(named: "shouting") == URL(fileURLWithPath: "/Applications/Shouting.APP"))
+    }
+
+    @Test func stripsOnlyTrailingAppExtension() {
+        #expect(locator.findApp(named: "my.application") == URL(fileURLWithPath: "/Applications/My.application.app"))
+        #expect(locator.findApp(named: "mylication") == nil)
     }
 
     @Test func returnsNilWhenNotFound() {

@@ -1,9 +1,20 @@
 import AppKit
 import Carbon
+import OSLog
+import SwiftUI
+
+/// The global shortcut that shows the Run window: registered with Carbon, and shown next to the menu bar item.
+enum RunHotKey {
+    static let key: KeyEquivalent = "r"
+    static let modifiers: SwiftUI.EventModifiers = .control
+    static let carbonKeyCode = UInt32(kVK_ANSI_R)
+    static let carbonModifiers = UInt32(controlKey)
+}
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: RunWindowController?
     private var hotKeyRef: EventHotKeyRef?
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Run", category: "HotKey")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         registerGlobalHotKey()
@@ -30,15 +41,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotKeyID.signature = OSType(0x5255_4E21) // 'RUN!'
         hotKeyID.id = 1
 
-        let keyCode: UInt32 = 15           // kVK_ANSI_R
-        let modifiers: UInt32 = UInt32(controlKey)
-
         let eventSpec = EventTypeSpec(
             eventClass: OSType(kEventClassKeyboard),
             eventKind: UInt32(kEventHotKeyPressed)
         )
 
-        InstallEventHandler(
+        let handlerStatus = InstallEventHandler(
             GetApplicationEventTarget(),
             { _, _, userData -> OSStatus in
                 guard let userData = userData else { return OSStatus(eventNotHandledErr) }
@@ -52,6 +60,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             nil
         )
 
-        RegisterEventHotKey(keyCode, modifiers, hotKeyID, GetApplicationEventTarget(), 0, &hotKeyRef)
+        guard handlerStatus == noErr else {
+            Self.logger.error("Installing the hotkey handler failed with OSStatus \(handlerStatus)")
+            return
+        }
+
+        let registrationStatus = RegisterEventHotKey(
+            RunHotKey.carbonKeyCode,
+            RunHotKey.carbonModifiers,
+            hotKeyID,
+            GetApplicationEventTarget(),
+            0,
+            &hotKeyRef
+        )
+        if registrationStatus != noErr {
+            Self.logger.error("Registering the global hotkey failed with OSStatus \(registrationStatus); another app may already use it")
+        }
     }
 }

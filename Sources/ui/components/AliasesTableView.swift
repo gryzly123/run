@@ -8,6 +8,13 @@ struct AliasesTableView: View {
     var body: some View {
         VStack(spacing: 0) {
             Table($aliases, selection: $selectedID) {
+                TableColumn("Regex") { $alias in
+                    Toggle("Regex", isOn: $alias.isRegex)
+                        .toggleStyle(.checkbox)
+                        .labelsHidden()
+                        .help("Match the alias as a regular expression against the whole input. Use {1}, {2}, … in the target for captured groups.")
+                }
+                .width(44)
                 TableColumn("Alias") { $alias in
                     TextField("", text: $alias.alias)
                 }
