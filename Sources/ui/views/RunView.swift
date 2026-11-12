@@ -52,9 +52,9 @@ struct RunView: View {
     @ViewBuilder
     private var runIcon: some View {
         let size = settings.iconSize
-        switch settings.menuBarIconMode {
+        switch settings.cueIconMode {
         case .window, .terminal:
-            if let name = settings.menuBarIconMode.systemImageName {
+            if let name = settings.cueIconMode.systemImageName {
                 Image(systemName: name)
                     .resizable()
                     .scaledToFit()
@@ -67,7 +67,7 @@ struct RunView: View {
                 .scaledToFit()
                 .frame(width: size, height: size)
         case .custom:
-            if let data = settings.customMenuBarIconData,
+            if let data = settings.customCueIconData,
                let nsImage = NSImage(data: data) {
                 Image(nsImage: nsImage)
                     .resizable()
