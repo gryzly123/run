@@ -151,7 +151,7 @@ private struct AppearanceSettingsPane: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                Toggle("Vibrancy", isOn: $settings.vibrancyEnabled)
+                Toggle("Liquid Glass", isOn: $settings.liquidGlassEnabled)
             }
             Section("Layout") {
                 Toggle(isOn: $settings.showButtons) {
