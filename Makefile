@@ -4,7 +4,7 @@ DERIVED_DATA = .build/xcode
 PRODUCT      = $(DERIVED_DATA)/Build/Products/Release/$(BUNDLE_NAME)
 SIGN_ID     ?= -
 
-.PHONY: all build bundle test clean install
+.PHONY: all build bundle test coretest apptest uitest clean install
 
 all: bundle
 
@@ -30,8 +30,20 @@ bundle: build
 	@ditto $(PRODUCT) $(BUNDLE_NAME)
 	@echo "Built $(BUNDLE_NAME)"
 
-test:
+TEST_FLAGS = -project Run.xcodeproj -destination "platform=macOS" -derivedDataPath $(DERIVED_DATA)
+
+# Fast tests: RunCore logic plus the app's views driven in-process.
+test: coretest apptest
+
+coretest:
 	swift test --package-path Packages/RunCore
+
+apptest:
+	xcodebuild test $(TEST_FLAGS) -scheme $(APP_NAME) -quiet
+
+# Drives the real app with synthesized keyboard and mouse input; leave the Mac alone while it runs.
+uitest:
+	xcodebuild test $(TEST_FLAGS) -scheme RunUITests -quiet
 
 install: bundle
 	@rm -rf /Applications/$(BUNDLE_NAME)

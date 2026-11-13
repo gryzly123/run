@@ -214,6 +214,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         textField.cell?.isScrollable = true
         textField.cell?.usesSingleLineMode = true
         textField.delegate = self
+        textField.setAccessibilityIdentifier(UITestingContract.commandFieldIdentifier)
         addSubview(textField)
 
         clearButton.isBordered = false

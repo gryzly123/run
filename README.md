@@ -49,7 +49,8 @@ Open `Run.xcodeproj` and build the `Run` scheme.
 ```bash
 make          # builds a universal, ad-hoc signed Run.app in the project directory
 make install  # additionally copies Run.app to /Applications
-make test     # runs the RunCore unit tests
+make test     # runs the fast tests: RunCore logic and the app's views driven in-process
+make uitest   # drives the real app with synthesized keyboard and mouse input
 make clean    # removes Run.app and build output
 ```
 
@@ -63,7 +64,13 @@ Sources/              app code only (SwiftUI/AppKit)
 Packages/RunCore/     Swift package with the UI-free logic
     Sources/RunCore/      command resolution, aliases, path suggestions
     Tests/RunCoreTests/   unit tests (Swift Testing)
+Tests/RunTests/       app tests hosted in Run.app: views driven in-process, nothing is launched for real
+Tests/RunUITests/     UI tests (XCUITest) driving the built app with real key and mouse events
 ```
 
-Open `Run.xcodeproj` to work on the app. To run the tests in Xcode, open `Packages/RunCore/Package.swift`
-and use the `RunCore` scheme (⌘U), or run `make test` from the terminal.
+Open `Run.xcodeproj` to work on the app. In Xcode, the `Run` scheme (⌘U) runs the app tests and the `RunUITests`
+scheme runs the UI tests; for the RunCore tests open `Packages/RunCore/Package.swift` and use the `RunCore` scheme.
+From the terminal, `make test` runs RunCore and app tests, and `make uitest` runs the UI tests.
+
+During UI tests the app starts with in-memory settings and history, and records what it would open instead of
+opening it, so they never touch your real preferences or launch anything.

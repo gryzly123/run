@@ -255,6 +255,12 @@ protocol LoginItemService {
     func setEnabled(_ enabled: Bool) throws
 }
 
+/// `LoginItemService` for test runs: never registered, and registering does nothing.
+struct UnavailableLoginItem: LoginItemService {
+    var isEnabled: Bool { false }
+    func setEnabled(_ enabled: Bool) throws {}
+}
+
 struct MainAppLoginItem: LoginItemService {
     var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
 
