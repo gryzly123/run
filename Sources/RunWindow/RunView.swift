@@ -16,11 +16,12 @@ private struct VibrancyBackground: NSViewRepresentable {
 struct RunView: View {
     @Bindable var proxy: RunViewProxy
     let history: HistoryStore
-    var onRun: (String) -> Void
+    var onRun: (_ command: String, _ launchingNewAppInstance: Bool) -> Void
     var onCancel: () -> Void
     var onBrowse: () -> Void
 
     private var settings: AppSettings { .shared }
+    private static let buttonLabelWidth: CGFloat = 50
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -119,14 +120,20 @@ struct RunView: View {
             .foregroundStyle(.secondary)
             .help("Settings")
             Spacer()
-            Button("OK") { runCommand() }
-                .keyboardShortcut(.defaultAction)
-                .controlSize(.regular)
-            Button("Cancel") { onCancel() }
-                .keyboardShortcut(.cancelAction)
-                .controlSize(.regular)
-            Button("Browse…") { onBrowse() }
-                .controlSize(.regular)
+            OKButton(proxy: proxy, labelWidth: Self.buttonLabelWidth, action: runCommand)
+            Button {
+                onCancel()
+            } label: {
+                Text("Cancel").frame(width: Self.buttonLabelWidth)
+            }
+            .keyboardShortcut(.cancelAction)
+            .controlSize(.regular)
+            Button {
+                onBrowse()
+            } label: {
+                Text("Browse").frame(width: Self.buttonLabelWidth)
+            }
+            .controlSize(.regular)
         }
     }
 
@@ -135,7 +142,29 @@ struct RunView: View {
         let trimmed = visibleCommand.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
         proxy.command = visibleCommand
-        onRun(trimmed)
+        onRun(trimmed, NSEvent.modifierFlags.contains(.shift))
+    }
+}
+
+/// The default button, observing Shift on its own so that modifier changes don't re-render the command field.
+private struct OKButton: View {
+    let proxy: RunViewProxy
+    let labelWidth: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                if proxy.isShiftHeld {
+                    Image(systemName: "plus.rectangle.on.rectangle")
+                }
+                Text("OK")
+            }
+            .frame(width: labelWidth)
+        }
+        .keyboardShortcut(.defaultAction)
+        .controlSize(.regular)
+        .help("Hold Shift to launch a new instance of an app")
     }
 }
 
@@ -144,7 +173,7 @@ struct RunView: View {
     RunView(
         proxy: proxy,
         history: HistoryStore.shared,
-        onRun: { _ in },
+        onRun: { _, _ in },
         onCancel: { },
         onBrowse: { }
     )
