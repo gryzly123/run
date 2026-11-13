@@ -123,4 +123,35 @@ import Testing
         history.remove("safari")
         #expect(history.newestFirstEntries == ["Safari"])
     }
+
+    @Test func removeAllEmptiesHistoryAndStorage() {
+        let (history, store) = makeHistory(["b", "a"])
+        history.removeAll()
+        #expect(history.newestFirstEntries.isEmpty)
+        #expect(stored(store) == [])
+    }
+
+    @Test func removeAllWhereDropsMatchingEntriesAndReportsHowMany() {
+        let (history, store) = makeHistory(["c", "stale1", "b", "stale2", "a"])
+        let removedEntryCount = history.removeAll { $0.hasPrefix("stale") }
+        #expect(removedEntryCount == 2)
+        #expect(history.newestFirstEntries == ["c", "b", "a"])
+        #expect(stored(store) == ["c", "b", "a"])
+    }
+
+    @Test func removeAllWhereNothingMatchesDoesNotWrite() {
+        let store = InMemoryKeyValueStore()
+        let (history, _) = makeHistory(store: store)
+        let removedEntryCount = history.removeAll { _ in false }
+        #expect(removedEntryCount == 0)
+        #expect(stored(store) == nil)
+    }
+
+    @Test func removeAllWhereUnresolvableKeepsOnlyCommandsThatStillResolve() {
+        let (history, _) = makeHistory(["~/Documents/", "/Users/test/deleted.txt", "github.com", "uninstalled app"])
+        let resolver = CommandResolver(options: .init(), apps: FakeAppLocator(), fileSystem: fileSystem)
+        let removedEntryCount = history.removeAll(where: resolver.cannotResolve)
+        #expect(removedEntryCount == 2)
+        #expect(history.newestFirstEntries == ["~/Documents/", "github.com"])
+    }
 }

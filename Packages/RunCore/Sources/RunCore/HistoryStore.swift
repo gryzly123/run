@@ -39,6 +39,20 @@ public final class HistoryStore {
         save()
     }
 
+    public func removeAll() {
+        newestFirstEntries.removeAll()
+        save()
+    }
+
+    @discardableResult
+    public func removeAll(where shouldRemove: (String) -> Bool) -> Int {
+        let entryCountBeforeRemoval = newestFirstEntries.count
+        newestFirstEntries.removeAll(where: shouldRemove)
+        let removedEntryCount = entryCountBeforeRemoval - newestFirstEntries.count
+        if removedEntryCount > 0 { save() }
+        return removedEntryCount
+    }
+
     private func dropEntriesOverMaxCount() {
         guard newestFirstEntries.count > maxEntryCount else { return }
         newestFirstEntries = Array(newestFirstEntries.prefix(maxEntryCount))
