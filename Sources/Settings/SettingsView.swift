@@ -265,7 +265,7 @@ private struct LaunchModesSettingsPane: View {
             Section {
                 modeToggle(
                     label: "Application",
-                    description: "Launch apps by name from /Applications and ~/Applications. Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
+                    description: "Launch apps by name (from /Applications and ~/Applications). Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
                     isOn: $settings.appModeEnabled
                 )
                 modeToggle(

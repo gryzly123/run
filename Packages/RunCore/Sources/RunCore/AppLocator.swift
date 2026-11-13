@@ -4,14 +4,13 @@ public protocol AppLocator {
     func findApp(named name: String) -> URL?
 }
 
-/// Finds `.app` bundles by name in a fixed list of directories.
+/// Finds `.app` bundles by name in a fixed list of directories and all their subdirectories.
+/// Shallower matches win, and app bundles themselves are never searched for nested apps.
 /// Matching ignores case, spaces and the `.app` extension (`appstore` → `App Store.app`).
 public struct DirectoryAppLocator: AppLocator {
     public static let standardSearchPaths: [String] = [
         "/Applications",
-        "/Applications/Utilities",
         "/System/Applications",
-        "/System/Applications/Utilities",
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path,
     ]
 
@@ -27,15 +26,44 @@ public struct DirectoryAppLocator: AppLocator {
         let wanted = Self.normalized(name)
 
         for searchPath in searchPaths {
-            guard let contents = fileSystem.contentsOfDirectory(atPath: searchPath, includingHidden: true) else { continue }
-            for item in contents where item.name.lowercased().hasSuffix(".app") {
-                if Self.normalized(item.name) == wanted {
-                    return URL(fileURLWithPath: "\(searchPath)/\(item.name)")
-                }
+            if let appURL = findApp(normalizedName: wanted, under: searchPath) {
+                return appURL
             }
         }
 
         return nil
+    }
+
+    private func findApp(normalizedName: String, under searchPath: String) -> URL? {
+        var directoriesAtCurrentDepth = [searchPath]
+
+        while !directoriesAtCurrentDepth.isEmpty {
+            var directoriesAtNextDepth: [String] = []
+
+            for directory in directoriesAtCurrentDepth {
+                let entries = (fileSystem.contentsOfDirectory(atPath: directory, includingHidden: true) ?? [])
+                    .sorted { $0.name < $1.name }
+
+                for entry in entries {
+                    let entryPath = "\(directory)/\(entry.name)"
+                    if Self.isAppBundle(entry.name) {
+                        if Self.normalized(entry.name) == normalizedName {
+                            return URL(fileURLWithPath: entryPath)
+                        }
+                    } else if entry.isDirectory, !entry.name.hasPrefix(".") {
+                        directoriesAtNextDepth.append(entryPath)
+                    }
+                }
+            }
+
+            directoriesAtCurrentDepth = directoriesAtNextDepth
+        }
+
+        return nil
+    }
+
+    private static func isAppBundle(_ name: String) -> Bool {
+        name.lowercased().hasSuffix(".app")
     }
 
     static func normalized(_ name: String) -> String {

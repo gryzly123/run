@@ -11,8 +11,21 @@ import Testing
             "/Applications/Readme.txt",
             "/Applications/Shouting.APP/",
             "/Applications/My.application.app/",
+            "/Applications/App Store.app/Contents/",
+            "/Applications/App Store.app/Contents/Helper.app/",
+            "/Applications/Utilities/",
+            "/Applications/Utilities/Terminal.app/",
+            "/Applications/Utilities/Calculator.app/",
+            "/Applications/Vendor/",
+            "/Applications/Vendor/Suite/",
+            "/Applications/Vendor/Suite/Deep Tool.app/",
+            "/Applications/Vendor/Suite/Terminal.app/",
+            "/Applications/.hidden/",
+            "/Applications/.hidden/Secret.app/",
+            "/Applications/.Dotted.app/",
             "/System/Applications/",
             "/System/Applications/Calculator.app/",
+            "/System/Applications/Maps.app/",
             "/System/Applications/App Store.app/",
         ])
     )
@@ -23,7 +36,31 @@ import Testing
     }
 
     @Test func searchesLaterDirectories() {
-        #expect(locator.findApp(named: "calculator") == URL(fileURLWithPath: "/System/Applications/Calculator.app"))
+        #expect(locator.findApp(named: "maps") == URL(fileURLWithPath: "/System/Applications/Maps.app"))
+    }
+
+    @Test func findsAppInSubdirectory() {
+        #expect(locator.findApp(named: "terminal") == URL(fileURLWithPath: "/Applications/Utilities/Terminal.app"))
+    }
+
+    @Test func findsAppInDeeplyNestedSubdirectory() {
+        #expect(locator.findApp(named: "deeptool") == URL(fileURLWithPath: "/Applications/Vendor/Suite/Deep Tool.app"))
+    }
+
+    @Test func prefersNestedAppInEarlierSearchPathOverLaterSearchPath() {
+        #expect(locator.findApp(named: "calculator") == URL(fileURLWithPath: "/Applications/Utilities/Calculator.app"))
+    }
+
+    @Test func doesNotSearchInsideAppBundles() {
+        #expect(locator.findApp(named: "helper") == nil)
+    }
+
+    @Test func doesNotSearchInsideHiddenDirectories() {
+        #expect(locator.findApp(named: "secret") == nil)
+    }
+
+    @Test func findsHiddenAppBundles() {
+        #expect(locator.findApp(named: ".dotted") == URL(fileURLWithPath: "/Applications/.Dotted.app"))
     }
 
     @Test func ignoresNonAppItems() {
