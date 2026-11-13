@@ -163,9 +163,18 @@ private struct AppearanceSettingsPane: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Toggle("Show cue text", isOn: $settings.showCueText)
+                Toggle(isOn: $settings.showExpansionSummary) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Show command expansion")
+                        Text("Displays what the typed command will open, with aliases and app names expanded, under the command text field. The command is rechecked on every keystroke, which can degrade performance.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Toggle("Show Cue text", isOn: $settings.showCueText)
                 if settings.showCueText {
-                    Toggle("Show cue icon", isOn: $settings.showCueIcon)
+                    Toggle("Show Cue icon", isOn: $settings.showCueIcon)
                     if settings.showCueIcon {
                         LabeledContent {
                             VStack(alignment: .trailing, spacing: 8) {
@@ -280,7 +289,7 @@ private struct LaunchModesSettingsPane: View {
                 )
                 modeToggle(
                     label: "URL",
-                    description: "Open HTTP/HTTPS/FTP links in the default browser",
+                    description: "Open HTTP/HTTPS/FTP links in the default browser. A bare hostname ending with '.app' is not opened, so that mistyped app names don't open webpages; add a protocol prefix, a port or a slash at the end to open it",
                     isOn: $settings.urlModeEnabled
                 )
             }

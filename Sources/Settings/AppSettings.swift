@@ -177,6 +177,10 @@ final class AppSettings {
         didSet { store.set(showButtons, for: Stored.showButtons) }
     }
 
+    var showExpansionSummary: Bool {
+        didSet { store.set(showExpansionSummary, for: Stored.showExpansionSummary) }
+    }
+
     var customCueIconData: Data? {
         didSet { store.set(customCueIconData, for: Stored.customCueIconData) }
     }
@@ -204,6 +208,7 @@ final class AppSettings {
         static let showCueText = Setting("showCueText", default: true)
         static let showCueIcon = Setting("showCueIcon", default: true)
         static let showButtons = Setting("showButtons", default: true)
+        static let showExpansionSummary = Setting("showExpansionSummary", default: false)
         static let customCueIconData = Setting<Data?>("customMenuBarIconData")
     }
 
@@ -231,6 +236,7 @@ final class AppSettings {
         showCueText = store.value(for: Stored.showCueText)
         showCueIcon = store.value(for: Stored.showCueIcon)
         showButtons = store.value(for: Stored.showButtons)
+        showExpansionSummary = store.value(for: Stored.showExpansionSummary)
         customCueIconData = store.value(for: Stored.customCueIconData)
     }
 

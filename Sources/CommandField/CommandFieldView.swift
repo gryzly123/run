@@ -5,6 +5,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     var onTextChange: (String) -> Void = { _ in }
     var onRemoveHistory: (String) -> Void = { _ in }
     var onPreviewTextChange: (String) -> Void = { _ in }
+    var onSuggestionListVisibilityChange: (Bool) -> Void = { _ in }
     var onSubmit: () -> Void = {}
     var onCancel: () -> Void = {}
 
@@ -277,6 +278,9 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         if let popup { return popup }
         let controller = SuggestionPopupController()
         controller.delegate = self
+        controller.onVisibilityChange = { [weak self] isVisible in
+            self?.onSuggestionListVisibilityChange(isVisible)
+        }
         popup = controller
         return controller
     }

@@ -7,5 +7,6 @@ enum UITestingContract {
     static let commandFieldIdentifier = "commandField"
     static let suggestionListIdentifier = "suggestionList"
     static let okButtonIdentifier = "okButton"
+    static let expansionSummaryIdentifier = "expansionSummary"
     static let okButtonNewInstanceValue = "Launches a new instance"
 }

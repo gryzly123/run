@@ -13,13 +13,22 @@ struct RunView: View {
 
     private var settings: AppSettings { .shared }
     private static let buttonLabelWidth: CGFloat = 50
+    private static let openLabelWidth: CGFloat = 44
+    private static let openRowSpacing: CGFloat = 8
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if settings.showCueText {
                 descriptionText
             }
-            openRow
+            VStack(alignment: .leading, spacing: 4) {
+                openRow
+                if settings.showExpansionSummary {
+                    ExpansionSummaryLabel(proxy: proxy)
+                        .padding(.leading, Self.openLabelWidth + Self.openRowSpacing)
+                }
+            }
+            .zIndex(1)
             if settings.showButtons {
                 Divider()
                 buttonRow
@@ -83,10 +92,10 @@ struct RunView: View {
     }
 
     private var openRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Self.openRowSpacing) {
             Text("Open:")
                 .font(.system(size: 13))
-                .frame(width: 44, alignment: .trailing)
+                .frame(width: Self.openLabelWidth, alignment: .trailing)
 
             RunCommandField(
                 text: $proxy.command,
@@ -94,6 +103,7 @@ struct RunView: View {
                 focusTrigger: proxy.focusTrigger,
                 onRemoveHistory: history.remove,
                 onPreviewTextChange: proxy.setPreviewCommand,
+                onSuggestionListVisibilityChange: proxy.setSuggestionListVisible,
                 onSubmit: runCommand,
                 onCancel: onCancel
             )
@@ -172,6 +182,21 @@ private struct OKButton: View {
         .help("Hold Shift to launch a new instance of an app")
         .accessibilityIdentifier(UITestingContract.okButtonIdentifier)
         .accessibilityValue(proxy.isShiftHeld ? UITestingContract.okButtonNewInstanceValue : "")
+    }
+}
+
+/// What the command will open, observing it on its own so that typing doesn't re-render the command field.
+private struct ExpansionSummaryLabel: View {
+    let proxy: RunViewProxy
+
+    var body: some View {
+        Text(CommandResolver.live().expansionSummary(of: proxy.commandToSummarize) ?? " ")
+            .font(.system(size: 11))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier(UITestingContract.expansionSummaryIdentifier)
     }
 }
 

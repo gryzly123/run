@@ -205,7 +205,11 @@ final class RunViewProxy {
     var command: String = "" {
         didSet { visibleCommand = command }
     }
-    @ObservationIgnored var visibleCommand: String = ""
+    @ObservationIgnored var visibleCommand: String = "" {
+        didSet { updateCommandToSummarize() }
+    }
+    @ObservationIgnored private var isSuggestionListVisible = false
+    private(set) var commandToSummarize: String = ""
 
     func triggerFocus() {
         DispatchQueue.main.async { self.focusTrigger += 1 }
@@ -217,5 +221,15 @@ final class RunViewProxy {
 
     func setPreviewCommand(_ value: String) {
         visibleCommand = value
+    }
+
+    func setSuggestionListVisible(_ isVisible: Bool) {
+        isSuggestionListVisible = isVisible
+        updateCommandToSummarize()
+    }
+
+    private func updateCommandToSummarize() {
+        guard !isSuggestionListVisible, commandToSummarize != visibleCommand else { return }
+        commandToSummarize = visibleCommand
     }
 }

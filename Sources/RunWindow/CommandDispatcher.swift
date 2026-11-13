@@ -7,14 +7,18 @@ extension CommandDispatcher {
         launchingNewAppInstance: Bool = false,
         environment: AppEnvironment = .live
     ) throws {
-        let fileSystem = environment.fileSystem
-        let resolver = CommandResolver(
-            options: environment.settings.resolverOptions,
-            apps: DirectoryAppLocator(fileSystem: fileSystem),
-            fileSystem: fileSystem
-        )
-        try CommandDispatcher(resolver: resolver, executor: CommandExecutor(opener: environment.opener))
+        try CommandDispatcher(resolver: .live(environment: environment), executor: CommandExecutor(opener: environment.opener))
             .run(input, launchingNewAppInstance: launchingNewAppInstance)
+    }
+}
+
+extension CommandResolver {
+    static func live(environment: AppEnvironment = .live) -> CommandResolver {
+        CommandResolver(
+            options: environment.settings.resolverOptions,
+            apps: DirectoryAppLocator(fileSystem: environment.fileSystem),
+            fileSystem: environment.fileSystem
+        )
     }
 }
 
