@@ -6,7 +6,7 @@ struct CommandDispatcher {
     private let resolver: CommandResolver
     private let executor: CommandExecutor
 
-    init(resolver: CommandResolver, executor: CommandExecutor = CommandExecutor()) {
+    init(resolver: CommandResolver, executor: CommandExecutor) {
         self.resolver = resolver
         self.executor = executor
     }
@@ -22,7 +22,8 @@ struct CommandDispatcher {
             apps: DirectoryAppLocator(fileSystem: fileSystem),
             fileSystem: fileSystem
         )
-        try CommandDispatcher(resolver: resolver).run(input, launchingNewAppInstance: launchingNewAppInstance)
+        try CommandDispatcher(resolver: resolver, executor: CommandExecutor(opener: environment.opener))
+            .run(input, launchingNewAppInstance: launchingNewAppInstance)
     }
 
     func run(_ input: String, launchingNewAppInstance: Bool = false) throws {
@@ -30,22 +31,72 @@ struct CommandDispatcher {
     }
 }
 
-/// Opens a `ResolvedCommand` through `NSWorkspace`.
+/// Carries out a `ResolvedCommand` through a `CommandOpener`.
 struct CommandExecutor {
-    var workspace: NSWorkspace = .shared
+    let opener: CommandOpener
 
     func execute(_ command: ResolvedCommand, launchingNewAppInstance: Bool = false) {
-        let appConfiguration = NSWorkspace.OpenConfiguration()
-        appConfiguration.createsNewApplicationInstance = launchingNewAppInstance
-
         switch command {
         case .app(let appURL) where launchingNewAppInstance:
-            workspace.openApplication(at: appURL, configuration: appConfiguration)
+            opener.perform(.openNewInstance(ofApplicationAt: appURL))
         case .app(let url), .web(let url), .path(let url, openWith: nil):
-            workspace.open(url)
+            opener.perform(.open(url))
         case .path(let url, openWith: let appURL?):
-            workspace.open([url], withApplicationAt: appURL, configuration: appConfiguration)
+            opener.perform(.openFile(url, withApplicationAt: appURL, inNewInstance: launchingNewAppInstance))
         }
+    }
+}
+
+/// One thing the app asks macOS to open.
+enum OpenRequest: Equatable, CustomStringConvertible {
+    case open(URL)
+    case openNewInstance(ofApplicationAt: URL)
+    case openFile(URL, withApplicationAt: URL, inNewInstance: Bool)
+
+    var description: String {
+        switch self {
+        case .open(let url):
+            "open \(url.absoluteString)"
+        case .openNewInstance(let appURL):
+            "openNewInstance \(appURL.absoluteString)"
+        case .openFile(let url, let appURL, let inNewInstance):
+            "openWith \(url.absoluteString) \(appURL.absoluteString) newInstance=\(inNewInstance)"
+        }
+    }
+}
+
+protocol CommandOpener {
+    func perform(_ request: OpenRequest)
+}
+
+/// `CommandOpener` that opens things for real through `NSWorkspace`.
+struct WorkspaceCommandOpener: CommandOpener {
+    var workspace: NSWorkspace = .shared
+
+    func perform(_ request: OpenRequest) {
+        switch request {
+        case .open(let url):
+            workspace.open(url)
+        case .openNewInstance(let appURL):
+            workspace.openApplication(at: appURL, configuration: configuration(creatingNewInstance: true))
+        case .openFile(let url, let appURL, let inNewInstance):
+            workspace.open([url], withApplicationAt: appURL, configuration: configuration(creatingNewInstance: inNewInstance))
+        }
+    }
+
+    private func configuration(creatingNewInstance: Bool) -> NSWorkspace.OpenConfiguration {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = creatingNewInstance
+        return configuration
+    }
+}
+
+/// `CommandOpener` for test runs: opens nothing and hands each request to `record`.
+struct RecordingCommandOpener: CommandOpener {
+    let record: (OpenRequest) -> Void
+
+    func perform(_ request: OpenRequest) {
+        record(request)
     }
 }
 

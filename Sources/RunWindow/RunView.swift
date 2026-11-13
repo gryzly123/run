@@ -142,7 +142,8 @@ struct RunView: View {
         let trimmed = visibleCommand.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
         proxy.command = visibleCommand
-        onRun(trimmed, NSEvent.modifierFlags.contains(.shift))
+        let modifierFlags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+        onRun(trimmed, modifierFlags.contains(.shift))
     }
 }
 
@@ -165,6 +166,8 @@ private struct OKButton: View {
         .keyboardShortcut(.defaultAction)
         .controlSize(.regular)
         .help("Hold Shift to launch a new instance of an app")
+        .accessibilityIdentifier(UITestingContract.okButtonIdentifier)
+        .accessibilityValue(proxy.isShiftHeld ? UITestingContract.okButtonNewInstanceValue : "")
     }
 }
 

@@ -17,8 +17,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Run", category: "HotKey")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        registerGlobalHotKey()
-        showRunWindow()
+        switch LaunchMode.current {
+        case .normal:
+            registerGlobalHotKey()
+            showRunWindow()
+        case .uiTesting:
+            showRunWindow()
+        case .hostingUnitTests:
+            break
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

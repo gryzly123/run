@@ -186,6 +186,7 @@ final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableV
         tableView.intercellSpacing = .zero
         tableView.backgroundColor = .clear
         tableView.selectionHighlightStyle = .regular
+        tableView.setAccessibilityIdentifier(UITestingContract.suggestionListIdentifier)
         tableView.dataSource = self
         tableView.delegate = self
         tableView.target = self
