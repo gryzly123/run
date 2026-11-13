@@ -8,7 +8,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     var onSubmit: () -> Void = {}
     var onCancel: () -> Void = {}
 
-    struct Configuration {
+    struct Configuration: Equatable {
         var history: [String] = []
         var visibleSuggestionLimit = 7
         var boldSuggestionCompletion = true
@@ -24,7 +24,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private var popup: SuggestionPopupController?
     private var configuration = Configuration()
     private var suggestions: [CommandSuggestion] = []
-    private var shouldSkipNextConfigureRefresh = false
+    private var lastSyncedText: String?
     private var focusRequestID = 0
     private var suggestionQuery = ""
     private var navigator = SuggestionNavigator()
@@ -89,16 +89,24 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     func configure(text: String, configuration: Configuration) {
+        let textChangedExternally = text != lastSyncedText
+        guard textChangedExternally || configuration != self.configuration else { return }
+
         self.configuration = configuration
-        if textField.stringValue != text {
-            textField.stringValue = text
-            updateClearButton()
-        }
-        guard !shouldSkipNextConfigureRefresh else {
-            shouldSkipNextConfigureRefresh = false
-            return
+        if textChangedExternally {
+            lastSyncedText = text
+            navigator.finishNavigation()
+            if textField.stringValue != text {
+                textField.stringValue = text
+                updateClearButton()
+            }
         }
         refreshSuggestions(showIfFocused: popup?.isVisible == true)
+    }
+
+    private func reportTextChange(_ text: String) {
+        lastSyncedText = text
+        onTextChange(text)
     }
 
     func focus(selectAll: Bool) {
@@ -129,7 +137,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     func controlTextDidChange(_ notification: Notification) {
         navigator.finishNavigation()
-        onTextChange(textField.stringValue)
+        reportTextChange(textField.stringValue)
         updateClearButton()
         refreshSuggestions(showIfFocused: true)
     }
@@ -158,11 +166,12 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             onSubmit()
             return true
         case #selector(NSResponder.insertTab(_:)):
-            if popup?.isVisible == true {
-                if popup?.selectedSuggestion != nil {
+            if let popup, popup.isVisible {
+                if let suggestion = popup.selectedSuggestion ?? suggestions.first {
+                    previewSuggestion(suggestion)
                     commitVisibleText()
                 }
-                popup?.hide()
+                popup.hide()
             }
             return true
         case #selector(NSResponder.deleteToBeginningOfLine(_:)),
@@ -267,7 +276,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     @objc private func clearText() {
         navigator.finishNavigation()
         textField.stringValue = ""
-        onTextChange("")
+        reportTextChange("")
         updateClearButton()
         refreshSuggestions(showIfFocused: false)
         popup?.hide()
@@ -420,8 +429,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     private func commitVisibleText() {
         navigator.finishNavigation()
-        shouldSkipNextConfigureRefresh = true
-        onTextChange(textField.stringValue)
+        reportTextChange(textField.stringValue)
     }
 
     private func placeInsertionPointAtEnd() {

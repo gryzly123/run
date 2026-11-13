@@ -82,6 +82,9 @@ final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableV
         window.appearance = parentWindow?.effectiveAppearance ?? AppSettings.shared.appearanceMode.nsAppearance
         contentView.layer?.borderColor = window.effectiveAppearance.resolvedCGColor(.separatorColor)
         tableView.reloadData()
+        if let currentSelectedIndex {
+            select(index: currentSelectedIndex)
+        }
     }
 
     func update(suggestions: [CommandSuggestion], selectedIndex: Int?, style: SuggestionStyle) {
