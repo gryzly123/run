@@ -1,7 +1,6 @@
 import Foundation
 import Testing
-import RunCore
-@testable import Run
+@testable import RunCore
 
 @Suite struct CommandExecutorTests {
     private let calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app")
@@ -54,23 +53,14 @@ import RunCore
 }
 
 @Suite struct CommandDispatcherTests {
-    private struct SingleAppLocator: AppLocator {
-        let appName: String
-        let appURL: URL
-
-        func findApp(named name: String) -> URL? {
-            name.caseInsensitiveCompare(appName) == .orderedSame ? appURL : nil
-        }
-    }
-
     private let calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app")
 
     private func requests(forInput input: String, launchingNewAppInstance: Bool) throws -> [OpenRequest] {
         var recorded: [OpenRequest] = []
         let resolver = CommandResolver(
             options: CommandResolver.Options(),
-            apps: SingleAppLocator(appName: "Calculator.app", appURL: calculator),
-            fileSystem: LocalFileSystem()
+            apps: FakeAppLocator(apps: ["calculator": calculator]),
+            fileSystem: FakeFileSystem()
         )
         try CommandDispatcher(
             resolver: resolver,
