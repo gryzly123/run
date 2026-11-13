@@ -84,13 +84,17 @@ struct SettingsView: View {
                 .tabItem { Label("Appearance", systemImage: "paintbrush") }
                 .tag(1)
 
+            SuggestionsSettingsPane()
+                .tabItem { Label("Suggestions", systemImage: "text.magnifyingglass") }
+                .tag(2)
+
             LaunchModesSettingsPane()
                 .tabItem { Label("Launch Modes", systemImage: "bolt") }
-                .tag(2)
+                .tag(3)
 
             AliasesSettingsPane()
                 .tabItem { Label("Aliases", systemImage: "list.bullet.rectangle.portrait") }
-                .tag(3)
+                .tag(4)
         }
         .preferredColorScheme(settings.appearanceMode.resolvedColorScheme)
         .background(SettingsWindowConfigurator())
@@ -113,23 +117,6 @@ private struct GeneralSettingsPane: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                numericRow("Command history", value: clamped($settings.historyLimit, to: 0...999), range: 0...999)
-            }
-            Section("Hidden file suggestions") {
-                Picker("", selection: $settings.hiddenFileSuggestionMode) {
-                    Text("Show always").tag(HiddenFileSuggestionMode.always)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Show conditionally")
-                        Text("Hidden files and directories appear only when the dot character is typed into the command text field.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .tag(HiddenFileSuggestionMode.conditional)
-                    Text("Never show").tag(HiddenFileSuggestionMode.never)
-                }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
             }
         }
         .formStyle(.grouped)
@@ -144,7 +131,7 @@ private struct AppearanceSettingsPane: View {
 
     var body: some View {
         Form {
-            Section("Colors") {
+            Section("Theme") {
                 Picker("Mode", selection: $settings.appearanceMode) {
                     ForEach(AppearanceMode.allCases, id: \.self) { mode in
                         Text(mode.localizedName).tag(mode)
@@ -207,7 +194,50 @@ private struct AppearanceSettingsPane: View {
                     }
                 }
             }
-            Section("Suggestions") {
+        }
+        .formStyle(.grouped)
+        .scrollDisabled(true)
+        .frame(width: 400)
+        .fixedSize()
+    }
+
+    private func pickCustomIcon() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose an Icon Image"
+        panel.allowedContentTypes = [.png, .jpeg, .gif, .tiff, .bmp]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let nsImage = NSImage(contentsOf: url),
+              let data = nsImage.scaledPNGData(maxSide: 256) else { return }
+        settings.customCueIconData = data
+    }
+}
+
+private struct SuggestionsSettingsPane: View {
+    @Bindable private var settings = AppSettings.shared
+    private let history = HistoryStore.shared
+
+    var body: some View {
+        Form {
+            Section("Command history") {
+                numericRow("Command history", value: clamped($settings.historyLimit, to: 0...999), range: 0...999)
+                historyActionRow(
+                    label: "Clear all",
+                    description: "Removes every command from the history.",
+                    buttonTitle: "Clear All…",
+                    action: confirmClearingAllHistory
+                )
+                historyActionRow(
+                    label: "Clear invalid",
+                    description: "Removes commands that can no longer be opened, for example because the file, folder, app or alias no longer exists.",
+                    buttonTitle: "Clear Invalid",
+                    action: clearInvalidHistory
+                )
+            }
+            Section("Appearance") {
                 LabeledContent {
                     HStack {
                         TextField("", value: clamped($settings.visibleSuggestionLimit, to: 3...20), format: .number)
@@ -244,6 +274,22 @@ private struct AppearanceSettingsPane: View {
                     }
                 }
             }
+            Section("Hidden file suggestions") {
+                Picker("", selection: $settings.hiddenFileSuggestionMode) {
+                    Text("Show always").tag(HiddenFileSuggestionMode.always)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Show conditionally")
+                        Text("Hidden files and directories appear only when the dot character is typed into the command text field.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .tag(HiddenFileSuggestionMode.conditional)
+                    Text("Never show").tag(HiddenFileSuggestionMode.never)
+                }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+            }
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
@@ -251,18 +297,67 @@ private struct AppearanceSettingsPane: View {
         .fixedSize()
     }
 
-    private func pickCustomIcon() {
-        let panel = NSOpenPanel()
-        panel.title = "Choose an Icon Image"
-        panel.allowedContentTypes = [.png, .jpeg, .gif, .tiff, .bmp]
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
+    private func historyActionRow(
+        label: String,
+        description: String,
+        buttonTitle: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        LabeledContent {
+            Button(buttonTitle, action: action)
+                .disabled(history.newestFirstEntries.isEmpty)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+                Text(description)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
 
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        guard let nsImage = NSImage(contentsOf: url),
-              let data = nsImage.scaledPNGData(maxSide: 256) else { return }
-        settings.customCueIconData = data
+    private func confirmClearingAllHistory() {
+        let entryCount = history.newestFirstEntries.count
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Clear the entire command history?"
+        alert.informativeText = "\(entryCount.formatted()) \(entryCount == 1 ? "command" : "commands") will be removed. This cannot be undone."
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Cancel")
+
+        present(alert) { [history] response in
+            if response == .alertFirstButtonReturn {
+                history.removeAll()
+            }
+        }
+    }
+
+    private func clearInvalidHistory() {
+        let removedEntryCount = history.removeAll(where: CommandResolver.live().cannotResolve)
+
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        switch removedEntryCount {
+        case 0:
+            alert.messageText = "No invalid commands found"
+            alert.informativeText = "Every command in the history can still be opened."
+        case 1:
+            alert.messageText = "Removed 1 invalid command"
+        default:
+            alert.messageText = "Removed \(removedEntryCount.formatted()) invalid commands"
+        }
+        alert.addButton(withTitle: "OK")
+
+        present(alert) { _ in }
+    }
+
+    private func present(_ alert: NSAlert, completion: @escaping (NSApplication.ModalResponse) -> Void) {
+        if let window = NSApp.keyWindow {
+            alert.beginSheetModal(for: window, completionHandler: completion)
+        } else {
+            completion(alert.runModal())
+        }
     }
 }
 

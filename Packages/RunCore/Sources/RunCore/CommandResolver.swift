@@ -77,6 +77,10 @@ public struct CommandResolver {
         throw CommandResolutionError.notFound(command)
     }
 
+    public func cannotResolve(_ input: String) -> Bool {
+        (try? resolve(input)) == nil
+    }
+
     private func appURL(named applicationName: String?) throws -> URL? {
         guard let applicationName else { return nil }
         guard let url = apps.findApp(named: applicationName) else {
