@@ -12,6 +12,7 @@ final class CommandFieldHarness {
     private(set) var boundText = ""
     private(set) var submitCount = 0
     private(set) var cancelCount = 0
+    private(set) var reportedSuggestionListVisibilities: [Bool] = []
 
     init(history: [String]) {
         var configuration = CommandFieldView.Configuration()
@@ -33,6 +34,7 @@ final class CommandFieldHarness {
         }
         field.onSubmit = { [unowned self] in submitCount += 1 }
         field.onCancel = { [unowned self] in cancelCount += 1 }
+        field.onSuggestionListVisibilityChange = { [unowned self] in reportedSuggestionListVisibilities.append($0) }
 
         rerender()
         window.orderFront(nil)

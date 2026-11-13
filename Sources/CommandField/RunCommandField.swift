@@ -7,6 +7,7 @@ struct RunCommandField: NSViewRepresentable {
     let focusTrigger: Int
     var onRemoveHistory: (String) -> Void
     var onPreviewTextChange: (String) -> Void
+    var onSuggestionListVisibilityChange: (Bool) -> Void
     var onSubmit: () -> Void
     var onCancel: () -> Void
 
@@ -35,6 +36,7 @@ struct RunCommandField: NSViewRepresentable {
         view.onTextChange = { context.coordinator.text = $0 }
         view.onRemoveHistory = onRemoveHistory
         view.onPreviewTextChange = onPreviewTextChange
+        view.onSuggestionListVisibilityChange = onSuggestionListVisibilityChange
         view.onSubmit = onSubmit
         view.onCancel = onCancel
         view.configure(text: text, configuration: configuration)

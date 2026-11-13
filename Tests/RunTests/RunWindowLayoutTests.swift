@@ -54,4 +54,19 @@ import Testing
 
         #expect(heightWithoutButtons < heightWithButtons)
     }
+
+    @Test func freshWindowIsTallerWithExpansionSummaryShown() {
+        let settings = AppSettings.shared
+        let previousShowExpansionSummary = settings.showExpansionSummary
+        defer { settings.showExpansionSummary = previousShowExpansionSummary }
+
+        var heightWithoutSummary: CGFloat = 0
+        var heightWithSummary: CGFloat = 0
+        settings.showExpansionSummary = false
+        withFreshWindow(liquidGlassEnabled: true) { heightWithoutSummary = $0.frame.height }
+        settings.showExpansionSummary = true
+        withFreshWindow(liquidGlassEnabled: true) { heightWithSummary = $0.frame.height }
+
+        #expect(heightWithSummary > heightWithoutSummary)
+    }
 }

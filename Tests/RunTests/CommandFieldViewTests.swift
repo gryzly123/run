@@ -23,6 +23,16 @@ import Testing
         }
     }
 
+    @Test func reportsSuggestionListOpeningAndClosingOnce() {
+        withHarness { harness in
+            harness.type("alph")
+            harness.type("alpha")
+            harness.pressEscape()
+
+            #expect(harness.reportedSuggestionListVisibilities == [true, false])
+        }
+    }
+
     @Test func arrowDownOnClosedListOpensItWithFirstRowHighlighted() {
         withHarness { harness in
             harness.pressArrowDown()

@@ -59,7 +59,7 @@ public struct CommandResolver {
         }
 
         let request = options.openWithSpecifiedAppEnabled
-            ? Self.openWithSpecificAppRequest(from: command)
+            ? Self.openWithSpecificAppRequest(from: command, aliases: options.aliases)
             : OpenWithSpecificAppRequest(path: command, applicationName: nil)
         let expanded = fileSystem.expandingTilde(in: request.path)
 
@@ -85,6 +85,37 @@ public struct CommandResolver {
         return url
     }
 
+    // MARK: - Expansion summary
+
+    public func expansionSummary(of input: String) -> String? {
+        let trimmedInput = input.trimmingCharacters(in: .whitespaces)
+        guard !trimmedInput.isEmpty else { return nil }
+        guard let command = try? resolve(trimmedInput) else { return "Invalid command." }
+
+        switch command {
+        case .app(let appURL):
+            return "Open app: \(Self.appDisplayName(appURL))"
+        case .web(let url):
+            return "Open page: \(url.absoluteString)"
+        case .path(let url, let openWithAppURL):
+            let kind = fileSystem.isDirectory(atPath: url.path) ? "folder" : "file"
+            let summary = "Open \(kind): \(abbreviatingHomeWithTilde(in: url.path))"
+            guard let openWithAppURL else { return summary }
+            return "\(summary) with app: \(Self.appDisplayName(openWithAppURL))"
+        }
+    }
+
+    private func abbreviatingHomeWithTilde(in path: String) -> String {
+        let home = fileSystem.expandingTilde(in: "~")
+        if path == home { return "~" }
+        guard path.hasPrefix(home + "/") else { return path }
+        return "~" + path.dropFirst(home.count)
+    }
+
+    private static func appDisplayName(_ appURL: URL) -> String {
+        appURL.deletingPathExtension().lastPathComponent
+    }
+
     // MARK: - Pure parsing helpers
 
     struct OpenWithSpecificAppRequest: Equatable {
@@ -92,13 +123,16 @@ public struct CommandResolver {
         let applicationName: String?
     }
 
-    static func openWithSpecificAppRequest(from command: String) -> OpenWithSpecificAppRequest {
+    static func openWithSpecificAppRequest(
+        from command: String,
+        aliases: [CommandAlias] = []
+    ) -> OpenWithSpecificAppRequest {
         guard let separator = command.lastIndex(of: "@") else {
             return OpenWithSpecificAppRequest(path: command, applicationName: nil)
         }
 
         let path = String(command[..<separator])
-        let applicationName = String(command[command.index(after: separator)...])
+        let applicationName = AliasResolver.resolve(String(command[command.index(after: separator)...]), aliases: aliases)
 
         guard !path.isEmpty,
               applicationName.count > ".app".count,
@@ -107,6 +141,10 @@ public struct CommandResolver {
         }
 
         return OpenWithSpecificAppRequest(path: path, applicationName: applicationName)
+    }
+
+    static func looksLikeAppName(bareHostInput: String) -> Bool {
+        bareHostInput.lowercased().hasSuffix(".app")
     }
 
     static func webURL(from input: String) -> URL? {
@@ -118,6 +156,7 @@ public struct CommandResolver {
         let bareHostPattern = #"^[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?(\.[a-zA-Z]{2,})+(:[0-9]+)?(/.*)?$"#
         if input.range(of: bareHostPattern, options: .regularExpression) != nil,
            !input.contains(" "),
+           !looksLikeAppName(bareHostInput: input),
            let url = URL(string: "https://\(input)") {
             return url
         }

@@ -15,6 +15,7 @@ protocol SuggestionPopupDelegate: AnyObject {
 
 final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     weak var delegate: SuggestionPopupDelegate?
+    var onVisibilityChange: (Bool) -> Void = { _ in }
 
     private let window: NSWindow
     private let contentView = NSVisualEffectView()
@@ -63,6 +64,7 @@ final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableV
         relativeTo anchorView: NSView,
         parentWindow: NSWindow
     ) {
+        let wasVisible = isVisible
         self.anchorView = anchorView
         update(suggestions: suggestions, selectedIndex: selectedIndex, style: style)
         position(
@@ -76,6 +78,7 @@ final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableV
         applyAppearance(from: parentWindow)
         window.orderFront(nil)
         installMouseDownMonitors()
+        if !wasVisible { onVisibilityChange(true) }
     }
 
     func applyAppearance(from parentWindow: NSWindow?) {
@@ -134,8 +137,10 @@ final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableV
     func hide() {
         currentSelectedIndex = nil
         removeMouseDownMonitors()
+        let wasVisible = isVisible
         window.orderOut(nil)
         window.parent?.removeChildWindow(window)
+        if wasVisible { onVisibilityChange(false) }
     }
 
     func numberOfRows(in tableView: NSTableView) -> Int {

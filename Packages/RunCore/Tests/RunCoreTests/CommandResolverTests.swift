@@ -82,6 +82,12 @@ import Testing
             .path(URL(fileURLWithPath: "/Users/test/notes.txt"), openWith: textEdit))
     }
 
+    @Test func opensPathWithAppSpecifiedThroughAlias() throws {
+        let options = CommandResolver.Options(aliases: [CommandAlias(alias: "edit", target: "TextEdit.app")])
+        #expect(try resolver(options).resolve("~/notes.txt@edit") ==
+            .path(URL(fileURLWithPath: "/Users/test/notes.txt"), openWith: textEdit))
+    }
+
     @Test func unknownSpecifiedAppThrows() {
         #expect(throws: CommandResolutionError.openWithAppNotFound("Nope.app")) {
             try resolver().resolve("~/notes.txt@Nope.app")
@@ -106,6 +112,44 @@ import Testing
         #expect(CommandResolver.openWithSpecificAppRequest(from: input) == .init(path: path, applicationName: app))
     }
 
+    // MARK: Expansion summary
+
+    @Test(arguments: [
+        ("calculator", "Open app: Calculator"),
+        ("calc", "Open app: Calculator"),
+        ("  calc ", "Open app: Calculator"),
+        ("github.com", "Open page: https://github.com"),
+        ("~/Documents", "Open folder: ~/Documents"),
+        ("~", "Open folder: ~"),
+        ("/Users/test/notes.txt", "Open file: ~/notes.txt"),
+        ("/Applications/Shared", "Open folder: /Applications/Shared"),
+        ("~/notes.txt@TextEdit.app", "Open file: ~/notes.txt with app: TextEdit"),
+        ("~/notes.txt@edit", "Open file: ~/notes.txt with app: TextEdit"),
+    ])
+    func summarizesExpansion(input: String, summary: String) {
+        var fileSystem = fileSystem
+        fileSystem.existingPaths.insert("/Applications/Shared/")
+        let resolver = CommandResolver(
+            options: CommandResolver.Options(aliases: [
+                CommandAlias(alias: "calc", target: "Calculator.app"),
+                CommandAlias(alias: "edit", target: "TextEdit.app"),
+            ]),
+            apps: FakeAppLocator(apps: ["calculator": calculator, "textedit": textEdit]),
+            fileSystem: fileSystem
+        )
+        #expect(resolver.expansionSummary(of: input) == summary)
+    }
+
+    @Test(arguments: ["nothing like this", "/nope", "~/notes.txt@Nope.app", "calculatr.app"])
+    func unresolvableInputIsSummarizedAsInvalidCommand(input: String) {
+        #expect(resolver().expansionSummary(of: input) == "Invalid command.")
+    }
+
+    @Test(arguments: ["", "   "])
+    func emptyInputHasNoExpansionSummary(input: String) {
+        #expect(resolver().expansionSummary(of: input) == nil)
+    }
+
     // MARK: Web URLs
 
     @Test(arguments: [
@@ -115,12 +159,18 @@ import Testing
         ("github.com", "https://github.com"),
         ("github.com/torvalds/linux", "https://github.com/torvalds/linux"),
         ("localhost.dev:8080/x", "https://localhost.dev:8080/x"),
+        ("https://example.app", "https://example.app"),
+        ("example.app/", "https://example.app/"),
+        ("example.app/about", "https://example.app/about"),
+        ("example.app:8080", "https://example.app:8080"),
+        ("example.APP:8080/", "https://example.APP:8080/"),
+        ("example.apple", "https://example.apple"),
     ])
     func detectsWebURLs(input: String, expected: String) {
         #expect(CommandResolver.webURL(from: input) == URL(string: expected))
     }
 
-    @Test(arguments: ["calculator", "foo bar.com", "file:///etc", "mailto:a@b.com", "a.b", "-x.com"])
+    @Test(arguments: ["calculator", "foo bar.com", "file:///etc", "mailto:a@b.com", "a.b", "-x.com", "example.app", "Example.APP", "some.example.app"])
     func rejectsNonWebInput(input: String) {
         #expect(CommandResolver.webURL(from: input) == nil)
     }
