@@ -6,6 +6,7 @@ import RunCore
 final class RunWindowController: NSWindowController {
     private let history = HistoryStore.shared
     private var runView: RunViewProxy?
+    private var modifierFlagsMonitor: Any?
     var onClose: (() -> Void)?
 
     private static let minWidth: CGFloat = 380
@@ -52,7 +53,9 @@ final class RunWindowController: NSWindowController {
         let rootView = RunView(
             proxy: proxy,
             history: history,
-            onRun: { [weak self] command in self?.execute(command) },
+            onRun: { [weak self] command, launchingNewAppInstance in
+                self?.execute(command, launchingNewAppInstance: launchingNewAppInstance)
+            },
             onCancel: { [weak self] in self?.close() },
             onBrowse: { [weak self] in self?.browse() }
         )
@@ -68,9 +71,17 @@ final class RunWindowController: NSWindowController {
             name: AppSettings.appearanceSettingsChanged,
             object: nil
         )
+
+        modifierFlagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak proxy] event in
+            proxy?.isShiftHeld = event.modifierFlags.contains(.shift)
+            return event
+        }
     }
 
     deinit {
+        if let modifierFlagsMonitor {
+            NSEvent.removeMonitor(modifierFlagsMonitor)
+        }
         NotificationCenter.default.removeObserver(self)
         window?.delegate = nil
     }
@@ -106,9 +117,9 @@ final class RunWindowController: NSWindowController {
         focusInput()
     }
 
-    private func execute(_ command: String) {
+    private func execute(_ command: String, launchingNewAppInstance: Bool) {
         do {
-            try CommandDispatcher.run(command)
+            try CommandDispatcher.run(command, launchingNewAppInstance: launchingNewAppInstance)
             history.add(command)
             close()
         } catch {
@@ -137,6 +148,14 @@ extension RunWindowController: NSWindowDelegate {
         )
     }
 
+    func windowDidBecomeKey(_ notification: Notification) {
+        runView?.isShiftHeld = NSEvent.modifierFlags.contains(.shift)
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        runView?.isShiftHeld = false
+    }
+
     func windowWillClose(_ notification: Notification) {
         if let width = window?.frame.size.width {
             AppSettings.shared.runWindowWidth = width
@@ -148,6 +167,7 @@ extension RunWindowController: NSWindowDelegate {
 @Observable
 final class RunViewProxy {
     var focusTrigger: Int = 0
+    var isShiftHeld = false
     var command: String = "" {
         didSet { visibleCommand = command }
     }

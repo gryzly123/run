@@ -11,18 +11,22 @@ struct CommandDispatcher {
         self.executor = executor
     }
 
-    static func run(_ input: String, environment: AppEnvironment = .live) throws {
+    static func run(
+        _ input: String,
+        launchingNewAppInstance: Bool = false,
+        environment: AppEnvironment = .live
+    ) throws {
         let fileSystem = environment.fileSystem
         let resolver = CommandResolver(
             options: environment.settings.resolverOptions,
             apps: DirectoryAppLocator(fileSystem: fileSystem),
             fileSystem: fileSystem
         )
-        try CommandDispatcher(resolver: resolver).run(input)
+        try CommandDispatcher(resolver: resolver).run(input, launchingNewAppInstance: launchingNewAppInstance)
     }
 
-    func run(_ input: String) throws {
-        executor.execute(try resolver.resolve(input))
+    func run(_ input: String, launchingNewAppInstance: Bool = false) throws {
+        executor.execute(try resolver.resolve(input), launchingNewAppInstance: launchingNewAppInstance)
     }
 }
 
@@ -30,12 +34,17 @@ struct CommandDispatcher {
 struct CommandExecutor {
     var workspace: NSWorkspace = .shared
 
-    func execute(_ command: ResolvedCommand) {
+    func execute(_ command: ResolvedCommand, launchingNewAppInstance: Bool = false) {
+        let appConfiguration = NSWorkspace.OpenConfiguration()
+        appConfiguration.createsNewApplicationInstance = launchingNewAppInstance
+
         switch command {
+        case .app(let appURL) where launchingNewAppInstance:
+            workspace.openApplication(at: appURL, configuration: appConfiguration)
         case .app(let url), .web(let url), .path(let url, openWith: nil):
             workspace.open(url)
         case .path(let url, openWith: let appURL?):
-            workspace.open([url], withApplicationAt: appURL, configuration: NSWorkspace.OpenConfiguration())
+            workspace.open([url], withApplicationAt: appURL, configuration: appConfiguration)
         }
     }
 }
