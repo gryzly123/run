@@ -7,11 +7,13 @@ final class RunWindowController: NSWindowController {
     private let history = HistoryStore.shared
     private var runView: RunViewProxy?
     private var modifierFlagsMonitor: Any?
+    private var backdropView: WindowBackdropView?
+    private var measuredContentHeight: CGFloat?
     var onClose: (() -> Void)?
 
     private static let minWidth: CGFloat = 380
     private static let maxWidth: CGFloat = 800
-    private static let windowHeight: CGFloat = 165
+    private static let initialWindowHeight: CGFloat = 165
 
     static func makeAndShow(onClose: @escaping () -> Void) -> RunWindowController {
         let controller = RunWindowController()
@@ -27,15 +29,15 @@ final class RunWindowController: NSWindowController {
         let savedWidth = AppSettings.shared.runWindowWidth
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: savedWidth, height: Self.windowHeight),
+            contentRect: NSRect(x: 0, y: 0, width: savedWidth, height: Self.initialWindowHeight),
             styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
 
         window.title = "Run"
-        window.minSize = NSSize(width: Self.minWidth, height: Self.windowHeight)
-        window.maxSize = NSSize(width: Self.maxWidth, height: Self.windowHeight)
+        window.minSize = NSSize(width: Self.minWidth, height: Self.initialWindowHeight)
+        window.maxSize = NSSize(width: Self.maxWidth, height: Self.initialWindowHeight)
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
         window.isReleasedWhenClosed = false
@@ -53,18 +55,28 @@ final class RunWindowController: NSWindowController {
         let rootView = RunView(
             proxy: proxy,
             history: history,
+            titleBarHeight: window.frame.height - window.contentLayoutRect.height,
             onRun: { [weak self] command, launchingNewAppInstance in
                 self?.execute(command, launchingNewAppInstance: launchingNewAppInstance)
             },
             onCancel: { [weak self] in self?.close() },
-            onBrowse: { [weak self] in self?.browse() }
+            onBrowse: { [weak self] in self?.browse() },
+            onContentHeightChange: { [weak self] contentHeight in
+                self?.contentHeightDidChange(contentHeight)
+            }
         )
 
         let hostingView = NSHostingView(rootView: rootView)
         hostingView.sizingOptions = []
-        window.contentView = hostingView
+        hostingView.safeAreaRegions = []
+        let backdropView = WindowBackdropView(content: hostingView)
+        self.backdropView = backdropView
+        window.contentView = backdropView
 
         applyWindowStyle()
+        window.layoutIfNeeded()
+        fitWindowHeightToMeasuredContent()
+        window.layoutIfNeeded()
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(applyWindowStyle),
@@ -91,14 +103,36 @@ final class RunWindowController: NSWindowController {
         let settings = AppSettings.shared
         window.appearance = settings.appearanceMode.nsAppearance
 
-        if settings.vibrancyEnabled {
-            window.backgroundColor = .clear
-            window.isOpaque = false
-        } else {
-            window.backgroundColor = .windowBackgroundColor
-            window.isOpaque = true
-        }
+        let isTranslucent = settings.liquidGlassEnabled
+        window.titlebarAppearsTransparent = isTranslucent
+        window.backgroundColor = isTranslucent ? .clear : .windowBackgroundColor
+        window.isOpaque = !isTranslucent
+        backdropView?.isGlass = isTranslucent
+    }
 
+    private func contentHeightDidChange(_ contentHeight: CGFloat) {
+        measuredContentHeight = contentHeight
+        DispatchQueue.main.async { [weak self] in
+            self?.fitWindowHeightToMeasuredContent()
+        }
+    }
+
+    private func fitWindowHeightToMeasuredContent() {
+        guard let measuredContentHeight else { return }
+        fitWindowHeight(toContentHeight: measuredContentHeight)
+    }
+
+    private func fitWindowHeight(toContentHeight contentHeight: CGFloat) {
+        guard let window else { return }
+        let fittedHeight = ceil(contentHeight)
+        window.minSize.height = fittedHeight
+        window.maxSize.height = fittedHeight
+
+        var frame = window.frame
+        guard frame.height != fittedHeight else { return }
+        frame.origin.y += frame.height - fittedHeight
+        frame.size.height = fittedHeight
+        window.setFrame(frame, display: true)
     }
 
     required init?(coder: NSCoder) { nil }

@@ -245,8 +245,15 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     private func applyTheme() {
-        layer?.backgroundColor = effectiveAppearance.resolvedCGColor(.textBackgroundColor)
-        layer?.borderColor = effectiveAppearance.resolvedCGColor(.separatorColor)
+        let isOnGlass = AppSettings.shared.liquidGlassEnabled
+        let opaqueBackgroundColor = effectiveAppearance.resolvedCGColor(.textBackgroundColor)
+        if isOnGlass {
+            layer?.backgroundColor = opaqueBackgroundColor.copy(alpha: 0.5)
+            layer?.borderColor = effectiveAppearance.resolvedCGColor(.labelColor).copy(alpha: 0.3)
+        } else {
+            layer?.backgroundColor = opaqueBackgroundColor
+            layer?.borderColor = effectiveAppearance.resolvedCGColor(.separatorColor)
+        }
         textField.textColor = .labelColor
         textField.currentEditor()?.textColor = .labelColor
         clearButton.contentTintColor = .secondaryLabelColor

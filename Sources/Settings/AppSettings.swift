@@ -143,9 +143,9 @@ final class AppSettings {
         didSet { store.set(runWindowWidth, for: Stored.runWindowWidth) }
     }
 
-    var vibrancyEnabled: Bool {
+    var liquidGlassEnabled: Bool {
         didSet {
-            store.set(vibrancyEnabled, for: Stored.vibrancyEnabled)
+            store.set(liquidGlassEnabled, for: Stored.liquidGlassEnabled)
             notifyAppearanceChanged()
         }
     }
@@ -197,7 +197,7 @@ final class AppSettings {
         static let prefillLastCommand = Setting("prefillLastCommand", default: true)
         static let aliases = Setting.json("aliases", default: [CommandAlias(alias: "calc", target: "Calculator.app")])
         static let runWindowWidth = Setting("runWindowWidth", default: CGFloat(420))
-        static let vibrancyEnabled = Setting("vibrancyEnabled", default: false)
+        static let liquidGlassEnabled = Setting("vibrancyEnabled", default: false)
         static let appearanceMode = Setting("appearanceMode", default: AppearanceMode.system)
         static let cueIconMode = Setting("menuBarIconMode", default: CueIconMode.window)
         static let iconSize = Setting("iconSize", default: CGFloat(40))
@@ -224,7 +224,7 @@ final class AppSettings {
         prefillLastCommand = store.value(for: Stored.prefillLastCommand)
         aliases = store.value(for: Stored.aliases)
         runWindowWidth = store.value(for: Stored.runWindowWidth)
-        vibrancyEnabled = store.value(for: Stored.vibrancyEnabled)
+        liquidGlassEnabled = store.value(for: Stored.liquidGlassEnabled)
         appearanceMode = store.value(for: Stored.appearanceMode)
         cueIconMode = store.value(for: Stored.cueIconMode)
         iconSize = store.value(for: Stored.iconSize)

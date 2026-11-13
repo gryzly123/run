@@ -2,23 +2,14 @@ import AppKit
 import SwiftUI
 import RunCore
 
-private struct VibrancyBackground: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        return view
-    }
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
-}
-
 struct RunView: View {
     @Bindable var proxy: RunViewProxy
     let history: HistoryStore
+    let titleBarHeight: CGFloat
     var onRun: (_ command: String, _ launchingNewAppInstance: Bool) -> Void
     var onCancel: () -> Void
     var onBrowse: () -> Void
+    var onContentHeightChange: (CGFloat) -> Void
 
     private var settings: AppSettings { .shared }
     private static let buttonLabelWidth: CGFloat = 50
@@ -34,8 +25,21 @@ struct RunView: View {
                 buttonRow
             }
         }
-        .padding(EdgeInsets(top: 16, leading: 16, bottom: 12, trailing: 16))
-        .background(settings.vibrancyEnabled ? AnyView(VibrancyBackground()) : AnyView(EmptyView()))
+        .padding(EdgeInsets(top: titleBarHeight + topPadding, leading: 16, bottom: bottomPadding, trailing: 16))
+        .onGeometryChange(for: CGFloat.self) { geometry in
+            geometry.size.height
+        } action: { contentHeight in
+            onContentHeightChange(contentHeight)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private var topPadding: CGFloat {
+        settings.showCueText ? 10 : 16
+    }
+
+    private var bottomPadding: CGFloat {
+        settings.showButtons ? 12 : 16
     }
 
     private var descriptionText: some View {
@@ -176,9 +180,11 @@ private struct OKButton: View {
     RunView(
         proxy: proxy,
         history: HistoryStore.shared,
+        titleBarHeight: 28,
         onRun: { _, _ in },
         onCancel: { },
-        onBrowse: { }
+        onBrowse: { },
+        onContentHeightChange: { _ in }
     )
     .frame(width: 420)
 }
