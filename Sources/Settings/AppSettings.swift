@@ -187,6 +187,14 @@ final class AppSettings {
         didSet { store.set(showCueText, for: Stored.showCueText) }
     }
 
+    var useCustomCueText: Bool {
+        didSet { store.set(useCustomCueText, for: Stored.useCustomCueText) }
+    }
+
+    var customCueText: String {
+        didSet { store.set(customCueText, for: Stored.customCueText) }
+    }
+
     var showCueIcon: Bool {
         didSet { store.set(showCueIcon, for: Stored.showCueIcon) }
     }
@@ -225,6 +233,8 @@ final class AppSettings {
         static let cueIconMode = Setting("menuBarIconMode", default: CueIconMode.window)
         static let iconSize = Setting("iconSize", default: CGFloat(40))
         static let showCueText = Setting("showCueText", default: true)
+        static let useCustomCueText = Setting("useCustomCueText", default: false)
+        static let customCueText = Setting("customCueText", default: "")
         static let showCueIcon = Setting("showCueIcon", default: true)
         static let showButtons = Setting("showButtons", default: true)
         static let showExpansionSummary = Setting("showExpansionSummary", default: false)
@@ -254,6 +264,8 @@ final class AppSettings {
         cueIconMode = store.value(for: Stored.cueIconMode)
         iconSize = store.value(for: Stored.iconSize)
         showCueText = store.value(for: Stored.showCueText)
+        useCustomCueText = store.value(for: Stored.useCustomCueText)
+        customCueText = store.value(for: Stored.customCueText)
         showCueIcon = store.value(for: Stored.showCueIcon)
         showButtons = store.value(for: Stored.showButtons)
         showExpansionSummary = store.value(for: Stored.showExpansionSummary)

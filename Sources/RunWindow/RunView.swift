@@ -56,7 +56,7 @@ struct RunView: View {
             if settings.showCueIcon {
                 runIcon
             }
-            Text("Type the name of a program, folder, document, or Internet resource, and macOS will open it for you.")
+            Text(settings.cueText)
                 .font(.system(size: 12))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
