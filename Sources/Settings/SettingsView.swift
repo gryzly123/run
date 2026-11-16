@@ -392,11 +392,6 @@ private struct LaunchModesSettingsPane: View {
         Form {
             Section {
                 modeToggle(
-                    label: "Application",
-                    description: "Launch apps by name (from /Applications and ~/Applications). Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
-                    isOn: $settings.appModeEnabled
-                )
-                modeToggle(
                     label: "File",
                     description: "Open files. Paths must be absolute (starting with / or ~)",
                     isOn: $settings.fileModeEnabled
@@ -405,6 +400,11 @@ private struct LaunchModesSettingsPane: View {
                     label: "Directory",
                     description: "Open folders. Paths must be absolute (starting with / or ~)",
                     isOn: $settings.directoryModeEnabled
+                )
+                modeToggle(
+                    label: "Application",
+                    description: "Launch apps by name (from /Applications and ~/Applications). Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
+                    isOn: $settings.appModeEnabled
                 )
                 modeToggle(
                     label: "URL",

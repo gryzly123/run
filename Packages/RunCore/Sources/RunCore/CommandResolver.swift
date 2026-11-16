@@ -13,7 +13,9 @@ public enum ResolvedCommand: Equatable {
     case web(URL)
 }
 
-/// Turns input into a `ResolvedCommand`, trying in order: aliases, apps, files/directories, web URLs.
+/// Turns input into a `ResolvedCommand`, trying in order: aliases, files/directories, apps, web URLs.
+/// Paths come before apps because finding an app walks the application directories, which is by far the slowest check;
+/// apps still come before URLs so that an app named like a host (`draw.io`) opens the app.
 public struct CommandResolver {
     /// The settings that affect how input is interpreted.
     public struct Options: Equatable {
@@ -54,10 +56,6 @@ public struct CommandResolver {
     public func resolve(_ input: String) throws -> ResolvedCommand {
         let command = AliasResolver.resolve(input, aliases: options.aliases)
 
-        if options.appModeEnabled, let appURL = apps.findApp(named: command) {
-            return .app(appURL)
-        }
-
         let request = options.openWithSpecifiedAppEnabled
             ? Self.openWithSpecificAppRequest(from: command, aliases: options.aliases)
             : OpenWithSpecificAppRequest(path: command, applicationName: nil)
@@ -68,6 +66,10 @@ public struct CommandResolver {
             if isDirectory ? options.directoryModeEnabled : options.fileModeEnabled {
                 return .path(URL(fileURLWithPath: expanded), openWith: try appURL(named: request.applicationName))
             }
+        }
+
+        if options.appModeEnabled, let appURL = apps.findApp(named: command) {
+            return .app(appURL)
         }
 
         if options.urlModeEnabled, let url = Self.webURL(from: command) {
