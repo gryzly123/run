@@ -185,6 +185,25 @@ private struct AppearanceSettingsPane: View {
                 }
                 Toggle("Show Cue text", isOn: $settings.showCueText)
                 if settings.showCueText {
+                    Toggle(isOn: $settings.useCustomCueText) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Custom Cue text")
+                            Text("Replaces the default text, which lists what the enabled launch modes can open.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if settings.useCustomCueText {
+                        TextField(
+                            "Cue text",
+                            text: $settings.customCueText,
+                            prompt: Text(CueText.automaticText(for: settings.resolverOptions)),
+                            axis: .vertical
+                        )
+                        .labelsHidden()
+                        .lineLimit(2...4)
+                    }
                     Toggle("Show Cue icon", isOn: $settings.showCueIcon)
                     if settings.showCueIcon {
                         LabeledContent {

@@ -57,6 +57,13 @@ extension AppSettings {
     }
 }
 
+extension AppSettings {
+    /// The hint above the command field: the user's own text, or one describing the enabled launch modes.
+    var cueText: String {
+        CueText.text(custom: useCustomCueText ? customCueText : nil, options: resolverOptions)
+    }
+}
+
 extension CommandResolutionError: @retroactive LocalizedError {
     public var errorDescription: String? {
         switch self {
