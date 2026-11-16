@@ -7,12 +7,7 @@ struct RunApp: App {
 
     var body: some Scene {
         MenuBarExtra("Run", systemImage: "macwindow.badge.plus") {
-            Button {
-                appDelegate.showRunWindow()
-            } label: {
-                Label("Show", systemImage: "macwindow.badge.plus")
-            }
-            .keyboardShortcut(RunHotKey.key, modifiers: RunHotKey.modifiers)
+            ShowRunWindowMenuItem(action: appDelegate.showRunWindow)
 
             SettingsLink {
                 Label("Settings", systemImage: "gear")
@@ -30,5 +25,22 @@ struct RunApp: App {
         Settings {
             SettingsView()
         }
+    }
+}
+
+/// The "Show" menu item, labelled with the global shortcut currently set in the settings.
+private struct ShowRunWindowMenuItem: View {
+    let action: () -> Void
+    private var settings = AppSettings.shared
+
+    init(action: @escaping () -> Void) {
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Label("Show", systemImage: "macwindow.badge.plus")
+        }
+        .keyboardShortcut(settings.hotKey.keyEquivalent, modifiers: settings.hotKey.eventModifiers)
     }
 }
