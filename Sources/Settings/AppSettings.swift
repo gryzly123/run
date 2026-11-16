@@ -83,10 +83,28 @@ final class AppSettings {
     @ObservationIgnored private let loginItem: LoginItemService
 
     @ObservationIgnored var onHistoryLimitChange: ((Int) -> Void)?
+    /// Called when `hotKey` or `isRecordingHotKey` changes.
+    @ObservationIgnored var onHotKeyChange: (() -> Void)?
 
     var launchOnLogin: Bool {
         didSet { applyLaunchOnLogin() }
     }
+
+    /// The global shortcut that shows the Run window.
+    var hotKey: HotKey {
+        didSet {
+            store.set(hotKey, for: Stored.hotKey)
+            onHotKeyChange?()
+        }
+    }
+
+    /// True while the settings window waits for the user to press a new shortcut. Not persisted.
+    var isRecordingHotKey = false {
+        didSet { onHotKeyChange?() }
+    }
+
+    /// True when the system refused to register `hotKey`. Not persisted.
+    var hotKeyRegistrationFailed = false
 
     var historyLimit: Int {
         didSet {
@@ -188,6 +206,7 @@ final class AppSettings {
     static let appearanceSettingsChanged = Notification.Name("AppSettings.appearanceSettingsChanged")
 
     private enum Stored {
+        static let hotKey = Setting.json("hotKey", default: HotKey.default)
         static let historyLimit = Setting("historyLimit", default: 30)
         static let visibleSuggestionLimit = Setting("visibleSuggestionLimit", default: 7)
         static let boldSuggestionCompletion = Setting("boldSuggestionCompletion", default: true)
@@ -216,6 +235,7 @@ final class AppSettings {
         self.store = store
         self.loginItem = loginItem
         launchOnLogin = loginItem.isEnabled
+        hotKey = store.value(for: Stored.hotKey)
         historyLimit = store.value(for: Stored.historyLimit)
         visibleSuggestionLimit = store.value(for: Stored.visibleSuggestionLimit)
         boldSuggestionCompletion = store.value(for: Stored.boldSuggestionCompletion)

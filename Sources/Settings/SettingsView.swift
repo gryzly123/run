@@ -118,6 +118,30 @@ private struct GeneralSettingsPane: View {
                     }
                 }
             }
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Global shortcut")
+                        Text("Shows the Run dialog from any app. Click the shortcut and press a new key combination to change it; Escape cancels.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if settings.hotKeyRegistrationFailed {
+                            Text("This shortcut could not be registered. Another app may already be using it.")
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    HStack(spacing: 8) {
+                        Spacer()
+                        if settings.hotKey != .default, !settings.isRecordingHotKey {
+                            Button("Reset") { settings.hotKey = .default }
+                        }
+                        ShortcutRecorder(hotKey: $settings.hotKey, isRecording: $settings.isRecordingHotKey)
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
         .scrollDisabled(true)

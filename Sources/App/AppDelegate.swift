@@ -1,25 +1,19 @@
 import AppKit
-import Carbon
-import OSLog
 import SwiftUI
-
-/// The global shortcut that shows the Run window: registered with Carbon, and shown next to the menu bar item.
-enum RunHotKey {
-    static let key: KeyEquivalent = "r"
-    static let modifiers: SwiftUI.EventModifiers = .control
-    static let carbonKeyCode = UInt32(kVK_ANSI_R)
-    static let carbonModifiers = UInt32(controlKey)
-}
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: RunWindowController?
-    private var hotKeyRef: EventHotKeyRef?
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Run", category: "HotKey")
+    private lazy var hotKeyRegistrar = GlobalHotKeyRegistrar { [weak self] in
+        self?.showRunWindow()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         switch LaunchMode.current {
         case .normal:
-            registerGlobalHotKey()
+            AppSettings.shared.onHotKeyChange = { [weak self] in
+                self?.applyHotKeySettings()
+            }
+            applyHotKeySettings()
             showRunWindow()
         case .uiTesting:
             showRunWindow()
@@ -43,45 +37,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func registerGlobalHotKey() {
-        var hotKeyID = EventHotKeyID()
-        hotKeyID.signature = OSType(0x5255_4E21) // 'RUN!'
-        hotKeyID.id = 1
-
-        let eventSpec = EventTypeSpec(
-            eventClass: OSType(kEventClassKeyboard),
-            eventKind: UInt32(kEventHotKeyPressed)
-        )
-
-        let handlerStatus = InstallEventHandler(
-            GetApplicationEventTarget(),
-            { _, _, userData -> OSStatus in
-                guard let userData = userData else { return OSStatus(eventNotHandledErr) }
-                let delegate = Unmanaged<AppDelegate>.fromOpaque(userData).takeUnretainedValue()
-                DispatchQueue.main.async { delegate.showRunWindow() }
-                return noErr
-            },
-            1,
-            [eventSpec],
-            Unmanaged.passUnretained(self).toOpaque(),
-            nil
-        )
-
-        guard handlerStatus == noErr else {
-            Self.logger.error("Installing the hotkey handler failed with OSStatus \(handlerStatus)")
-            return
-        }
-
-        let registrationStatus = RegisterEventHotKey(
-            RunHotKey.carbonKeyCode,
-            RunHotKey.carbonModifiers,
-            hotKeyID,
-            GetApplicationEventTarget(),
-            0,
-            &hotKeyRef
-        )
-        if registrationStatus != noErr {
-            Self.logger.error("Registering the global hotkey failed with OSStatus \(registrationStatus); another app may already use it")
+    /// Registers the shortcut from the settings; while the user records a new one, none is registered,
+    /// so that pressing the current shortcut reaches the recorder.
+    private func applyHotKeySettings() {
+        let settings = AppSettings.shared
+        if settings.isRecordingHotKey {
+            hotKeyRegistrar.unregister()
+        } else {
+            settings.hotKeyRegistrationFailed = !hotKeyRegistrar.register(settings.hotKey)
         }
     }
 }

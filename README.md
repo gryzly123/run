@@ -6,7 +6,7 @@ Run is a macOS app that mimics the classic Windows Run dialog.
 
 ## Features
 
-- **Global hotkey** - `Control-R` shows the Run dialog from anywhere
+- **Global hotkey** - `Control-R` shows the Run dialog from anywhere; the shortcut can be changed in Settings
 - **Smart dispatch:**
   - App names (case-insensitive, no-whitespace matching, no extension needed: e.g. `appstore` → `App Store.app`)
   - Absolute file and directory paths (`/...` or `~...`) → default app for that file type
