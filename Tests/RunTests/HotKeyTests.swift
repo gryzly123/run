@@ -61,3 +61,33 @@ import Testing
         #expect(AppSettings(store: store, loginItem: UnavailableLoginItem()).hotKey == optionSpace)
     }
 }
+
+@Suite struct LanguageSettingTests {
+    @Test func choosingALanguageOverridesTheSystemLanguageForTheApp() {
+        let store = InMemoryKeyValueStore()
+        let settings = AppSettings(store: store, loginItem: UnavailableLoginItem())
+        #expect(settings.languageCode == nil)
+
+        settings.languageCode = "pl"
+        #expect(store.object(forKey: "AppleLanguages") as? [String] == ["pl"])
+        #expect(settings.languageCodeAtLaunch == nil)
+
+        let relaunchedSettings = AppSettings(store: store, loginItem: UnavailableLoginItem())
+        #expect(relaunchedSettings.languageCode == "pl")
+        #expect(relaunchedSettings.languageCodeAtLaunch == "pl")
+    }
+
+    @Test func choosingSystemRemovesTheOverride() {
+        let store = InMemoryKeyValueStore()
+        let settings = AppSettings(store: store, loginItem: UnavailableLoginItem())
+        settings.languageCode = "pl"
+        settings.languageCode = nil
+
+        #expect(store.object(forKey: "AppleLanguages") == nil)
+        #expect(AppSettings(store: store, loginItem: UnavailableLoginItem()).languageCode == nil)
+    }
+
+    @Test func offersEveryTranslationWithEnglishFirst() {
+        #expect(AppSettings.availableLanguageCodes == ["en", "pl"])
+    }
+}

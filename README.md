@@ -91,4 +91,6 @@ The English text in the code is the key, and English is the source language.
   in a `String` (alerts, AppKit, computed text) must be written as `String(localized: "…")`.
 - **Plurals:** the two strings with a count have "one"/"other" variants in the catalog; languages with more
   plural forms get the extra variants offered automatically.
+- **Choosing a language:** Settings → General → Language lists every language in the catalog, plus System.
+  A new language shows up there by itself. Tests always run in English (set in the schemes).
 - **Trying a language:** edit the `Run` scheme → Run → Options → App Language, or launch with `-AppleLanguages "(pl)"`.
