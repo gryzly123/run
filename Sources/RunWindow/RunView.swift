@@ -56,7 +56,7 @@ struct RunView: View {
             if settings.showCueIcon {
                 runIcon
             }
-            Text(settings.cueText)
+            Text(verbatim: settings.cueText)
                 .font(.system(size: 12))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,7 +181,7 @@ private struct OKButton: View {
         .controlSize(.regular)
         .help("Hold Shift to launch a new instance of an app")
         .accessibilityIdentifier(UITestingContract.okButtonIdentifier)
-        .accessibilityValue(proxy.isShiftHeld ? UITestingContract.okButtonNewInstanceValue : "")
+        .accessibilityValue(Text(verbatim: proxy.isShiftHeld ? UITestingContract.okButtonNewInstanceValue : ""))
     }
 }
 
@@ -190,7 +190,7 @@ private struct ExpansionSummaryLabel: View {
     let proxy: RunViewProxy
 
     var body: some View {
-        Text(CommandResolver.live().expansionSummary(of: proxy.commandToSummarize) ?? " ")
+        Text(verbatim: CommandResolver.live().expansion(of: proxy.commandToSummarize)?.localizedSummary ?? " ")
             .font(.system(size: 11))
             .foregroundStyle(.secondary)
             .lineLimit(1)

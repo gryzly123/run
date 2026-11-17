@@ -14,7 +14,9 @@ struct ShortcutRecorder: View {
 
     var body: some View {
         Button(action: toggleRecording) {
-            Text(isRecording ? "Type shortcut…" : hotKey.displayString)
+            Text(verbatim: isRecording
+                ? String(localized: "Type shortcut…", comment: "Shown on the shortcut button while it waits for a key combination")
+                : hotKey.displayString)
                 .frame(minWidth: 96)
         }
         .onDisappear(perform: stopRecording)

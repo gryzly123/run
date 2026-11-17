@@ -9,10 +9,10 @@ enum CueIconMode: String, CaseIterable, Codable {
 
     var localizedName: String {
         switch self {
-        case .window:   "Window"
-        case .terminal: "Terminal"
-        case .app:      "App"
-        case .custom:   "Custom"
+        case .window:   String(localized: "Window", comment: "Cue icon choice: a window symbol")
+        case .terminal: String(localized: "Terminal", comment: "Cue icon choice: a terminal symbol")
+        case .app:      String(localized: "App", comment: "Cue icon choice: the app's own icon")
+        case .custom:   String(localized: "Custom", comment: "Cue icon choice: an image picked by the user")
         }
     }
 
@@ -30,9 +30,9 @@ enum AppearanceMode: String, CaseIterable, Codable {
 
     var localizedName: String {
         switch self {
-        case .system: "System"
-        case .light:  "Light"
-        case .dark:   "Dark"
+        case .system: String(localized: "System", comment: "Theme: follow the system appearance")
+        case .light:  String(localized: "Light", comment: "Theme: light appearance")
+        case .dark:   String(localized: "Dark", comment: "Theme: dark appearance")
         }
     }
 
@@ -62,9 +62,9 @@ enum SuggestionEllipsisMode: String, CaseIterable, Codable {
 
     var localizedName: String {
         switch self {
-        case .beginning: "Start"
-        case .middle:    "Middle"
-        case .end:       "End"
+        case .beginning: String(localized: "Start", comment: "Where a long suggestion is truncated: at its start")
+        case .middle:    String(localized: "Middle", comment: "Where a long suggestion is truncated: in its middle")
+        case .end:       String(localized: "End", comment: "Where a long suggestion is truncated: at its end")
         }
     }
 

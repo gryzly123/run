@@ -112,21 +112,21 @@ import Testing
         #expect(CommandResolver.openWithSpecificAppRequest(from: input) == .init(path: path, applicationName: app))
     }
 
-    // MARK: Expansion summary
+    // MARK: Expansion
 
     @Test(arguments: [
-        ("calculator", "Open app: Calculator"),
-        ("calc", "Open app: Calculator"),
-        ("  calc ", "Open app: Calculator"),
-        ("github.com", "Open page: https://github.com"),
-        ("~/Documents", "Open folder: ~/Documents"),
-        ("~", "Open folder: ~"),
-        ("/Users/test/notes.txt", "Open file: ~/notes.txt"),
-        ("/Applications/Shared", "Open folder: /Applications/Shared"),
-        ("~/notes.txt@TextEdit.app", "Open file: ~/notes.txt with app: TextEdit"),
-        ("~/notes.txt@edit", "Open file: ~/notes.txt with app: TextEdit"),
+        ("calculator", CommandExpansion.app(name: "Calculator")),
+        ("calc", .app(name: "Calculator")),
+        ("  calc ", .app(name: "Calculator")),
+        ("github.com", .page(URL(string: "https://github.com")!)),
+        ("~/Documents", .path("~/Documents", isDirectory: true, openWithAppNamed: nil)),
+        ("~", .path("~", isDirectory: true, openWithAppNamed: nil)),
+        ("/Users/test/notes.txt", .path("~/notes.txt", isDirectory: false, openWithAppNamed: nil)),
+        ("/Applications/Shared", .path("/Applications/Shared", isDirectory: true, openWithAppNamed: nil)),
+        ("~/notes.txt@TextEdit.app", .path("~/notes.txt", isDirectory: false, openWithAppNamed: "TextEdit")),
+        ("~/notes.txt@edit", .path("~/notes.txt", isDirectory: false, openWithAppNamed: "TextEdit")),
     ])
-    func summarizesExpansion(input: String, summary: String) {
+    func describesExpansion(input: String, expansion: CommandExpansion) {
         var fileSystem = fileSystem
         fileSystem.existingPaths.insert("/Applications/Shared/")
         let resolver = CommandResolver(
@@ -137,17 +137,17 @@ import Testing
             apps: FakeAppLocator(apps: ["calculator": calculator, "textedit": textEdit]),
             fileSystem: fileSystem
         )
-        #expect(resolver.expansionSummary(of: input) == summary)
+        #expect(resolver.expansion(of: input) == expansion)
     }
 
     @Test(arguments: ["nothing like this", "/nope", "~/notes.txt@Nope.app", "calculatr.app"])
-    func unresolvableInputIsSummarizedAsInvalidCommand(input: String) {
-        #expect(resolver().expansionSummary(of: input) == "Invalid command.")
+    func unresolvableInputExpandsToInvalid(input: String) {
+        #expect(resolver().expansion(of: input) == .invalid)
     }
 
     @Test(arguments: ["", "   "])
-    func emptyInputHasNoExpansionSummary(input: String) {
-        #expect(resolver().expansionSummary(of: input) == nil)
+    func emptyInputHasNoExpansion(input: String) {
+        #expect(resolver().expansion(of: input) == nil)
     }
 
     // MARK: Web URLs

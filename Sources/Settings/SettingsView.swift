@@ -53,10 +53,10 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
             }
 
             let alert = NSAlert()
-            alert.messageText = "Some aliases are incomplete and will not be saved when this window closes."
+            alert.messageText = String(localized: "Some aliases are incomplete and will not be saved when this window closes.")
             alert.alertStyle = .warning
-            alert.addButton(withTitle: "Close Anyway")
-            alert.addButton(withTitle: "Keep Editing")
+            alert.addButton(withTitle: String(localized: "Close Anyway"))
+            alert.addButton(withTitle: String(localized: "Keep Editing"))
 
             alert.beginSheetModal(for: sender) { response in
                 if response == .alertFirstButtonReturn {
@@ -158,7 +158,7 @@ private struct AppearanceSettingsPane: View {
             Section("Theme") {
                 Picker("Mode", selection: $settings.appearanceMode) {
                     ForEach(AppearanceMode.allCases, id: \.self) { mode in
-                        Text(mode.localizedName).tag(mode)
+                        Text(verbatim: mode.localizedName).tag(mode)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -198,7 +198,7 @@ private struct AppearanceSettingsPane: View {
                         TextField(
                             "Cue text",
                             text: $settings.customCueText,
-                            prompt: Text(CueText.automaticText(for: settings.resolverOptions)),
+                            prompt: Text(verbatim: CueText.automaticText(for: settings.resolverOptions)),
                             axis: .vertical
                         )
                         .labelsHidden()
@@ -210,7 +210,7 @@ private struct AppearanceSettingsPane: View {
                             VStack(alignment: .trailing, spacing: 8) {
                                 Picker("", selection: $settings.cueIconMode) {
                                     ForEach(CueIconMode.allCases, id: \.self) { mode in
-                                        Text(mode.localizedName).tag(mode).disabled(mode == .app)
+                                        Text(verbatim: mode.localizedName).tag(mode).disabled(mode == .app)
                                     }
                                 }
                                 .pickerStyle(.segmented)
@@ -226,7 +226,7 @@ private struct AppearanceSettingsPane: View {
                             HStack(spacing: 8) {
                                 Slider(value: $settings.iconSize, in: 32...60, step: 1)
                                     .frame(width: 120)
-                                Text("\(Int(settings.iconSize)) pt")
+                                Text("\(Int(settings.iconSize)) pt", comment: "Icon size in points. The placeholder is a number")
                                     .foregroundStyle(.secondary)
                                     .monospacedDigit()
                                     .frame(width: 36, alignment: .trailing)
@@ -246,7 +246,7 @@ private struct AppearanceSettingsPane: View {
 
     private func pickCustomIcon() {
         let panel = NSOpenPanel()
-        panel.title = "Choose an Icon Image"
+        panel.title = String(localized: "Choose an Icon Image")
         panel.allowedContentTypes = [.png, .jpeg, .gif, .tiff, .bmp]
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
@@ -302,7 +302,7 @@ private struct SuggestionsSettingsPane: View {
                 LabeledContent {
                     Picker("", selection: $settings.suggestionEllipsisMode) {
                         ForEach(SuggestionEllipsisMode.allCases, id: \.self) { mode in
-                            Text(mode.localizedName).tag(mode)
+                            Text(verbatim: mode.localizedName).tag(mode)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -341,9 +341,9 @@ private struct SuggestionsSettingsPane: View {
     }
 
     private func historyActionRow(
-        label: String,
-        description: String,
-        buttonTitle: String,
+        label: LocalizedStringKey,
+        description: LocalizedStringKey,
+        buttonTitle: LocalizedStringKey,
         action: @escaping () -> Void
     ) -> some View {
         LabeledContent {
@@ -364,10 +364,13 @@ private struct SuggestionsSettingsPane: View {
         let entryCount = history.newestFirstEntries.count
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Clear the entire command history?"
-        alert.informativeText = "\(entryCount.formatted()) \(entryCount == 1 ? "command" : "commands") will be removed. This cannot be undone."
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Clear the entire command history?")
+        alert.informativeText = String(
+            localized: "\(entryCount) commands will be removed. This cannot be undone.",
+            comment: "The placeholder is the number of commands in the history; has plural forms"
+        )
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
 
         present(alert) { [history] response in
             if response == .alertFirstButtonReturn {
@@ -381,16 +384,16 @@ private struct SuggestionsSettingsPane: View {
 
         let alert = NSAlert()
         alert.alertStyle = .informational
-        switch removedEntryCount {
-        case 0:
-            alert.messageText = "No invalid commands found"
-            alert.informativeText = "Every command in the history can still be opened."
-        case 1:
-            alert.messageText = "Removed 1 invalid command"
-        default:
-            alert.messageText = "Removed \(removedEntryCount.formatted()) invalid commands"
+        if removedEntryCount == 0 {
+            alert.messageText = String(localized: "No invalid commands found")
+            alert.informativeText = String(localized: "Every command in the history can still be opened.")
+        } else {
+            alert.messageText = String(
+                localized: "Removed \(removedEntryCount) invalid commands",
+                comment: "The placeholder is the number of commands removed from the history; has plural forms"
+            )
         }
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: String(localized: "OK"))
 
         present(alert) { _ in }
     }
@@ -457,7 +460,7 @@ private struct AliasesSettingsPane: View {
     }
 }
 
-private func numericRow(_ label: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+private func numericRow(_ label: LocalizedStringKey, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
     HStack {
         Text(label)
         Spacer()
@@ -469,7 +472,7 @@ private func numericRow(_ label: String, value: Binding<Int>, range: ClosedRange
     }
 }
 
-private func modeToggle(label: String, description: String, isOn: Binding<Bool>) -> some View {
+private func modeToggle(label: LocalizedStringKey, description: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
     Toggle(isOn: isOn) {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)

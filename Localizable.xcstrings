@@ -1,0 +1,407 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%lld commands will be removed. This cannot be undone." : {
+      "comment" : "The placeholder is the number of commands in the history; has plural forms",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld command will be removed. This cannot be undone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld commands will be removed. This cannot be undone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld pt" : {
+      "comment" : "Icon size in points. The placeholder is a number"
+    },
+    "a document" : {
+      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a document, or Internet resource, …”"
+    },
+    "a folder" : {
+      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a folder, document, …”"
+    },
+    "a program" : {
+      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a program, folder, …”"
+    },
+    "Alias" : {
+
+    },
+    "Aliases" : {
+
+    },
+    "All launch modes are turned off. Turn one on in Settings to open something." : {
+      "comment" : "Cue text when no launch mode is enabled"
+    },
+    "an Internet resource" : {
+      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of an Internet resource, …”"
+    },
+    "App" : {
+      "comment" : "Cue icon choice: the app's own icon"
+    },
+    "Appearance" : {
+
+    },
+    "Application" : {
+
+    },
+    "Bold suggestion completion" : {
+
+    },
+    "Browse" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Check the app name after “@” and try again." : {
+
+    },
+    "Check the spelling and try again." : {
+
+    },
+    "Choose an Icon Image" : {
+
+    },
+    "Clear" : {
+      "comment" : "Accessibility label of the button that empties the command field"
+    },
+    "Clear all" : {
+
+    },
+    "Clear All…" : {
+
+    },
+    "Clear invalid" : {
+
+    },
+    "Clear Invalid" : {
+
+    },
+    "Clear the entire command history?" : {
+
+    },
+    "Close Anyway" : {
+
+    },
+    "Command history" : {
+
+    },
+    "Couldn't find that file, folder or app." : {
+
+    },
+    "Couldn't find the app to open the file with." : {
+
+    },
+    "Cue icon" : {
+
+    },
+    "Cue text" : {
+
+    },
+    "Custom" : {
+      "comment" : "Cue icon choice: an image picked by the user"
+    },
+    "Custom Cue text" : {
+
+    },
+    "Dark" : {
+      "comment" : "Theme: dark appearance"
+    },
+    "Determines the number of suggestions that can be displayed without scrolling. Doesn't influence the total number of suggestions displayed." : {
+
+    },
+    "Directory" : {
+
+    },
+    "Displays what the typed command will open, with aliases and app names expanded, under the command text field. The command is rechecked on every keystroke, which can degrade performance." : {
+
+    },
+    "document" : {
+      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program, folder, document, …”"
+    },
+    "Ellipsizing" : {
+
+    },
+    "End" : {
+      "comment" : "Where a long suggestion is truncated: at its end"
+    },
+    "Enter and Escape keys can be used in place of OK and Cancel buttons. The settings window can be opened from the tray icon." : {
+
+    },
+    "Every command in the history can still be opened." : {
+
+    },
+    "File" : {
+
+    },
+    "folder" : {
+      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program, folder, …”"
+    },
+    "General" : {
+
+    },
+    "Global shortcut" : {
+
+    },
+    "Hidden file suggestions" : {
+
+    },
+    "Hidden files and directories appear only when the dot character is typed into the command text field." : {
+
+    },
+    "Hold Shift to launch a new instance of an app" : {
+
+    },
+    "Icon size" : {
+
+    },
+    "If a suggestion cannot be fully displayed, determine which part of the text should be trimmed using the triple dot character." : {
+
+    },
+    "If file or directory ends with @appname.app, it is opened with this app rather than the system default." : {
+
+    },
+    "Internet resource" : {
+      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program or Internet resource, …”"
+    },
+    "Invalid command." : {
+      "comment" : "Command expansion: the typed command can't be opened"
+    },
+    "Keep Editing" : {
+
+    },
+    "Launch apps by name (from /Applications and ~/Applications). Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'" : {
+
+    },
+    "Launch at login" : {
+
+    },
+    "Launch Modes" : {
+
+    },
+    "Layout" : {
+
+    },
+    "Light" : {
+      "comment" : "Theme: light appearance"
+    },
+    "Liquid Glass" : {
+
+    },
+    "Match the alias as a regular expression against the whole input. Use {1}, {2}, … in the target for captured groups." : {
+
+    },
+    "Middle" : {
+      "comment" : "Where a long suggestion is truncated: in its middle"
+    },
+    "Mode" : {
+
+    },
+    "Never show" : {
+
+    },
+    "No invalid commands found" : {
+
+    },
+    "OK" : {
+
+    },
+    "Open app: %@" : {
+      "comment" : "Command expansion. The placeholder is an app name"
+    },
+    "Open file: %@" : {
+      "comment" : "Command expansion. The placeholder is a file path"
+    },
+    "Open file: %@ with app: %@" : {
+      "comment" : "Command expansion. The placeholders are a file path and an app name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open file: %1$@ with app: %2$@"
+          }
+        }
+      }
+    },
+    "Open files. Paths must be absolute (starting with / or ~)" : {
+
+    },
+    "Open folder: %@" : {
+      "comment" : "Command expansion. The placeholder is a folder path"
+    },
+    "Open folder: %@ with app: %@" : {
+      "comment" : "Command expansion. The placeholders are a folder path and an app name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open folder: %1$@ with app: %2$@"
+          }
+        }
+      }
+    },
+    "Open folders. Paths must be absolute (starting with / or ~)" : {
+
+    },
+    "Open HTTP/HTTPS/FTP links in the default browser. A bare hostname ending with '.app' is not opened, so that mistyped app names don't open webpages; add a protocol prefix, a port or a slash at the end to open it" : {
+
+    },
+    "Open page: %@" : {
+      "comment" : "Command expansion. The placeholder is a web address"
+    },
+    "Open with specified app" : {
+
+    },
+    "Open:" : {
+
+    },
+    "Pre-fill last command" : {
+
+    },
+    "program" : {
+      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a folder, program, …”"
+    },
+    "Quit" : {
+
+    },
+    "Regex" : {
+
+    },
+    "Remove from history" : {
+      "comment" : "Accessibility label of the button that deletes a suggestion from the command history"
+    },
+    "Removed %lld invalid commands" : {
+      "comment" : "The placeholder is the number of commands removed from the history; has plural forms",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed %lld invalid command"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed %lld invalid commands"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Removes commands that can no longer be opened, for example because the file, folder, app or alias no longer exists." : {
+
+    },
+    "Removes every command from the history." : {
+
+    },
+    "Replaces the default text, which lists what the enabled launch modes can open." : {
+
+    },
+    "Reset" : {
+
+    },
+    "Run" : {
+      "comment" : "Title of the Run window"
+    },
+    "Set Custom Image…" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Show" : {
+
+    },
+    "Show always" : {
+
+    },
+    "Show Buttons" : {
+
+    },
+    "Show command expansion" : {
+
+    },
+    "Show conditionally" : {
+
+    },
+    "Show Cue icon" : {
+
+    },
+    "Show Cue text" : {
+
+    },
+    "Show last command instead of an empty prompt when the Run dialog is opened." : {
+
+    },
+    "Show suggestions" : {
+      "comment" : "Accessibility label of the button that opens the suggestion list"
+    },
+    "Shows the Run dialog from any app. Click the shortcut and press a new key combination to change it; Escape cancels." : {
+
+    },
+    "Some aliases are incomplete and will not be saved when this window closes." : {
+
+    },
+    "Space" : {
+      "comment" : "Name of the space bar in a keyboard shortcut, as in ⌥Space"
+    },
+    "Start" : {
+      "comment" : "Where a long suggestion is truncated: at its start"
+    },
+    "Suggestions" : {
+
+    },
+    "System" : {
+      "comment" : "Theme: follow the system appearance"
+    },
+    "Target" : {
+
+    },
+    "Terminal" : {
+      "comment" : "Cue icon choice: a terminal symbol"
+    },
+    "Theme" : {
+
+    },
+    "This shortcut could not be registered. Another app may already be using it." : {
+
+    },
+    "Type shortcut…" : {
+      "comment" : "Shown on the shortcut button while it waits for a key combination"
+    },
+    "Type the name of %@, and macOS will open it for you." : {
+      "comment" : "Cue text. The placeholder is a list such as “a program, folder, document, or Internet resource”"
+    },
+    "URL" : {
+
+    },
+    "Visible suggestions" : {
+
+    },
+    "Window" : {
+      "comment" : "Cue icon choice: a window symbol"
+    }
+  },
+  "version" : "1.0"
+}
