@@ -121,7 +121,7 @@ final class SuggestionCellView: NSTableCellView {
 
         removeButton.isBordered = false
         removeButton.bezelStyle = .regularSquare
-        removeButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Remove from history")
+        removeButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: "Remove from history", comment: "Accessibility label of the button that deletes a suggestion from the command history"))
         removeButton.imagePosition = .imageOnly
         removeButton.target = self
         removeButton.action = #selector(removeSuggestion)

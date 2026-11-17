@@ -35,7 +35,7 @@ final class RunWindowController: NSWindowController {
             defer: false
         )
 
-        window.title = "Run"
+        window.title = String(localized: "Run", comment: "Title of the Run window")
         window.minSize = NSSize(width: Self.minWidth, height: Self.initialWindowHeight)
         window.maxSize = NSSize(width: Self.maxWidth, height: Self.initialWindowHeight)
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true

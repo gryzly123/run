@@ -220,7 +220,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
         clearButton.isBordered = false
         clearButton.bezelStyle = .regularSquare
-        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Clear")
+        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: "Clear", comment: "Accessibility label of the button that empties the command field"))
         clearButton.imagePosition = .imageOnly
         clearButton.target = self
         clearButton.action = #selector(clearText)
@@ -229,7 +229,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
         dropdownButton.isBordered = false
         dropdownButton.bezelStyle = .regularSquare
-        dropdownButton.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: "Show suggestions")
+        dropdownButton.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: String(localized: "Show suggestions", comment: "Accessibility label of the button that opens the suggestion list"))
         dropdownButton.imagePosition = .imageOnly
         dropdownButton.target = self
         dropdownButton.action = #selector(toggleSuggestions)

@@ -82,6 +82,9 @@ extension HotKey {
         if let functionKeyNumber = Self.functionKeyNumbers[Int(keyCode)] {
             return "F\(functionKeyNumber)"
         }
+        if Int(keyCode) == kVK_Space {
+            return String(localized: "Space", comment: "Name of the space bar in a keyboard shortcut, as in ⌥Space")
+        }
         return Self.specialKeyLabels[Int(keyCode)] ?? keyCharacter.uppercased()
     }
 
@@ -92,7 +95,6 @@ extension HotKey {
     ]
 
     private static let specialKeyLabels: [Int: String] = [
-        kVK_Space: "Space",
         kVK_Return: "↩",
         kVK_ANSI_KeypadEnter: "⌅",
         kVK_Tab: "⇥",

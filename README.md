@@ -77,3 +77,18 @@ From the terminal, `make test` runs RunCore and app tests, and `make uitest` run
 
 During UI tests the app starts with in-memory settings and history, and records what it would open instead of
 opening it, so production preferences are not read nor modified and no external application is launched.
+
+## Localization
+
+All user-facing strings live in one String Catalog, `Localizable.xcstrings`; RunCore contains no user-facing text.
+The English text in the code is the key, and English is the source language.
+
+- **Adding a language:** open `Localizable.xcstrings` in Xcode, press `+` at the bottom of the language list,
+  pick the language and fill in the translations. Xcode shows the progress per language and marks what is left.
+- **Adding or changing a string:** write it in code as usual and build in Xcode; the catalog is updated on every build.
+  New strings appear as "New", strings that are gone from the code as "Stale".
+  SwiftUI literals (`Text("…")`, `Toggle("…")`, `Button("…")`) are picked up as they are; anything that ends up
+  in a `String` (alerts, AppKit, computed text) must be written as `String(localized: "…")`.
+- **Plurals:** the two strings with a count have "one"/"other" variants in the catalog; languages with more
+  plural forms get the extra variants offered automatically.
+- **Trying a language:** edit the `Run` scheme → Run → Options → App Language, or launch with `-AppleLanguages "(pl)"`.

@@ -13,6 +13,16 @@ public enum ResolvedCommand: Equatable {
     case web(URL)
 }
 
+/// What a command would open, with aliases and app names expanded, for showing to the user.
+/// Wording is up to the app.
+public enum CommandExpansion: Equatable, Sendable {
+    case invalid
+    case app(name: String)
+    case page(URL)
+    /// `path` has the home directory abbreviated to `~`.
+    case path(String, isDirectory: Bool, openWithAppNamed: String?)
+}
+
 /// Turns input into a `ResolvedCommand`, trying in order: aliases, files/directories, apps, web URLs.
 /// Paths come before apps because finding an app walks the application directories, which is by far the slowest check;
 /// apps still come before URLs so that an app named like a host (`draw.io`) opens the app.
@@ -91,23 +101,25 @@ public struct CommandResolver {
         return url
     }
 
-    // MARK: - Expansion summary
+    // MARK: - Expansion
 
-    public func expansionSummary(of input: String) -> String? {
+    /// What `input` would open, or `nil` for blank input.
+    public func expansion(of input: String) -> CommandExpansion? {
         let trimmedInput = input.trimmingCharacters(in: .whitespaces)
         guard !trimmedInput.isEmpty else { return nil }
-        guard let command = try? resolve(trimmedInput) else { return "Invalid command." }
+        guard let command = try? resolve(trimmedInput) else { return .invalid }
 
         switch command {
         case .app(let appURL):
-            return "Open app: \(Self.appDisplayName(appURL))"
+            return .app(name: Self.appDisplayName(appURL))
         case .web(let url):
-            return "Open page: \(url.absoluteString)"
+            return .page(url)
         case .path(let url, let openWithAppURL):
-            let kind = fileSystem.isDirectory(atPath: url.path) ? "folder" : "file"
-            let summary = "Open \(kind): \(abbreviatingHomeWithTilde(in: url.path))"
-            guard let openWithAppURL else { return summary }
-            return "\(summary) with app: \(Self.appDisplayName(openWithAppURL))"
+            return .path(
+                abbreviatingHomeWithTilde(in: url.path),
+                isDirectory: fileSystem.isDirectory(atPath: url.path),
+                openWithAppNamed: openWithAppURL.map(Self.appDisplayName)
+            )
         }
     }
 

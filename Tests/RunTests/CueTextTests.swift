@@ -1,5 +1,6 @@
+import RunCore
 import Testing
-@testable import RunCore
+@testable import Run
 
 @Suite struct CueTextTests {
     private func options(app: Bool = false, file: Bool = false, directory: Bool = false, url: Bool = false) -> CommandResolver.Options {
