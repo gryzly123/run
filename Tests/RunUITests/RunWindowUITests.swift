@@ -14,6 +14,7 @@ final class RunWindowUITests: XCTestCase {
             .appendingPathComponent("run-ui-test-launches-\(UUID().uuidString).log")
 
         app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)"]
         app.launchEnvironment[UITestingContract.launchLogPathEnvironmentKey] = launchLogURL.path
         app.launchEnvironment[UITestingContract.historyEnvironmentKey] = ["alpha-one", "alpha-two", "alpha-three"]
             .joined(separator: UITestingContract.historyEntrySeparator)

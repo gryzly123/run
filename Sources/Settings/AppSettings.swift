@@ -106,6 +106,30 @@ final class AppSettings {
     /// True when the system refused to register `hotKey`. Not persisted.
     var hotKeyRegistrationFailed = false
 
+    /// Language code of the interface language (one of `availableLanguageCodes`), or `nil` to follow the system.
+    /// macOS picks the app's language at launch, so a change takes effect after relaunching.
+    var languageCode: String? {
+        didSet {
+            store.set(languageCode, for: Stored.languageCode)
+            // The per-app language override that macOS itself reads at launch.
+            if let languageCode {
+                store.set([languageCode], forKey: Self.systemLanguageOverrideKey)
+            } else {
+                store.removeObject(forKey: Self.systemLanguageOverrideKey)
+            }
+        }
+    }
+
+    /// The value of `languageCode` when the app started, which is the language actually on screen.
+    @ObservationIgnored let languageCodeAtLaunch: String?
+
+    /// The languages the app is translated into, source language first.
+    static let availableLanguageCodes: [String] = Bundle.main.localizations
+        .filter { $0 != "Base" }
+        .sorted { ($0 == "en" ? "" : $0) < ($1 == "en" ? "" : $1) }
+
+    private static let systemLanguageOverrideKey = "AppleLanguages"
+
     var historyLimit: Int {
         didSet {
             store.set(historyLimit, for: Stored.historyLimit)
@@ -215,6 +239,7 @@ final class AppSettings {
 
     private enum Stored {
         static let hotKey = Setting.json("hotKey", default: HotKey.default)
+        static let languageCode = Setting<String?>("languageCode")
         static let historyLimit = Setting("historyLimit", default: 30)
         static let visibleSuggestionLimit = Setting("visibleSuggestionLimit", default: 7)
         static let boldSuggestionCompletion = Setting("boldSuggestionCompletion", default: true)
@@ -246,6 +271,9 @@ final class AppSettings {
         self.loginItem = loginItem
         launchOnLogin = loginItem.isEnabled
         hotKey = store.value(for: Stored.hotKey)
+        let storedLanguageCode = store.value(for: Stored.languageCode)
+        languageCode = storedLanguageCode
+        languageCodeAtLaunch = storedLanguageCode
         historyLimit = store.value(for: Stored.historyLimit)
         visibleSuggestionLimit = store.value(for: Stored.visibleSuggestionLimit)
         boldSuggestionCompletion = store.value(for: Stored.boldSuggestionCompletion)

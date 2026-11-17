@@ -119,6 +119,31 @@ private struct GeneralSettingsPane: View {
                 }
             }
             Section {
+                Picker(selection: $settings.languageCode) {
+                    Text("System", comment: "Language choice: follow the system language").tag(String?.none)
+                    Divider()
+                    ForEach(AppSettings.availableLanguageCodes, id: \.self) { code in
+                        Text(verbatim: Self.nativeName(ofLanguage: code)).tag(String?.some(code))
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Language")
+                        if settings.languageCode != settings.languageCodeAtLaunch {
+                            Text("Takes effect after Run is relaunched.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                if settings.languageCode != settings.languageCodeAtLaunch {
+                    HStack {
+                        Spacer()
+                        Button("Relaunch") { NSApp.relaunch() }
+                    }
+                }
+            }
+            Section {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Global shortcut")
@@ -147,6 +172,14 @@ private struct GeneralSettingsPane: View {
         .scrollDisabled(true)
         .frame(width: 400)
         .fixedSize()
+    }
+}
+
+private extension GeneralSettingsPane {
+    /// The language's name in that language, such as "Polski", so it can be found whatever the current language is.
+    static func nativeName(ofLanguage code: String) -> String {
+        let locale = Locale(identifier: code)
+        return locale.localizedString(forIdentifier: code)?.capitalized(with: locale) ?? code
     }
 }
 

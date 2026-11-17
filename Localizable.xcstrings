@@ -24,209 +24,738 @@
               }
             }
           }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zostaną usunięte %lld polecenia. Tej czynności nie można cofnąć."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zostanie usuniętych %lld poleceń. Tej czynności nie można cofnąć."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zostanie usunięte %lld polecenie. Tej czynności nie można cofnąć."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zostanie usunięte %lld polecenia. Tej czynności nie można cofnąć."
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld pt" : {
-      "comment" : "Icon size in points. The placeholder is a number"
+      "comment" : "Icon size in points. The placeholder is a number",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt"
+          }
+        }
+      }
     },
     "a document" : {
-      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a document, or Internet resource, …”"
+      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a document, or Internet resource, …”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dokumentu"
+          }
+        }
+      }
     },
     "a folder" : {
-      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a folder, document, …”"
+      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a folder, document, …”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "folderu"
+          }
+        }
+      }
     },
     "a program" : {
-      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a program, folder, …”"
+      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of a program, folder, …”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "programu"
+          }
+        }
+      }
     },
     "Alias" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alias"
+          }
+        }
+      }
     },
     "Aliases" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aliasy"
+          }
+        }
+      }
     },
     "All launch modes are turned off. Turn one on in Settings to open something." : {
-      "comment" : "Cue text when no launch mode is enabled"
+      "comment" : "Cue text when no launch mode is enabled",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie tryby uruchamiania są wyłączone. Włącz któryś w Ustawieniach, aby móc cokolwiek otworzyć."
+          }
+        }
+      }
     },
     "an Internet resource" : {
-      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of an Internet resource, …”"
+      "comment" : "Cue text, first item in the list of things to type the name of: “Type the name of an Internet resource, …”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zasobu internetowego"
+          }
+        }
+      }
     },
     "App" : {
-      "comment" : "Cue icon choice: the app's own icon"
+      "comment" : "Cue icon choice: the app's own icon",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja"
+          }
+        }
+      }
     },
     "Appearance" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wygląd"
+          }
+        }
+      }
     },
     "Application" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja"
+          }
+        }
+      }
     },
     "Bold suggestion completion" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pogrubiaj dopełnienie sugestii"
+          }
+        }
+      }
     },
     "Browse" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeglądaj"
+          }
+        }
+      }
     },
     "Cancel" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        }
+      }
     },
     "Check the app name after “@” and try again." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź nazwę aplikacji po znaku „@” i spróbuj ponownie."
+          }
+        }
+      }
     },
     "Check the spelling and try again." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź pisownię i spróbuj ponownie."
+          }
+        }
+      }
     },
     "Choose an Icon Image" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz obraz ikony"
+          }
+        }
+      }
     },
     "Clear" : {
-      "comment" : "Accessibility label of the button that empties the command field"
+      "comment" : "Accessibility label of the button that empties the command field",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść"
+          }
+        }
+      }
     },
     "Clear all" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść wszystko"
+          }
+        }
+      }
     },
     "Clear All…" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść wszystko…"
+          }
+        }
+      }
     },
     "Clear invalid" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść nieprawidłowe"
+          }
+        }
+      }
     },
     "Clear Invalid" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść nieprawidłowe"
+          }
+        }
+      }
     },
     "Clear the entire command history?" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyścić całą historię poleceń?"
+          }
+        }
+      }
     },
     "Close Anyway" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij mimo to"
+          }
+        }
+      }
     },
     "Command history" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historia poleceń"
+          }
+        }
+      }
     },
     "Couldn't find that file, folder or app." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono takiego pliku, folderu ani aplikacji."
+          }
+        }
+      }
     },
     "Couldn't find the app to open the file with." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono aplikacji, w której miał zostać otwarty plik."
+          }
+        }
+      }
     },
     "Cue icon" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikona podpowiedzi"
+          }
+        }
+      }
     },
     "Cue text" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst podpowiedzi"
+          }
+        }
+      }
     },
     "Custom" : {
-      "comment" : "Cue icon choice: an image picked by the user"
+      "comment" : "Cue icon choice: an image picked by the user",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własna"
+          }
+        }
+      }
     },
     "Custom Cue text" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własny tekst podpowiedzi"
+          }
+        }
+      }
     },
     "Dark" : {
-      "comment" : "Theme: dark appearance"
+      "comment" : "Theme: dark appearance",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciemny"
+          }
+        }
+      }
     },
     "Determines the number of suggestions that can be displayed without scrolling. Doesn't influence the total number of suggestions displayed." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Określa, ile sugestii mieści się na liście bez przewijania. Nie wpływa na łączną liczbę wyświetlanych sugestii."
+          }
+        }
+      }
     },
     "Directory" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog"
+          }
+        }
+      }
     },
     "Displays what the typed command will open, with aliases and app names expanded, under the command text field. The command is rechecked on every keystroke, which can degrade performance." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyświetla pod polem polecenia, co zostanie otwarte przez wpisane polecenie, z rozwiniętymi aliasami i nazwami aplikacji. Polecenie jest sprawdzane po każdym naciśnięciu klawisza, co może obniżyć wydajność."
+          }
+        }
+      }
     },
     "document" : {
-      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program, folder, document, …”"
+      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program, folder, document, …”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dokumentu"
+          }
+        }
+      }
     },
     "Ellipsizing" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skracanie"
+          }
+        }
+      }
     },
     "End" : {
-      "comment" : "Where a long suggestion is truncated: at its end"
+      "comment" : "Where a long suggestion is truncated: at its end",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koniec"
+          }
+        }
+      }
     },
     "Enter and Escape keys can be used in place of OK and Cancel buttons. The settings window can be opened from the tray icon." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamiast przycisków OK i Anuluj można używać klawiszy Enter i Escape. Okno ustawień można otworzyć z ikony na pasku menu."
+          }
+        }
+      }
     },
     "Every command in the history can still be opened." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każde polecenie z historii nadal da się otworzyć."
+          }
+        }
+      }
     },
     "File" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik"
+          }
+        }
+      }
     },
     "folder" : {
-      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program, folder, …”"
+      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program, folder, …”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "folderu"
+          }
+        }
+      }
     },
     "General" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogólne"
+          }
+        }
+      }
     },
     "Global shortcut" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót globalny"
+          }
+        }
+      }
     },
     "Hidden file suggestions" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugestie ukrytych plików"
+          }
+        }
+      }
     },
     "Hidden files and directories appear only when the dot character is typed into the command text field." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukryte pliki i katalogi pojawiają się dopiero po wpisaniu kropki w polu polecenia."
+          }
+        }
+      }
     },
     "Hold Shift to launch a new instance of an app" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj Shift, aby uruchomić nową instancję aplikacji"
+          }
+        }
+      }
     },
     "Icon size" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmiar ikony"
+          }
+        }
+      }
     },
     "If a suggestion cannot be fully displayed, determine which part of the text should be trimmed using the triple dot character." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Określa, która część sugestii zostanie zastąpiona wielokropkiem, gdy nie mieści się ona w całości."
+          }
+        }
+      }
     },
     "If file or directory ends with @appname.app, it is opened with this app rather than the system default." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli ścieżka pliku lub katalogu kończy się na @nazwa.app, zostanie on otwarty w tej aplikacji zamiast w domyślnej."
+          }
+        }
+      }
     },
     "Internet resource" : {
-      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program or Internet resource, …”"
+      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a program or Internet resource, …”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zasobu internetowego"
+          }
+        }
+      }
     },
     "Invalid command." : {
-      "comment" : "Command expansion: the typed command can't be opened"
+      "comment" : "Command expansion: the typed command can't be opened",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprawidłowe polecenie."
+          }
+        }
+      }
     },
     "Keep Editing" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj dalej"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "comment" : "Setting: the language of the app's interface",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Język"
+          }
+        }
+      }
     },
     "Launch apps by name (from /Applications and ~/Applications). Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamia aplikacje po nazwie (z /Applications i ~/Applications). Nazwę można wpisać małymi literami i bez spacji, np. „appstore” otworzy „App Store.app”"
+          }
+        }
+      }
     },
     "Launch at login" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamiaj przy logowaniu"
+          }
+        }
+      }
     },
     "Launch Modes" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryby uruchamiania"
+          }
+        }
+      }
     },
     "Layout" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ"
+          }
+        }
+      }
     },
     "Light" : {
-      "comment" : "Theme: light appearance"
+      "comment" : "Theme: light appearance",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jasny"
+          }
+        }
+      }
     },
     "Liquid Glass" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquid Glass"
+          }
+        }
+      }
     },
     "Match the alias as a regular expression against the whole input. Use {1}, {2}, … in the target for captured groups." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopasowuje alias jako wyrażenie regularne do całego wpisanego tekstu. W celu można użyć {1}, {2}, … jako przechwyconych grup."
+          }
+        }
+      }
     },
     "Middle" : {
-      "comment" : "Where a long suggestion is truncated: in its middle"
+      "comment" : "Where a long suggestion is truncated: in its middle",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Środek"
+          }
+        }
+      }
     },
     "Mode" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb"
+          }
+        }
+      }
     },
     "Never show" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nigdy nie pokazuj"
+          }
+        }
+      }
     },
     "No invalid commands found" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono nieprawidłowych poleceń"
+          }
+        }
+      }
     },
     "OK" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
     },
     "Open app: %@" : {
-      "comment" : "Command expansion. The placeholder is an app name"
+      "comment" : "Command expansion. The placeholder is an app name",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz aplikację: %@"
+          }
+        }
+      }
     },
     "Open file: %@" : {
-      "comment" : "Command expansion. The placeholder is a file path"
+      "comment" : "Command expansion. The placeholder is a file path",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz plik: %@"
+          }
+        }
+      }
     },
     "Open file: %@ with app: %@" : {
       "comment" : "Command expansion. The placeholders are a file path and an app name",
@@ -236,14 +765,35 @@
             "state" : "translated",
             "value" : "Open file: %1$@ with app: %2$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz plik: %1$@ w aplikacji: %2$@"
+          }
         }
       }
     },
     "Open files. Paths must be absolute (starting with / or ~)" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera pliki. Ścieżki muszą być bezwzględne (zaczynać się od / lub ~)"
+          }
+        }
+      }
     },
     "Open folder: %@" : {
-      "comment" : "Command expansion. The placeholder is a folder path"
+      "comment" : "Command expansion. The placeholder is a folder path",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz folder: %@"
+          }
+        }
+      }
     },
     "Open folder: %@ with app: %@" : {
       "comment" : "Command expansion. The placeholders are a folder path and an app name",
@@ -253,38 +803,128 @@
             "state" : "translated",
             "value" : "Open folder: %1$@ with app: %2$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz folder: %1$@ w aplikacji: %2$@"
+          }
         }
       }
     },
     "Open folders. Paths must be absolute (starting with / or ~)" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera foldery. Ścieżki muszą być bezwzględne (zaczynać się od / lub ~)"
+          }
+        }
+      }
     },
     "Open HTTP/HTTPS/FTP links in the default browser. A bare hostname ending with '.app' is not opened, so that mistyped app names don't open webpages; add a protocol prefix, a port or a slash at the end to open it" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera łącza HTTP/HTTPS/FTP w domyślnej przeglądarce. Sama nazwa hosta kończąca się na „.app” nie jest otwierana, żeby błędnie wpisane nazwy aplikacji nie otwierały stron; aby ją otworzyć, dodaj prefiks protokołu, port albo ukośnik na końcu"
+          }
+        }
+      }
     },
     "Open page: %@" : {
-      "comment" : "Command expansion. The placeholder is a web address"
+      "comment" : "Command expansion. The placeholder is a web address",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz stronę: %@"
+          }
+        }
+      }
     },
     "Open with specified app" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieranie we wskazanej aplikacji"
+          }
+        }
+      }
     },
     "Open:" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz:"
+          }
+        }
+      }
     },
     "Pre-fill last command" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstawiaj ostatnie polecenie"
+          }
+        }
+      }
     },
     "program" : {
-      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a folder, program, …”"
+      "comment" : "Cue text, later item in the list of things to type the name of: “Type the name of a folder, program, …”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "programu"
+          }
+        }
+      }
     },
     "Quit" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ"
+          }
+        }
+      }
     },
     "Regex" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regex"
+          }
+        }
+      }
+    },
+    "Relaunch" : {
+      "comment" : "Button that quits and reopens the app to apply the new language",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchom ponownie"
+          }
+        }
+      }
     },
     "Remove from history" : {
-      "comment" : "Accessibility label of the button that deletes a suggestion from the command history"
+      "comment" : "Accessibility label of the button that deletes a suggestion from the command history",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń z historii"
+          }
+        }
+      }
     },
     "Removed %lld invalid commands" : {
       "comment" : "The placeholder is the number of commands removed from the history; has plural forms",
@@ -306,101 +946,368 @@
               }
             }
           }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usunięto %lld nieprawidłowe polecenia"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usunięto %lld nieprawidłowych poleceń"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usunięto %lld nieprawidłowe polecenie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usunięto %lld nieprawidłowego polecenia"
+                }
+              }
+            }
+          }
         }
       }
     },
     "Removes commands that can no longer be opened, for example because the file, folder, app or alias no longer exists." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuwa polecenia, których nie da się już otworzyć, na przykład dlatego, że plik, folder, aplikacja lub alias już nie istnieje."
+          }
+        }
+      }
     },
     "Removes every command from the history." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuwa wszystkie polecenia z historii."
+          }
+        }
+      }
     },
     "Replaces the default text, which lists what the enabled launch modes can open." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastępuje domyślny tekst, który wymienia, co można otworzyć we włączonych trybach uruchamiania."
+          }
+        }
+      }
     },
     "Reset" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć"
+          }
+        }
+      }
     },
     "Run" : {
-      "comment" : "Title of the Run window"
+      "comment" : "Title of the Run window",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamianie"
+          }
+        }
+      }
     },
     "Set Custom Image…" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz własny obraz…"
+          }
+        }
+      }
     },
     "Settings" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia"
+          }
+        }
+      }
     },
     "Show" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż"
+          }
+        }
+      }
     },
     "Show always" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawsze pokazuj"
+          }
+        }
+      }
     },
     "Show Buttons" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż przyciski"
+          }
+        }
+      }
     },
     "Show command expansion" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż rozwinięcie polecenia"
+          }
+        }
+      }
     },
     "Show conditionally" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj warunkowo"
+          }
+        }
+      }
     },
     "Show Cue icon" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż ikonę podpowiedzi"
+          }
+        }
+      }
     },
     "Show Cue text" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż tekst podpowiedzi"
+          }
+        }
+      }
     },
     "Show last command instead of an empty prompt when the Run dialog is opened." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po otwarciu okna Uruchamianie pole zawiera ostatnie polecenie zamiast być puste."
+          }
+        }
+      }
     },
     "Show suggestions" : {
-      "comment" : "Accessibility label of the button that opens the suggestion list"
+      "comment" : "Accessibility label of the button that opens the suggestion list",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż sugestie"
+          }
+        }
+      }
     },
     "Shows the Run dialog from any app. Click the shortcut and press a new key combination to change it; Escape cancels." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje okno Uruchamianie z dowolnej aplikacji. Aby zmienić skrót, kliknij go i naciśnij nową kombinację klawiszy; Escape anuluje."
+          }
+        }
+      }
     },
     "Some aliases are incomplete and will not be saved when this window closes." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektóre aliasy są niekompletne i nie zostaną zapisane po zamknięciu tego okna."
+          }
+        }
+      }
     },
     "Space" : {
-      "comment" : "Name of the space bar in a keyboard shortcut, as in ⌥Space"
+      "comment" : "Name of the space bar in a keyboard shortcut, as in ⌥Space",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spacja"
+          }
+        }
+      }
     },
     "Start" : {
-      "comment" : "Where a long suggestion is truncated: at its start"
+      "comment" : "Where a long suggestion is truncated: at its start",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Początek"
+          }
+        }
+      }
     },
     "Suggestions" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugestie"
+          }
+        }
+      }
     },
     "System" : {
-      "comment" : "Theme: follow the system appearance"
+      "comment" : "Language choice: follow the system language\nTheme: follow the system appearance",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemowy"
+          }
+        }
+      }
+    },
+    "Takes effect after Run is relaunched." : {
+      "comment" : "Shown under the language setting after the language was changed",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana zacznie działać po ponownym uruchomieniu aplikacji Run."
+          }
+        }
+      }
     },
     "Target" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cel"
+          }
+        }
+      }
     },
     "Terminal" : {
-      "comment" : "Cue icon choice: a terminal symbol"
+      "comment" : "Cue icon choice: a terminal symbol",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
     },
     "Theme" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motyw"
+          }
+        }
+      }
     },
     "This shortcut could not be registered. Another app may already be using it." : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zarejestrować tego skrótu. Być może używa go już inna aplikacja."
+          }
+        }
+      }
     },
     "Type shortcut…" : {
-      "comment" : "Shown on the shortcut button while it waits for a key combination"
+      "comment" : "Shown on the shortcut button while it waits for a key combination",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij skrót…"
+          }
+        }
+      }
     },
     "Type the name of %@, and macOS will open it for you." : {
-      "comment" : "Cue text. The placeholder is a list such as “a program, folder, document, or Internet resource”"
+      "comment" : "Cue text. The placeholder is a list such as “a program, folder, document, or Internet resource”",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz nazwę %@, a system macOS otworzy ten element."
+          }
+        }
+      }
     },
     "URL" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        }
+      }
     },
     "Visible suggestions" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widoczne sugestie"
+          }
+        }
+      }
     },
     "Window" : {
-      "comment" : "Cue icon choice: a window symbol"
+      "comment" : "Cue icon choice: a window symbol",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
