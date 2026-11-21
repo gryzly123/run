@@ -4,7 +4,10 @@ DERIVED_DATA = .build/xcode
 PRODUCT      = $(DERIVED_DATA)/Build/Products/Release/$(BUNDLE_NAME)
 SIGN_ID     ?= -
 
-.PHONY: all build bundle test coretest apptest uitest clean install
+DMG          = $(APP_NAME).dmg
+DMG_STAGING  = .build/dmg
+
+.PHONY: all build bundle dmg test coretest apptest uitest clean install
 
 all: bundle
 
@@ -30,6 +33,16 @@ bundle: build
 	@ditto $(PRODUCT) $(BUNDLE_NAME)
 	@echo "Built $(BUNDLE_NAME)"
 
+# Disk image with Run.app and an Applications shortcut to drag it onto.
+dmg: bundle
+	@rm -rf $(DMG_STAGING) $(DMG)
+	@mkdir -p $(DMG_STAGING)
+	@ditto $(BUNDLE_NAME) $(DMG_STAGING)/$(BUNDLE_NAME)
+	@ln -s /Applications $(DMG_STAGING)/Applications
+	@hdiutil create -quiet -volname "$(APP_NAME)" -srcfolder $(DMG_STAGING) -fs HFS+ -format UDZO -ov $(DMG)
+	@rm -rf $(DMG_STAGING)
+	@echo "Built $(DMG)"
+
 TEST_FLAGS = -project Run.xcodeproj -destination "platform=macOS" -derivedDataPath $(DERIVED_DATA)
 
 # Fast tests: RunCore logic plus the app's views driven in-process.
@@ -51,4 +64,4 @@ install: bundle
 	@echo "Installed to /Applications/$(BUNDLE_NAME)"
 
 clean:
-	@rm -rf $(BUNDLE_NAME) .build Packages/RunCore/.build
+	@rm -rf $(BUNDLE_NAME) $(DMG) .build Packages/RunCore/.build
