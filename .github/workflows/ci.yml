@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_app_tests:
+        description: "Also run the app-hosted tests (slower; RunCore tests always run)"
+        type: boolean
+        default: true
+      build_dmg:
+        description: "Build Run.dmg and attach it to the run (only if tests pass)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build & test
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: xcodebuild -version && swift --version
+
+      - name: RunCore tests
+        run: swift test --package-path Packages/RunCore
+
+      # Ad-hoc signed, no team: CI has no signing certificates.
+      # The UI tests (RunUITests) are left out on purpose: they need Accessibility
+      # permission and synthesized input, which hosted runners don't grant.
+      - name: App tests
+        if: ${{ inputs.run_app_tests }}
+        run: |
+          xcodebuild test \
+            -project Run.xcodeproj \
+            -scheme Run \
+            -destination "platform=macOS" \
+            -derivedDataPath .build/xcode \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            DEVELOPMENT_TEAM= \
+            | tee xcodebuild.log
+          exit ${PIPESTATUS[0]}
+
+      # Universal (arm64 + x86_64), ad-hoc signed, not notarized.
+      - name: Build DMG
+        if: ${{ inputs.build_dmg }}
+        id: dmg
+        run: |
+          make dmg
+          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Run.app/Contents/Info.plist)
+          name="Run-${version}-${GITHUB_SHA::7}"
+          mv Run.dmg "${name}.dmg"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+
+      # GitHub always serves artifacts zipped, so the download is a .zip holding the .dmg.
+      - name: Upload DMG
+        if: ${{ inputs.build_dmg }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.dmg.outputs.name }}
+          path: ${{ steps.dmg.outputs.name }}.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload test log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
