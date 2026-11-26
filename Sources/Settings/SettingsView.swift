@@ -243,7 +243,7 @@ private struct AppearanceSettingsPane: View {
                             VStack(alignment: .trailing, spacing: 8) {
                                 Picker("", selection: $settings.cueIconMode) {
                                     ForEach(CueIconMode.allCases, id: \.self) { mode in
-                                        Text(verbatim: mode.localizedName).tag(mode).disabled(mode == .app)
+                                        Text(verbatim: mode.localizedName).tag(mode)
                                     }
                                 }
                                 .pickerStyle(.segmented)
