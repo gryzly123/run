@@ -1,0 +1,83 @@
+import RunCore
+import Testing
+@testable import Run
+
+@Suite struct AppSettingsTests {
+    private func makeSettings(_ store: InMemoryKeyValueStore = InMemoryKeyValueStore()) -> AppSettings {
+        AppSettings(store: store, loginItem: UnavailableLoginItem())
+    }
+
+    // MARK: Cue text
+
+    @Test(arguments: ["", "   ", "\n"])
+    func blankCustomCueTextShowsTheAutomaticText(custom: String) {
+        let settings = makeSettings()
+        settings.customCueText = custom
+        #expect(settings.cueText == CueText.automaticText(for: settings.resolverOptions))
+    }
+
+    @Test func customCueTextIsShownWithoutAnyOtherSwitch() {
+        let settings = makeSettings()
+        settings.customCueText = "What shall we open?"
+        #expect(settings.cueText == "What shall we open?")
+    }
+
+    @Test func textTypedWhileTheOldCustomCueSwitchWasOffIsDropped() {
+        let store = InMemoryKeyValueStore(["useCustomCueText": false, "customCueText": "Hidden draft"])
+        let settings = makeSettings(store)
+
+        #expect(settings.customCueText == "")
+        #expect(settings.cueText == CueText.automaticText(for: settings.resolverOptions))
+        #expect(store.values["useCustomCueText"] == nil)
+        #expect(makeSettings(store).customCueText == "")
+    }
+
+    @Test func textShownWhileTheOldCustomCueSwitchWasOnIsKept() {
+        let store = InMemoryKeyValueStore(["useCustomCueText": true, "customCueText": "Shown text"])
+        let settings = makeSettings(store)
+
+        #expect(settings.cueText == "Shown text")
+        #expect(store.values["useCustomCueText"] == nil)
+    }
+
+    // MARK: Window title
+
+    @Test(arguments: ["", "  ", "\n"])
+    func blankWindowTitleUsesTheDefaultTitle(custom: String) {
+        let settings = makeSettings()
+        settings.customWindowTitle = custom
+        #expect(settings.windowTitle == "Run")
+        #expect(AppSettings.defaultWindowTitle == "Run")
+    }
+
+    @Test func customWindowTitleIsUsedAndPersisted() {
+        let store = InMemoryKeyValueStore()
+        makeSettings(store).customWindowTitle = "Launcher"
+        #expect(makeSettings(store).windowTitle == "Launcher")
+    }
+
+    // MARK: Window placement
+
+    @Test func windowOpensLikeSpotlightByDefault() {
+        let settings = makeSettings()
+        #expect(settings.windowPlacement == .spotlight)
+        #expect(settings.lastWindowPosition == nil)
+    }
+
+    @Test func placementAndLastPositionSurviveARelaunch() {
+        let store = InMemoryKeyValueStore()
+        let settings = makeSettings(store)
+        settings.windowPlacement = .last
+        settings.lastWindowPosition = RelativeWindowPosition(x: 0.25, y: 0.8)
+
+        let relaunched = makeSettings(store)
+        #expect(relaunched.windowPlacement == .last)
+        #expect(relaunched.lastWindowPosition == RelativeWindowPosition(x: 0.25, y: 0.8))
+    }
+
+    @Test func everyPlacementHasADistinctName() {
+        let names = WindowPlacementMode.allCases.map(\.localizedName)
+        #expect(Set(names).count == WindowPlacementMode.allCases.count)
+        #expect(names == ["Windows", "Spotlight", "Center", "Last"])
+    }
+}

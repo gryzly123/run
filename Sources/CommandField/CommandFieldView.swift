@@ -19,7 +19,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         var hiddenFileSuggestionMode: HiddenFileSuggestionMode = .conditional
     }
 
-    private let textField = NSTextField()
+    private let textField = NonVibrantTextField()
     private let clearButton = NSButton()
     private let dropdownButton = NSButton()
     private var popup: SuggestionPopupController?
@@ -255,6 +255,12 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             layer?.backgroundColor = opaqueBackgroundColor
             layer?.borderColor = effectiveAppearance.resolvedCGColor(.separatorColor)
         }
+        // On a glass backdrop the inherited appearance is a vibrant one, whose label color is a gray meant to be
+        // blended with what's behind the window. The command text should read like ordinary text instead.
+        let ordinaryAppearance = NSAppearance(named: effectiveAppearance.isDark ? .darkAqua : .aqua)
+        for subview in [textField, clearButton, dropdownButton] where subview.appearance?.name != ordinaryAppearance?.name {
+            subview.appearance = ordinaryAppearance
+        }
         textField.textColor = .labelColor
         textField.currentEditor()?.textColor = .labelColor
         clearButton.contentTintColor = .secondaryLabelColor
@@ -447,5 +453,38 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private func placeInsertionPointAtEnd() {
         let end = textField.stringValue.utf16.count
         textField.currentEditor()?.selectedRange = NSRange(location: end, length: 0)
+    }
+}
+
+/// Text field that AppKit never blends with a glass or blurred backdrop, nor does the field editor drawing the text
+/// while it is typed, so the command reads like ordinary text.
+final class NonVibrantTextField: NSTextField {
+    override class var cellClass: AnyClass? {
+        get { NonVibrantTextFieldCell.self }
+        set {}
+    }
+
+    override var allowsVibrancy: Bool { false }
+}
+
+private final class NonVibrantTextFieldCell: NSTextFieldCell {
+    private lazy var fieldEditor: NonVibrantFieldEditor = {
+        let editor = NonVibrantFieldEditor()
+        editor.isFieldEditor = true
+        return editor
+    }()
+
+    override func fieldEditor(for controlView: NSView) -> NSTextView? {
+        fieldEditor
+    }
+}
+
+private final class NonVibrantFieldEditor: NSTextView {
+    override var allowsVibrancy: Bool { false }
+}
+
+private extension NSAppearance {
+    var isDark: Bool {
+        bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark]).map { [.darkAqua, .vibrantDark].contains($0) } ?? false
     }
 }

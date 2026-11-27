@@ -12,9 +12,12 @@ struct RunView: View {
     var onContentHeightChange: (CGFloat) -> Void
 
     private var settings: AppSettings { .shared }
-    private static let buttonLabelWidth: CGFloat = 50
-    private static let openLabelWidth: CGFloat = 44
+    /// The narrowest the OK, Cancel and Browse buttons get; they all grow to fit the longest label.
+    private static let minButtonLabelWidth: CGFloat = 50
     private static let openRowSpacing: CGFloat = 8
+
+    /// The width of the widest of the OK, Cancel and Browse labels, which all three buttons take.
+    @State private var buttonLabelWidth: CGFloat = Self.minButtonLabelWidth
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -24,8 +27,11 @@ struct RunView: View {
             VStack(alignment: .leading, spacing: 4) {
                 openRow
                 if settings.showExpansionSummary {
-                    ExpansionSummaryLabel(proxy: proxy)
-                        .padding(.leading, Self.openLabelWidth + Self.openRowSpacing)
+                    HStack(spacing: Self.openRowSpacing) {
+                        // Indents the summary to line up with the command field, whatever the label's length.
+                        openLabel.hidden()
+                        ExpansionSummaryLabel(proxy: proxy)
+                    }
                 }
             }
             .zIndex(1)
@@ -93,9 +99,8 @@ struct RunView: View {
 
     private var openRow: some View {
         HStack(spacing: Self.openRowSpacing) {
-            Text("Open:")
-                .font(.system(size: 13))
-                .frame(width: Self.openLabelWidth, alignment: .trailing)
+            openLabel
+                .accessibilityIdentifier(UITestingContract.openLabelIdentifier)
 
             RunCommandField(
                 text: $proxy.command,
@@ -111,6 +116,14 @@ struct RunView: View {
             .zIndex(1)
         }
         .zIndex(1)
+    }
+
+    /// Never truncated: the command field gives up the room the label needs.
+    private var openLabel: some View {
+        Text("Open:")
+            .font(.system(size: 13))
+            .lineLimit(1)
+            .fixedSize()
     }
 
     private var commandFieldConfiguration: CommandFieldView.Configuration {
@@ -134,20 +147,33 @@ struct RunView: View {
             .foregroundStyle(.secondary)
             .help("Settings")
             Spacer()
-            OKButton(proxy: proxy, labelWidth: Self.buttonLabelWidth, action: runCommand)
-            Button {
-                onCancel()
-            } label: {
-                Text("Cancel").frame(width: Self.buttonLabelWidth)
+            // Each label reports its natural width and is laid out as wide as the widest one,
+            // so the three buttons are equally wide and none is truncated.
+            HStack(spacing: 8) {
+                OKButton(proxy: proxy, labelWidth: buttonLabelWidth, action: runCommand)
+                Button {
+                    onCancel()
+                } label: {
+                    Text("Cancel")
+                        .lineLimit(1)
+                        .sharingWidestLabelWidth(buttonLabelWidth)
+                }
+                .keyboardShortcut(.cancelAction)
+                .controlSize(.regular)
+                .accessibilityIdentifier(UITestingContract.cancelButtonIdentifier)
+                Button {
+                    onBrowse()
+                } label: {
+                    Text("Browse")
+                        .lineLimit(1)
+                        .sharingWidestLabelWidth(buttonLabelWidth)
+                }
+                .controlSize(.regular)
+                .accessibilityIdentifier(UITestingContract.browseButtonIdentifier)
             }
-            .keyboardShortcut(.cancelAction)
-            .controlSize(.regular)
-            Button {
-                onBrowse()
-            } label: {
-                Text("Browse").frame(width: Self.buttonLabelWidth)
+            .onPreferenceChange(WidestButtonLabelWidthKey.self) { widestLabelWidth in
+                buttonLabelWidth = max(Self.minButtonLabelWidth, ceil(widestLabelWidth))
             }
-            .controlSize(.regular)
         }
     }
 
@@ -169,19 +195,49 @@ private struct OKButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) {
-                if proxy.isShiftHeld {
-                    Image(systemName: "plus.rectangle.on.rectangle")
-                }
-                Text("OK")
+            ZStack {
+                // Reserves room for the Shift symbol, so that the buttons don't resize while Shift is held.
+                label(showingNewInstanceSymbol: true).hidden()
+                label(showingNewInstanceSymbol: proxy.isShiftHeld)
             }
-            .frame(width: labelWidth)
+            .sharingWidestLabelWidth(labelWidth)
         }
         .keyboardShortcut(.defaultAction)
         .controlSize(.regular)
         .help("Hold Shift to launch a new instance of an app")
         .accessibilityIdentifier(UITestingContract.okButtonIdentifier)
         .accessibilityValue(Text(verbatim: proxy.isShiftHeld ? UITestingContract.okButtonNewInstanceValue : ""))
+    }
+
+    private func label(showingNewInstanceSymbol: Bool) -> some View {
+        HStack(spacing: 4) {
+            if showingNewInstanceSymbol {
+                Image(systemName: "plus.rectangle.on.rectangle")
+            }
+            Text("OK")
+                .lineLimit(1)
+        }
+    }
+}
+
+private struct WidestButtonLabelWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+private extension View {
+    /// Reports this label's natural width to `WidestButtonLabelWidthKey`, then lays it out `width` wide.
+    func sharingWidestLabelWidth(_ width: CGFloat) -> some View {
+        fixedSize()
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.preference(key: WidestButtonLabelWidthKey.self, value: geometry.size.width)
+                }
+            }
+            .frame(width: width)
     }
 }
 

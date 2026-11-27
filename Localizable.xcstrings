@@ -204,6 +204,17 @@
         }
       }
     },
+    "Center" : {
+      "comment" : "Run window position: the exact middle of the screen",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Środek"
+          }
+        }
+      }
+    },
     "Check the app name after “@” and try again." : {
       "localizations" : {
         "pl" : {
@@ -341,16 +352,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ikona podpowiedzi"
-          }
-        }
-      }
-    },
-    "Cue text" : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekst podpowiedzi"
           }
         }
       }
@@ -613,6 +614,17 @@
         }
       }
     },
+    "Last" : {
+      "comment" : "Run window position: where the window was last closed",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie"
+          }
+        }
+      }
+    },
     "Launch apps by name (from /Applications and ~/Applications). Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'" : {
       "localizations" : {
         "pl" : {
@@ -649,6 +661,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Układ"
+          }
+        }
+      }
+    },
+    "Leave empty to use the default title." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostaw puste, aby użyć domyślnego tytułu."
           }
         }
       }
@@ -863,6 +885,16 @@
         }
       }
     },
+    "Position" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Położenie"
+          }
+        }
+      }
+    },
     "Pre-fill last command" : {
       "localizations" : {
         "pl" : {
@@ -995,16 +1027,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usuwa wszystkie polecenia z historii."
-          }
-        }
-      }
-    },
-    "Replaces the default text, which lists what the enabled launch modes can open." : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zastępuje domyślny tekst, który wymienia, co można otworzyć we włączonych trybach uruchamiania."
           }
         }
       }
@@ -1172,6 +1194,17 @@
         }
       }
     },
+    "Spotlight" : {
+      "comment" : "Run window position: centered, a little above the middle, like Spotlight",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
+          }
+        }
+      }
+    },
     "Start" : {
       "comment" : "Where a long suggestion is truncated: at its start",
       "localizations" : {
@@ -1232,6 +1265,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "The window opens centered, a little above the middle of the screen." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno otwiera się na środku, nieco powyżej połowy wysokości ekranu."
+          }
+        }
+      }
+    },
+    "The window opens in the bottom left corner of the screen, like the classic Windows Run dialog." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno otwiera się w lewym dolnym rogu ekranu, jak klasyczne okno Uruchamianie w systemie Windows."
+          }
+        }
+      }
+    },
+    "The window opens in the exact middle of the screen." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno otwiera się dokładnie na środku ekranu."
+          }
+        }
+      }
+    },
+    "The window opens where it was last closed, kept in proportion on screens of a different size." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno otwiera się tam, gdzie zostało ostatnio zamknięte, z zachowaniem proporcji na ekranach o innym rozmiarze."
           }
         }
       }
@@ -1305,6 +1378,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okno"
+          }
+        }
+      }
+    },
+    "Window title" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł okna"
+          }
+        }
+      }
+    },
+    "Windows" : {
+      "comment" : "Run window position: bottom left corner, like the Windows Run dialog",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows"
           }
         }
       }

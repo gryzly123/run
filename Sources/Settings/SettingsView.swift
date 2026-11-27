@@ -197,6 +197,47 @@ private struct AppearanceSettingsPane: View {
                 .pickerStyle(.segmented)
                 Toggle("Liquid Glass", isOn: $settings.liquidGlassEnabled)
             }
+            Section("Window") {
+                LabeledContent {
+                    TextField(
+                        "Window title",
+                        text: $settings.customWindowTitle,
+                        prompt: Text(verbatim: AppSettings.defaultWindowTitle)
+                    )
+                    .labelsHidden()
+                    .frame(width: 160)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Window title")
+                        Text("Leave empty to use the default title.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    // A pop-up menu rather than segments: four segments don't fit beside the label in every language.
+                    Picker("Position", selection: $settings.windowPlacement) {
+                        ForEach(WindowPlacementMode.allCases, id: \.self) { placement in
+                            Text(verbatim: placement.localizedName).tag(placement)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    // Every description is laid out, but only the chosen one shown, so the row keeps the height
+                    // of the longest and nothing below it moves when the choice changes.
+                    ZStack(alignment: .topLeading) {
+                        ForEach(WindowPlacementMode.allCases, id: \.self) { placement in
+                            Text(verbatim: placement.localizedDescription)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .opacity(placement == settings.windowPlacement ? 1 : 0)
+                                .accessibilityHidden(placement != settings.windowPlacement)
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+            }
             Section("Layout") {
                 Toggle(isOn: $settings.showButtons) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -218,18 +259,10 @@ private struct AppearanceSettingsPane: View {
                 }
                 Toggle("Show Cue text", isOn: $settings.showCueText)
                 if settings.showCueText {
-                    Toggle(isOn: $settings.useCustomCueText) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Custom Cue text")
-                            Text("Replaces the default text, which lists what the enabled launch modes can open.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    if settings.useCustomCueText {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Custom Cue text")
                         TextField(
-                            "Cue text",
+                            "Custom Cue text",
                             text: $settings.customCueText,
                             prompt: Text(verbatim: CueText.automaticText(for: settings.resolverOptions)),
                             axis: .vertical
@@ -239,21 +272,17 @@ private struct AppearanceSettingsPane: View {
                     }
                     Toggle("Show Cue icon", isOn: $settings.showCueIcon)
                     if settings.showCueIcon {
-                        LabeledContent {
-                            VStack(alignment: .trailing, spacing: 8) {
-                                Picker("", selection: $settings.cueIconMode) {
-                                    ForEach(CueIconMode.allCases, id: \.self) { mode in
-                                        Text(verbatim: mode.localizedName).tag(mode)
-                                    }
-                                }
-                                .pickerStyle(.segmented)
-                                .labelsHidden()
-                                if settings.cueIconMode == .custom {
-                                    Button("Set Custom Image…") { pickCustomIcon() }
-                                }
+                        Picker("Cue icon", selection: $settings.cueIconMode) {
+                            ForEach(CueIconMode.allCases, id: \.self) { mode in
+                                Text(verbatim: mode.localizedName).tag(mode)
                             }
-                        } label: {
-                            Text("Cue icon")
+                        }
+                        .pickerStyle(.menu)
+                        if settings.cueIconMode == .custom {
+                            HStack {
+                                Spacer()
+                                Button("Set Custom Image…") { pickCustomIcon() }
+                            }
                         }
                         LabeledContent {
                             HStack(spacing: 8) {

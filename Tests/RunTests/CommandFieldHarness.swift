@@ -76,6 +76,9 @@ final class CommandFieldHarness {
 
     var visibleText: String { textField.stringValue }
 
+    /// Whether AppKit may blend the typed text with a glass backdrop, through the field or the editor drawing it.
+    var textAllowsVibrancy: Bool { textField.allowsVibrancy || fieldEditor.allowsVibrancy }
+
     var isSuggestionListVisible: Bool { suggestionWindow?.isVisible == true }
 
     var suggestionCount: Int { suggestionTable?.numberOfRows ?? 0 }
