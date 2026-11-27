@@ -60,7 +60,16 @@ extension AppSettings {
 extension AppSettings {
     /// The hint above the command field: the user's own text, or one describing the enabled launch modes.
     var cueText: String {
-        CueText.text(custom: useCustomCueText ? customCueText : nil, options: resolverOptions)
+        CueText.text(custom: customCueText, options: resolverOptions)
+    }
+
+    /// The Run window's title: the user's own, or the default one when that is blank.
+    var windowTitle: String {
+        customWindowTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Self.defaultWindowTitle : customWindowTitle
+    }
+
+    static var defaultWindowTitle: String {
+        String(localized: "Run", comment: "Title of the Run window")
     }
 }
 

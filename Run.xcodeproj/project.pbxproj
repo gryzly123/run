@@ -37,6 +37,7 @@
 		FFFFFF000000000000000122 /* UITestingContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF000000000000000001 /* UITestingContract.swift */; };
 		FFFFFF0000000000000001A3 /* HotKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF0000000000000000A3 /* HotKeyTests.swift */; };
 		FFFFFF0000000000000001A6 /* CueTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF0000000000000000A6 /* CueTextTests.swift */; };
+		FFFFFF0000000000000001A7 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF0000000000000000A7 /* AppSettingsTests.swift */; };
 		FFFFFF0000000000000001F3 /* RunWindowLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF0000000000000000F3 /* RunWindowLayoutTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -90,6 +91,7 @@
 		FFFFFF000000000000000032 /* RunUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FFFFFF0000000000000000A3 /* HotKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeyTests.swift; sourceTree = "<group>"; };
 		FFFFFF0000000000000000A6 /* CueTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueTextTests.swift; sourceTree = "<group>"; };
+		FFFFFF0000000000000000A7 /* AppSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsTests.swift; sourceTree = "<group>"; };
 		FFFFFF0000000000000000F3 /* RunWindowLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunWindowLayoutTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -227,6 +229,7 @@
 				FFFFFF0000000000000000F3 /* RunWindowLayoutTests.swift */,
 				FFFFFF0000000000000000A3 /* HotKeyTests.swift */,
 				FFFFFF0000000000000000A6 /* CueTextTests.swift */,
+				FFFFFF0000000000000000A7 /* AppSettingsTests.swift */,
 			);
 			path = RunTests;
 			sourceTree = "<group>";
@@ -392,6 +395,7 @@
 				FFFFFF0000000000000001F3 /* RunWindowLayoutTests.swift in Sources */,
 				FFFFFF0000000000000001A3 /* HotKeyTests.swift in Sources */,
 				FFFFFF0000000000000001A6 /* CueTextTests.swift in Sources */,
+				FFFFFF0000000000000001A7 /* AppSettingsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

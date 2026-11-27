@@ -7,6 +7,9 @@ enum UITestingContract {
     static let commandFieldIdentifier = "commandField"
     static let suggestionListIdentifier = "suggestionList"
     static let okButtonIdentifier = "okButton"
+    static let cancelButtonIdentifier = "cancelButton"
+    static let browseButtonIdentifier = "browseButton"
+    static let openLabelIdentifier = "openLabel"
     static let expansionSummaryIdentifier = "expansionSummary"
     static let okButtonNewInstanceValue = "Launches a new instance"
 }

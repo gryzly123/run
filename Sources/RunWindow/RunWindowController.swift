@@ -35,7 +35,7 @@ final class RunWindowController: NSWindowController {
             defer: false
         )
 
-        window.title = String(localized: "Run", comment: "Title of the Run window")
+        window.title = AppSettings.shared.windowTitle
         window.minSize = NSSize(width: Self.minWidth, height: Self.initialWindowHeight)
         window.maxSize = NSSize(width: Self.maxWidth, height: Self.initialWindowHeight)
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
@@ -43,7 +43,6 @@ final class RunWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         // participatesInCycle: visible in Mission Control, DockDoor, Cmd-Tab
         window.collectionBehavior = [.managed, .moveToActiveSpace, .participatesInCycle]
-        window.center()
 
         super.init(window: window)
 
@@ -102,6 +101,7 @@ final class RunWindowController: NSWindowController {
         guard let window else { return }
         let settings = AppSettings.shared
         window.appearance = settings.appearanceMode.nsAppearance
+        window.title = settings.windowTitle
 
         let isTranslucent = settings.liquidGlassEnabled
         window.titlebarAppearsTransparent = isTranslucent
@@ -144,11 +144,31 @@ final class RunWindowController: NSWindowController {
     func showAndFocus() {
         guard let window else { return }
 
+        if !window.isVisible {
+            placeOnActiveScreen()
+        }
         showWindow(nil)
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
         focusInput()
+    }
+
+    /// Moves the window to where the placement setting puts it, on the screen the user is working on.
+    func placeOnActiveScreen() {
+        guard let window, let screen = NSScreen.main ?? window.screen ?? NSScreen.screens.first else { return }
+        let settings = AppSettings.shared
+        let origin = settings.windowPlacement.origin(
+            forWindowSize: window.frame.size,
+            in: screen.visibleFrame,
+            restoring: settings.lastWindowPosition
+        )
+        window.setFrameOrigin(origin)
+    }
+
+    private func saveWindowPosition() {
+        guard let window, let screen = window.screen else { return }
+        AppSettings.shared.lastWindowPosition = RelativeWindowPosition(of: window.frame, in: screen.visibleFrame)
     }
 
     private func execute(_ command: String, launchingNewAppInstance: Bool) {
@@ -194,6 +214,7 @@ extension RunWindowController: NSWindowDelegate {
         if let width = window?.frame.size.width {
             AppSettings.shared.runWindowWidth = width
         }
+        saveWindowPosition()
         onClose?()
     }
 }

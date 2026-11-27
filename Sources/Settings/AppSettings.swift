@@ -77,6 +77,26 @@ enum SuggestionEllipsisMode: String, CaseIterable, Codable {
     }
 }
 
+extension WindowPlacementMode {
+    var localizedName: String {
+        switch self {
+        case .windows:       String(localized: "Windows", comment: "Run window position: bottom left corner, like the Windows Run dialog")
+        case .spotlight: String(localized: "Spotlight", comment: "Run window position: centered, a little above the middle, like Spotlight")
+        case .center:    String(localized: "Center", comment: "Run window position: the exact middle of the screen")
+        case .last:   String(localized: "Last", comment: "Run window position: where the window was last closed")
+        }
+    }
+
+    var localizedDescription: String {
+        switch self {
+        case .windows:       String(localized: "The window opens in the bottom left corner of the screen, like the classic Windows Run dialog.")
+        case .spotlight: String(localized: "The window opens centered, a little above the middle of the screen.")
+        case .center:    String(localized: "The window opens in the exact middle of the screen.")
+        case .last:   String(localized: "The window opens where it was last closed, kept in proportion on screens of a different size.")
+        }
+    }
+}
+
 @Observable
 final class AppSettings {
     @ObservationIgnored private let store: KeyValueStore
@@ -211,12 +231,26 @@ final class AppSettings {
         didSet { store.set(showCueText, for: Stored.showCueText) }
     }
 
-    var useCustomCueText: Bool {
-        didSet { store.set(useCustomCueText, for: Stored.useCustomCueText) }
-    }
-
+    /// Replaces the automatic cue text unless blank.
     var customCueText: String {
         didSet { store.set(customCueText, for: Stored.customCueText) }
+    }
+
+    /// Replaces the default window title unless blank.
+    var customWindowTitle: String {
+        didSet {
+            store.set(customWindowTitle, for: Stored.customWindowTitle)
+            notifyAppearanceChanged()
+        }
+    }
+
+    var windowPlacement: WindowPlacementMode {
+        didSet { store.set(windowPlacement, for: Stored.windowPlacement) }
+    }
+
+    /// Where the Run window was last closed, used by `WindowPlacementMode.last`.
+    var lastWindowPosition: RelativeWindowPosition? {
+        didSet { store.set(lastWindowPosition, for: Stored.lastWindowPosition) }
     }
 
     var showCueIcon: Bool {
@@ -258,8 +292,12 @@ final class AppSettings {
         static let cueIconMode = Setting("menuBarIconMode", default: CueIconMode.window)
         static let iconSize = Setting("iconSize", default: CGFloat(40))
         static let showCueText = Setting("showCueText", default: true)
-        static let useCustomCueText = Setting("useCustomCueText", default: false)
+        /// No longer used: blank custom text now means automatic text. Read once to migrate.
+        static let legacyUseCustomCueText = Setting<Bool?>("useCustomCueText")
         static let customCueText = Setting("customCueText", default: "")
+        static let customWindowTitle = Setting("customWindowTitle", default: "")
+        static let windowPlacement = Setting("windowPlacement", default: WindowPlacementMode.spotlight)
+        static let lastWindowPosition = Setting<RelativeWindowPosition?>.json("lastWindowPosition", default: nil)
         static let showCueIcon = Setting("showCueIcon", default: true)
         static let showButtons = Setting("showButtons", default: true)
         static let showExpansionSummary = Setting("showExpansionSummary", default: false)
@@ -292,12 +330,25 @@ final class AppSettings {
         cueIconMode = store.value(for: Stored.cueIconMode)
         iconSize = store.value(for: Stored.iconSize)
         showCueText = store.value(for: Stored.showCueText)
-        useCustomCueText = store.value(for: Stored.useCustomCueText)
         customCueText = store.value(for: Stored.customCueText)
+        customWindowTitle = store.value(for: Stored.customWindowTitle)
+        windowPlacement = store.value(for: Stored.windowPlacement)
+        lastWindowPosition = store.value(for: Stored.lastWindowPosition)
         showCueIcon = store.value(for: Stored.showCueIcon)
         showButtons = store.value(for: Stored.showButtons)
         showExpansionSummary = store.value(for: Stored.showExpansionSummary)
         customCueIconData = store.value(for: Stored.customCueIconData)
+        migrateLegacyCustomCueTextSwitch()
+    }
+
+    /// Custom cue text used to need a switch turned on; text typed with the switch off was kept but not shown.
+    /// Now that any non-blank text is shown, such text is dropped so the cue doesn't change unexpectedly.
+    private func migrateLegacyCustomCueTextSwitch() {
+        guard let useCustomCueText = store.value(for: Stored.legacyUseCustomCueText) else { return }
+        if !useCustomCueText {
+            customCueText = ""
+        }
+        store.removeObject(forKey: Stored.legacyUseCustomCueText.key)
     }
 
     private func notifyAppearanceChanged() {

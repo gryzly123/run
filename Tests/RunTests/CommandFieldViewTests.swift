@@ -10,6 +10,15 @@ import Testing
         body(harness)
     }
 
+    // MARK: Appearance
+
+    @Test func typedTextIsNotBlendedWithAGlassBackdrop() {
+        withHarness { harness in
+            harness.type("alpha")
+            #expect(!harness.textAllowsVibrancy)
+        }
+    }
+
     // MARK: Opening the list
 
     @Test func typingShowsMatchingSuggestionsWithNothingHighlighted() {

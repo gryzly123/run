@@ -146,3 +146,44 @@ final class RunWindowUITests: XCTestCase {
         XCTFail("Timed out waiting until \(expectation)", file: file, line: line)
     }
 }
+
+/// Layout checks in Polish, whose labels are longer than the English ones.
+final class RunWindowPolishLayoutUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(pl)"]
+        app.launch()
+        XCTAssertTrue(app.textFields[UITestingContract.commandFieldIdentifier].waitForExistence(timeout: 10))
+    }
+
+    override func tearDownWithError() throws {
+        app.terminate()
+    }
+
+    func testOpenLabelIsNotTruncated() {
+        let label = app.staticTexts[UITestingContract.openLabelIdentifier]
+        XCTAssertTrue(label.exists)
+        let fullTextWidth = ("Otwórz:" as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 13)]).width
+        XCTAssertGreaterThanOrEqual(label.frame.width, fullTextWidth.rounded(.down))
+    }
+
+    func testBottomButtonsAreEquallyWideAndFitTheirLabels() {
+        let buttons = [
+            UITestingContract.okButtonIdentifier,
+            UITestingContract.cancelButtonIdentifier,
+            UITestingContract.browseButtonIdentifier,
+        ].map { app.buttons[$0] }
+        buttons.forEach { XCTAssertTrue($0.exists) }
+
+        let widths = buttons.map(\.frame.width)
+        XCTAssertEqual(widths.max()! - widths.min()!, 0, accuracy: 0.5, "Button widths differ: \(widths)")
+
+        let longestLabelWidth = ["OK", "Anuluj", "Przeglądaj"]
+            .map { ($0 as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize)]).width }
+            .max()!
+        XCTAssertGreaterThan(widths[0], longestLabelWidth)
+    }
+}

@@ -26,6 +26,8 @@ Run is a macOS app that mimics the classic Windows Run dialog.
 - **Color mode** - Light and Dark modes
 - **Liquid Glass** support
 - **Custom prompt cue icon** - set your own image and adjust its size
+- **Custom cue text and window title** - leave empty to keep the defaults
+- **Window position** - Windows (bottom left corner, like the Windows Run dialog), Spotlight, Center, or Last (last position, kept in proportion across displays of different sizes)
 - Adjustable **window width**
 - Toggleable **buttons, cue text and icon**
 
