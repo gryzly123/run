@@ -80,4 +80,16 @@ import Testing
         #expect(Set(names).count == WindowPlacementMode.allCases.count)
         #expect(names == ["Windows", "Spotlight", "Center", "Last"])
     }
+
+    // MARK: App mode
+
+    @Test func appNamesMatchByOriginalNameByDefault() {
+        #expect(makeSettings().appNameMatching == .original)
+    }
+
+    @Test func everyAppNameMatchingHasADistinctNameAndDescription() {
+        let cases = AppNameMatching.allCases
+        #expect(Set(cases.map(\.localizedName)).count == cases.count)
+        #expect(Set(cases.map(\.localizedDescription)).count == cases.count)
+    }
 }

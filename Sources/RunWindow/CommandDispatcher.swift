@@ -16,7 +16,7 @@ extension CommandResolver {
     static func live(environment: AppEnvironment = .live) -> CommandResolver {
         CommandResolver(
             options: environment.settings.resolverOptions,
-            apps: DirectoryAppLocator(fileSystem: environment.fileSystem),
+            apps: DirectoryAppLocator(fileSystem: environment.fileSystem, nameMatching: environment.settings.appNameMatching),
             fileSystem: environment.fileSystem
         )
     }

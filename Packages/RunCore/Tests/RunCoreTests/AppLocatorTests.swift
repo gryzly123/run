@@ -3,9 +3,22 @@ import Testing
 @testable import RunCore
 
 @Suite struct AppLocatorTests {
-    let locator = DirectoryAppLocator(
-        searchPaths: ["/Applications", "/System/Applications", "/Missing"],
-        fileSystem: FakeFileSystem([
+    var locator: DirectoryAppLocator { locator(matching: .original) }
+
+    func locator(matching nameMatching: AppNameMatching) -> DirectoryAppLocator {
+        DirectoryAppLocator(
+            searchPaths: ["/Applications", "/System/Applications", "/Missing"],
+            fileSystem: fileSystem,
+            nameMatching: nameMatching,
+            localizer: FakeAppNameLocalizer(names: [
+                "/System/Applications/Maps.app": "Mapy",
+                "/System/Applications/Calculator.app": "Kalkulator",
+                "/Applications/Utilities/Terminal.app": "Terminal",
+            ])
+        )
+    }
+
+    let fileSystem = FakeFileSystem([
             "/Applications/",
             "/Applications/App Store.app/",
             "/Applications/Readme.txt",
@@ -28,7 +41,6 @@ import Testing
             "/System/Applications/Maps.app/",
             "/System/Applications/App Store.app/",
         ])
-    )
 
     @Test(arguments: ["appstore", "App Store", "APPSTORE.app", "app store.APP"])
     func findsAppIgnoringCaseSpacesAndExtension(name: String) {
@@ -79,5 +91,35 @@ import Testing
 
     @Test func returnsNilWhenNotFound() {
         #expect(locator.findApp(named: "nope") == nil)
+    }
+
+    // MARK: Localized names
+
+    @Test func originalMatchingIgnoresLocalizedNames() {
+        #expect(locator(matching: .original).findApp(named: "mapy") == nil)
+    }
+
+    @Test(arguments: ["mapy", "Mapy.app", "MAPY"])
+    func localizedMatchingFindsAppByLocalizedName(name: String) {
+        #expect(locator(matching: .localized).findApp(named: name) == URL(fileURLWithPath: "/System/Applications/Maps.app"))
+    }
+
+    @Test func localizedMatchingNoLongerFindsTranslatedAppByFileName() {
+        #expect(locator(matching: .localized).findApp(named: "maps") == nil)
+    }
+
+    @Test func localizedMatchingFindsUntranslatedAppByFileName() {
+        #expect(locator(matching: .localized).findApp(named: "appstore") == URL(fileURLWithPath: "/Applications/App Store.app"))
+    }
+
+    @Test(arguments: ["maps", "mapy"])
+    func bothMatchingFindsAppByEitherName(name: String) {
+        #expect(locator(matching: .both).findApp(named: name) == URL(fileURLWithPath: "/System/Applications/Maps.app"))
+    }
+
+    @Test func localizedNameOfUnlocalizedNestedAppDoesNotShadowShallowerMatch() {
+        // Calculator.app in /Applications/Utilities has no translation, so "kalkulator" reaches the one in /System/Applications.
+        #expect(locator(matching: .both).findApp(named: "kalkulator") == URL(fileURLWithPath: "/System/Applications/Calculator.app"))
+        #expect(locator(matching: .both).findApp(named: "calculator") == URL(fileURLWithPath: "/Applications/Utilities/Calculator.app"))
     }
 }

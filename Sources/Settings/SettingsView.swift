@@ -215,28 +215,13 @@ private struct AppearanceSettingsPane: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    // A pop-up menu rather than segments: four segments don't fit beside the label in every language.
-                    Picker("Position", selection: $settings.windowPlacement) {
-                        ForEach(WindowPlacementMode.allCases, id: \.self) { placement in
-                            Text(verbatim: placement.localizedName).tag(placement)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    // Every description is laid out, but only the chosen one shown, so the row keeps the height
-                    // of the longest and nothing below it moves when the choice changes.
-                    ZStack(alignment: .topLeading) {
-                        ForEach(WindowPlacementMode.allCases, id: \.self) { placement in
-                            Text(verbatim: placement.localizedDescription)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .opacity(placement == settings.windowPlacement ? 1 : 0)
-                                .accessibilityHidden(placement != settings.windowPlacement)
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
+                // A pop-up menu rather than segments: four segments don't fit beside the label in every language.
+                DescribedMenuPicker(
+                    "Position",
+                    selection: $settings.windowPlacement,
+                    name: \.localizedName,
+                    description: \.localizedDescription
+                )
             }
             Section("Layout") {
                 Toggle(isOn: $settings.showButtons) {
@@ -496,12 +481,24 @@ private struct LaunchModesSettingsPane: View {
                     isOn: $settings.urlModeEnabled
                 )
             }
-            Section {
-                modeToggle(
-                    label: "Open with specified app",
-                    description: "If file or directory ends with @appname, it is opened with this app rather than the system default.",
-                    isOn: $settings.openWithSpecifiedAppEnabled
-                )
+            // Everything here only works through app lookup, so it goes away with App mode instead of being grayed out.
+            if settings.appModeEnabled {
+                Section("App mode settings") {
+                    DescribedMenuPicker(
+                        "Application names",
+                        selection: $settings.appNameMatching,
+                        name: \.localizedName,
+                        description: \.localizedDescription
+                    )
+                    modeToggle(
+                        label: "Open with specified app",
+                        description: settings.fileModeEnabled || settings.directoryModeEnabled
+                            ? "If file or directory ends with @appname, it is opened with this app rather than the system default."
+                            : "Opening a file or directory with @appname needs File or Directory mode enabled.",
+                        isOn: $settings.openWithSpecifiedAppEnabled
+                    )
+                    .disabled(!settings.fileModeEnabled && !settings.directoryModeEnabled)
+                }
             }
         }
         .formStyle(.grouped)
@@ -519,6 +516,49 @@ private struct AliasesSettingsPane: View {
             .padding()
             .frame(width: 800)
             .fixedSize()
+    }
+}
+
+/// A pop-up menu with the chosen option's description under it. Every description is laid out but only the
+/// chosen one shown, so the row keeps the height of the longest and nothing below it moves when the choice changes.
+private struct DescribedMenuPicker<Option: Hashable & CaseIterable>: View where Option.AllCases: RandomAccessCollection {
+    let title: LocalizedStringKey
+    @Binding var selection: Option
+    let name: (Option) -> String
+    let description: (Option) -> String
+
+    init(
+        _ title: LocalizedStringKey,
+        selection: Binding<Option>,
+        name: @escaping (Option) -> String,
+        description: @escaping (Option) -> String
+    ) {
+        self.title = title
+        _selection = selection
+        self.name = name
+        self.description = description
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Picker(title, selection: $selection) {
+                ForEach(Array(Option.allCases), id: \.self) { option in
+                    Text(verbatim: name(option)).tag(option)
+                }
+            }
+            .pickerStyle(.menu)
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(Option.allCases), id: \.self) { option in
+                    Text(verbatim: description(option))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .opacity(option == selection ? 1 : 0)
+                        .accessibilityHidden(option != selection)
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
     }
 }
 

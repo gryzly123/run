@@ -66,7 +66,8 @@ public struct CommandResolver {
     public func resolve(_ input: String) throws -> ResolvedCommand {
         let command = AliasResolver.resolve(input, aliases: options.aliases)
 
-        let request = options.openWithSpecifiedAppEnabled
+        // `@appname` finds the app the same way App mode does, so it is off along with App mode.
+        let request = options.openWithSpecifiedAppEnabled && options.appModeEnabled
             ? Self.openWithSpecificAppRequest(from: command, aliases: options.aliases)
             : OpenWithSpecificAppRequest(path: command, applicationName: nil)
 

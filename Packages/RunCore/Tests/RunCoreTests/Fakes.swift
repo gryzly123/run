@@ -53,3 +53,11 @@ struct FakeAppLocator: AppLocator {
         apps[DirectoryAppLocator.normalized(name)]
     }
 }
+
+struct FakeAppNameLocalizer: AppNameLocalizer {
+    var names: [String: String] = [:]
+
+    func localizedName(ofAppAt path: String) -> String? {
+        names[path]
+    }
+}
