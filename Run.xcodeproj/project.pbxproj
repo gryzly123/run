@@ -24,6 +24,7 @@
 		AAAAAA0000000000000000B4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A4 /* Localizable.xcstrings */; };
 		AAAAAA0000000000000000B5 /* CueText.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A5 /* CueText.swift */; };
 		AAAAAA0000000000000000B6 /* res/icon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A6 /* res/icon.icon */; };
+		AAAAAA0000000000000000B7 /* res/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A7 /* res/Assets.xcassets */; };
 		AAAAAA0000000000000000F2 /* WindowBackdropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000F1 /* WindowBackdropView.swift */; };
 		DDDDDD000000000000000003 /* RunCore in Frameworks */ = {isa = PBXBuildFile; productRef = DDDDDD000000000000000002 /* RunCore */; };
 		EEEEEE000000000000000101 /* CommandFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEEEEE000000000000000001 /* CommandFieldView.swift */; };
@@ -78,6 +79,7 @@
 		AAAAAA0000000000000000A4 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		AAAAAA0000000000000000A5 /* CueText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueText.swift; sourceTree = "<group>"; };
 		AAAAAA0000000000000000A6 /* res/icon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = res/icon.icon; sourceTree = "<group>"; };
+		AAAAAA0000000000000000A7 /* res/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = res/Assets.xcassets; sourceTree = "<group>"; };
 		AAAAAA0000000000000000F1 /* WindowBackdropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowBackdropView.swift; sourceTree = "<group>"; };
 		EEEEEE000000000000000001 /* CommandFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandFieldView.swift; sourceTree = "<group>"; };
 		EEEEEE000000000000000002 /* SuggestionPopupController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionPopupController.swift; sourceTree = "<group>"; };
@@ -126,6 +128,7 @@
 			isa = PBXGroup;
 			children = (
 				AAAAAA0000000000000000A6 /* res/icon.icon */,
+				AAAAAA0000000000000000A7 /* res/Assets.xcassets */,
 				AAAAAA0000000000000000A4 /* Localizable.xcstrings */,
 				AAAAAA000000000000000010 /* Info.plist */,
 				AAAAAA000000000000000003 /* Sources */,
@@ -352,6 +355,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AAAAAA0000000000000000B6 /* res/icon.icon in Resources */,
+				AAAAAA0000000000000000B7 /* res/Assets.xcassets in Resources */,
 				AAAAAA0000000000000000B4 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

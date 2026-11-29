@@ -6,11 +6,12 @@ import RunCore
 
 enum CueIconMode: String, CaseIterable, Codable {
     // Declaration order is the order in the settings menu.
-    case app, window, terminal, custom, none
+    case app, appFlat, window, terminal, custom, none
 
     var localizedName: String {
         switch self {
         case .app:      String(localized: "Application", comment: "Cue icon choice: the app's own icon")
+        case .appFlat:  String(localized: "Application (Flat)", comment: "Cue icon choice: a flat, single-colour version of the app's logo")
         case .window:   String(localized: "Window", comment: "Cue icon choice: a window symbol")
         case .terminal: String(localized: "Terminal", comment: "Cue icon choice: a terminal symbol")
         case .custom:   String(localized: "Custom", comment: "Cue icon choice: an image picked by the user")
@@ -20,9 +21,19 @@ enum CueIconMode: String, CaseIterable, Codable {
 
     var systemImageName: String? {
         switch self {
-        case .window:                 "macwindow.badge.plus"
-        case .terminal:               "apple.terminal"
-        case .app, .custom, .none:    nil
+        case .window:                        "macwindow.badge.plus"
+        case .terminal:                      "apple.terminal"
+        case .app, .appFlat, .custom, .none: nil
+        }
+    }
+
+    /// How much of the icon slot the glyph fills. The flat logo and the terminal symbol look heavier than the
+    /// others at the same size, so they are drawn smaller inside the slot; the slot itself keeps the set icon size.
+    var glyphScale: CGFloat {
+        switch self {
+        case .appFlat, .terminal:           0.8
+        case .window:                       0.9
+        case .app, .window, .custom, .none: 1
         }
     }
 }

@@ -70,6 +70,7 @@ struct RunView: View {
     @ViewBuilder
     private var runIcon: some View {
         let size = settings.iconSize
+        let glyphSize = size * settings.cueIconMode.glyphScale
         switch settings.cueIconMode {
         case .window, .terminal:
             if let name = settings.cueIconMode.systemImageName {
@@ -77,8 +78,18 @@ struct RunView: View {
                     .resizable()
                     .scaledToFit()
                     .foregroundStyle(.primary)
+                    .frame(width: glyphSize, height: glyphSize)
                     .frame(width: size, height: size)
             }
+        case .appFlat:
+            // Template image: tinted with the primary label colour, so black in light mode and white in dark mode.
+            Image("MenuBarIcon")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.primary)
+                .frame(width: glyphSize, height: glyphSize)
+                .frame(width: size, height: size)
         case .app:
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
