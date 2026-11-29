@@ -123,6 +123,12 @@ import Testing
         }
     }
 
+    @Test func openWithIsOffWhenAppModeIsOff() {
+        #expect(throws: CommandResolutionError.self) {
+            try resolver(CommandResolver.Options(appModeEnabled: false)).resolve("~/notes.txt@TextEdit.app")
+        }
+    }
+
     @Test(arguments: [
         ("~/a@TextEdit.app", "~/a", "TextEdit.app"),
         ("~/a@b@Some App.APP", "~/a@b", "Some App.APP"),

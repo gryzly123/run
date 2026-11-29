@@ -7,6 +7,7 @@ public protocol AppLocator {
 /// Finds `.app` bundles by name in a fixed list of directories and all their subdirectories.
 /// Shallower matches win, and app bundles themselves are never searched for nested apps.
 /// Matching ignores case, spaces and the `.app` extension (`appstore` → `App Store.app`).
+/// `nameMatching` decides whether apps match by file name, by the translated name Finder shows, or by either.
 public struct DirectoryAppLocator: AppLocator {
     public static let standardSearchPaths: [String] = [
         "/Applications",
@@ -16,10 +17,19 @@ public struct DirectoryAppLocator: AppLocator {
 
     private let searchPaths: [String]
     private let fileSystem: FileSystem
+    private let nameMatching: AppNameMatching
+    private let localizer: AppNameLocalizer
 
-    public init(searchPaths: [String] = Self.standardSearchPaths, fileSystem: FileSystem = LocalFileSystem()) {
+    public init(
+        searchPaths: [String] = Self.standardSearchPaths,
+        fileSystem: FileSystem = LocalFileSystem(),
+        nameMatching: AppNameMatching = .original,
+        localizer: AppNameLocalizer = BundleAppNameLocalizer.shared
+    ) {
         self.searchPaths = searchPaths
         self.fileSystem = fileSystem
+        self.nameMatching = nameMatching
+        self.localizer = localizer
     }
 
     public func findApp(named name: String) -> URL? {
@@ -47,7 +57,7 @@ public struct DirectoryAppLocator: AppLocator {
                 for entry in entries {
                     let entryPath = "\(directory)/\(entry.name)"
                     if Self.isAppBundle(entry.name) {
-                        if Self.normalized(entry.name) == normalizedName {
+                        if matches(appNamed: entry.name, at: entryPath, normalizedName: normalizedName) {
                             return URL(fileURLWithPath: entryPath)
                         }
                     } else if entry.isDirectory, !entry.name.hasPrefix(".") {
@@ -60,6 +70,18 @@ public struct DirectoryAppLocator: AppLocator {
         }
 
         return nil
+    }
+
+    private func matches(appNamed fileName: String, at path: String, normalizedName: String) -> Bool {
+        switch nameMatching {
+        case .original:
+            return Self.normalized(fileName) == normalizedName
+        case .localized:
+            return Self.normalized(localizer.localizedName(ofAppAt: path) ?? fileName) == normalizedName
+        case .both:
+            return Self.normalized(fileName) == normalizedName
+                || localizer.localizedName(ofAppAt: path).map(Self.normalized) == normalizedName
+        }
     }
 
     private static func isAppBundle(_ name: String) -> Bool {

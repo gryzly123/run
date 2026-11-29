@@ -97,6 +97,24 @@ extension WindowPlacementMode {
     }
 }
 
+extension AppNameMatching {
+    var localizedName: String {
+        switch self {
+        case .original:  String(localized: "Original names only")
+        case .localized: String(localized: "Translated names only")
+        case .both:      String(localized: "Original and translated names")
+        }
+    }
+
+    var localizedDescription: String {
+        switch self {
+        case .original:  String(localized: "Apps open by their file name, eg. 'Notes.app'.")
+        case .localized: String(localized: "Names shown in Finder in the system language, eg. 'Notatki.app' for 'Notes.app'. Slower to look up.")
+        case .both:      String(localized: "Either name launches the app. Slower to look up.")
+        }
+    }
+}
+
 @Observable
 final class AppSettings {
     @ObservationIgnored private let store: KeyValueStore
@@ -179,6 +197,10 @@ final class AppSettings {
 
     var appModeEnabled: Bool {
         didSet { store.set(appModeEnabled, for: Stored.appModeEnabled) }
+    }
+
+    var appNameMatching: AppNameMatching {
+        didSet { store.set(appNameMatching, for: Stored.appNameMatching) }
     }
 
     var directoryModeEnabled: Bool {
@@ -281,6 +303,8 @@ final class AppSettings {
         static let urlModeEnabled = Setting("urlModeEnabled", default: true)
         static let fileModeEnabled = Setting("fileModeEnabled", default: true)
         static let appModeEnabled = Setting("appModeEnabled", default: true)
+        /// Off by default: matching translated names reads every app bundle's localization files.
+        static let appNameMatching = Setting("appNameMatching", default: AppNameMatching.original)
         static let directoryModeEnabled = Setting("directoryModeEnabled", default: true)
         static let openWithSpecifiedAppEnabled = Setting("openWithSpecifiedAppEnabled", default: true)
         static let hiddenFileSuggestionMode = Setting("hiddenFileSuggestionMode", default: HiddenFileSuggestionMode.conditional)
@@ -319,6 +343,7 @@ final class AppSettings {
         urlModeEnabled = store.value(for: Stored.urlModeEnabled)
         fileModeEnabled = store.value(for: Stored.fileModeEnabled)
         appModeEnabled = store.value(for: Stored.appModeEnabled)
+        appNameMatching = store.value(for: Stored.appNameMatching)
         directoryModeEnabled = store.value(for: Stored.directoryModeEnabled)
         openWithSpecifiedAppEnabled = store.value(for: Stored.openWithSpecifiedAppEnabled)
         hiddenFileSuggestionMode = store.value(for: Stored.hiddenFileSuggestionMode)

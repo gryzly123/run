@@ -154,6 +154,16 @@
         }
       }
     },
+    "App mode settings" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia trybu aplikacji"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "pl" : {
@@ -170,6 +180,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikacja"
+          }
+        }
+      }
+    },
+    "Application names" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwy aplikacji"
+          }
+        }
+      }
+    },
+    "Apps open by their file name, eg. 'Notes.app'." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacje otwierają się po nazwie pliku, np. 'Notes.app'."
           }
         }
       }
@@ -429,6 +459,16 @@
         }
       }
     },
+    "Either name launches the app. Slower to look up." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikację uruchamia każda z tych nazw. Wolniejsze wyszukiwanie."
+          }
+        }
+      }
+    },
     "Ellipsizing" : {
       "localizations" : {
         "pl" : {
@@ -566,7 +606,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli ścieżka pliku lub katalogu kończy się na @aplikacja, zostanie on otwarty w tej aplikacji zamiast w domyślnej."
+            "value" : "Jeśli ścieżka pliku lub katalogu kończy się na @nazwaaplikacji, zostanie on otwarty w tej aplikacji zamiast w domyślnej."
           }
         }
       }
@@ -723,6 +763,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tryb"
+          }
+        }
+      }
+    },
+    "Names shown in Finder in the system language, eg. 'Notatki.app' for 'Notes.app'. Slower to look up." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwy pokazywane w Finderze w języku systemu, np. „Notatki.app” zamiast „Notes.app”. Wolniejsze wyszukiwanie."
           }
         }
       }
@@ -885,6 +935,36 @@
         }
       }
     },
+    "Opening a file or directory with @appname needs File or Directory mode enabled." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieranie pliku lub katalogu przez @nazwaaplikacji wymaga włączenia trybów Plik i/lub Katalog."
+          }
+        }
+      }
+    },
+    "Original and translated names" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oryginalne i przetłumaczone nazwy"
+          }
+        }
+      }
+    },
+    "Original names only" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko oryginalne nazwy"
+          }
+        }
+      }
+    },
     "Position" : {
       "localizations" : {
         "pl" : {
@@ -900,7 +980,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstawiaj ostatnie polecenie"
+            "value" : "Pamiętaj ostatnie polecenie"
           }
         }
       }
@@ -1325,6 +1405,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie udało się zarejestrować tego skrótu. Być może używa go już inna aplikacja."
+          }
+        }
+      }
+    },
+    "Translated names only" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko przetłumaczone nazwy"
           }
         }
       }
