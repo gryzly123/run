@@ -43,8 +43,8 @@ import Testing
     // MARK: Cue icon
 
     @Test func cueIconChoicesStartWithApplicationAndEndWithNone() {
-        #expect(CueIconMode.allCases == [.app, .window, .terminal, .custom, .none])
-        #expect(CueIconMode.allCases.map(\.localizedName) == ["Application", "Window", "Terminal", "Custom", "None"])
+        #expect(CueIconMode.allCases == [.app, .appFlat, .window, .terminal, .custom, .none])
+        #expect(CueIconMode.allCases.map(\.localizedName) == ["Application", "Application (Flat)", "Window", "Terminal", "Custom", "None"])
     }
 
     @Test func iconSwitchedOffWithTheOldSwitchBecomesNone() {

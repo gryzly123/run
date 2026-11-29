@@ -6,7 +6,7 @@ struct RunApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Run", systemImage: "macwindow.badge.plus") {
+        MenuBarExtra("Run", image: "MenuBarIcon") {
             ShowRunWindowMenuItem(action: appDelegate.showRunWindow)
 
             SettingsLink {
