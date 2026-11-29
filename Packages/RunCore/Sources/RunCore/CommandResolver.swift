@@ -69,13 +69,19 @@ public struct CommandResolver {
         let request = options.openWithSpecifiedAppEnabled
             ? Self.openWithSpecificAppRequest(from: command, aliases: options.aliases)
             : OpenWithSpecificAppRequest(path: command, applicationName: nil)
-        let expanded = fileSystem.expandingTilde(in: request.path)
 
-        if RunPath.isAbsoluteOrHomePath(request.path), fileSystem.fileExists(atPath: expanded) {
-            let isDirectory = fileSystem.isDirectory(atPath: expanded)
-            if isDirectory ? options.directoryModeEnabled : options.fileModeEnabled {
-                return .path(URL(fileURLWithPath: expanded), openWith: try appURL(named: request.applicationName))
+        if request.applicationName != nil, let url = existingPathURL(request.path) {
+            do {
+                return .path(url, openWith: try appURL(named: request.applicationName))
+            } catch {
+                // A file whose own name contains `@` beats an app that doesn't exist.
+                if let wholeURL = existingPathURL(command) { return .path(wholeURL, openWith: nil) }
+                throw error
             }
+        }
+
+        if let url = existingPathURL(command) {
+            return .path(url, openWith: nil)
         }
 
         if options.appModeEnabled, let appURL = apps.findApp(named: command) {
@@ -91,6 +97,15 @@ public struct CommandResolver {
 
     public func cannotResolve(_ input: String) -> Bool {
         (try? resolve(input)) == nil
+    }
+
+    /// The URL of `path` if it is an absolute or home path to something that exists and whose mode is enabled.
+    private func existingPathURL(_ path: String) -> URL? {
+        let expanded = fileSystem.expandingTilde(in: path)
+        guard RunPath.isAbsoluteOrHomePath(path), fileSystem.fileExists(atPath: expanded) else { return nil }
+        let isDirectory = fileSystem.isDirectory(atPath: expanded)
+        guard isDirectory ? options.directoryModeEnabled : options.fileModeEnabled else { return nil }
+        return URL(fileURLWithPath: expanded)
     }
 
     private func appURL(named applicationName: String?) throws -> URL? {
@@ -153,8 +168,7 @@ public struct CommandResolver {
         let applicationName = AliasResolver.resolve(String(command[command.index(after: separator)...]), aliases: aliases)
 
         guard !path.isEmpty,
-              applicationName.count > ".app".count,
-              applicationName.lowercased().hasSuffix(".app") else {
+              !DirectoryAppLocator.normalized(applicationName).isEmpty else {
             return OpenWithSpecificAppRequest(path: command, applicationName: nil)
         }
 

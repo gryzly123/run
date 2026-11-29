@@ -88,6 +88,29 @@ import Testing
             .path(URL(fileURLWithPath: "/Users/test/notes.txt"), openWith: textEdit))
     }
 
+    @Test(arguments: ["TextEdit", "textedit", "text edit", "TEXTEDIT.APP"])
+    func opensPathWithSpecifiedAppWithoutExtension(app: String) throws {
+        #expect(try resolver().resolve("~/notes.txt@\(app)") ==
+            .path(URL(fileURLWithPath: "/Users/test/notes.txt"), openWith: textEdit))
+    }
+
+    @Test func pathContainingAtSignStillOpensWhenNoSuchAppExists() throws {
+        var fileSystem = fileSystem
+        fileSystem.existingPaths.insert("/Users/test/me@work.txt")
+        let resolver = CommandResolver(
+            options: CommandResolver.Options(),
+            apps: FakeAppLocator(apps: ["textedit": textEdit]),
+            fileSystem: fileSystem
+        )
+        #expect(try resolver.resolve("~/me@work.txt") == .path(URL(fileURLWithPath: "/Users/test/me@work.txt"), openWith: nil))
+    }
+
+    @Test func unknownSpecifiedAppWithoutExtensionThrows() {
+        #expect(throws: CommandResolutionError.openWithAppNotFound("Nope")) {
+            try resolver().resolve("~/notes.txt@Nope")
+        }
+    }
+
     @Test func unknownSpecifiedAppThrows() {
         #expect(throws: CommandResolutionError.openWithAppNotFound("Nope.app")) {
             try resolver().resolve("~/notes.txt@Nope.app")
@@ -105,7 +128,10 @@ import Testing
         ("~/a@b@Some App.APP", "~/a@b", "Some App.APP"),
         ("~/a@.app", "~/a@.app", nil),
         ("@TextEdit.app", "@TextEdit.app", nil),
-        ("~/a@TextEdit", "~/a@TextEdit", nil),
+        ("~/a@TextEdit", "~/a", "TextEdit"),
+        ("~/a@photo booth", "~/a", "photo booth"),
+        ("~/a@ ", "~/a@ ", nil),
+        ("~/a@", "~/a@", nil),
         ("~/a", "~/a", nil),
     ] as [(String, String, String?)])
     func parsesOpenWithSuffix(input: String, path: String, app: String?) {

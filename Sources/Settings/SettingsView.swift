@@ -499,7 +499,7 @@ private struct LaunchModesSettingsPane: View {
             Section {
                 modeToggle(
                     label: "Open with specified app",
-                    description: "If file or directory ends with @appname.app, it is opened with this app rather than the system default.",
+                    description: "If file or directory ends with @appname, it is opened with this app rather than the system default.",
                     isOn: $settings.openWithSpecifiedAppEnabled
                 )
             }

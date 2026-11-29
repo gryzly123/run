@@ -561,12 +561,12 @@
         }
       }
     },
-    "If file or directory ends with @appname.app, it is opened with this app rather than the system default." : {
+    "If file or directory ends with @appname, it is opened with this app rather than the system default." : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli ścieżka pliku lub katalogu kończy się na @nazwa.app, zostanie on otwarty w tej aplikacji zamiast w domyślnej."
+            "value" : "Jeśli ścieżka pliku lub katalogu kończy się na @aplikacja, zostanie on otwarty w tej aplikacji zamiast w domyślnej."
           }
         }
       }
