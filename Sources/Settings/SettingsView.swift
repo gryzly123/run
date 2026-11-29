@@ -242,8 +242,10 @@ private struct AppearanceSettingsPane: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Toggle("Show Cue text", isOn: $settings.showCueText)
-                if settings.showCueText {
+                Toggle("Show cue", isOn: $settings.showCueText)
+            }
+            if settings.showCueText {
+                Section("Cue") {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Custom Cue text")
                         TextField(
@@ -255,33 +257,31 @@ private struct AppearanceSettingsPane: View {
                         .labelsHidden()
                         .lineLimit(2...4)
                     }
-                    Toggle("Show Cue icon", isOn: $settings.showCueIcon)
-                    if settings.showCueIcon {
-                        Picker("Cue icon", selection: $settings.cueIconMode) {
-                            ForEach(CueIconMode.allCases, id: \.self) { mode in
-                                Text(verbatim: mode.localizedName).tag(mode)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        if settings.cueIconMode == .custom {
-                            HStack {
-                                Spacer()
-                                Button("Set Custom Image…") { pickCustomIcon() }
-                            }
-                        }
-                        LabeledContent {
-                            HStack(spacing: 8) {
-                                Slider(value: $settings.iconSize, in: 32...60, step: 1)
-                                    .frame(width: 120)
-                                Text("\(Int(settings.iconSize)) pt", comment: "Icon size in points. The placeholder is a number")
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                                    .frame(width: 36, alignment: .trailing)
-                            }
-                        } label: {
-                            Text("Icon size")
+                    Picker("Cue icon", selection: $settings.cueIconMode) {
+                        ForEach(CueIconMode.allCases, id: \.self) { mode in
+                            Text(verbatim: mode.localizedName).tag(mode)
                         }
                     }
+                    .pickerStyle(.menu)
+                    if settings.cueIconMode == .custom {
+                        HStack {
+                            Spacer()
+                            Button("Set Custom Image…") { pickCustomIcon() }
+                        }
+                    }
+                    LabeledContent {
+                        HStack(spacing: 8) {
+                            Slider(value: $settings.iconSize, in: 32...60, step: 1)
+                                .frame(width: 120)
+                            Text("\(Int(settings.iconSize)) pt", comment: "Icon size in points. The placeholder is a number")
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                                .frame(width: 36, alignment: .trailing)
+                        }
+                    } label: {
+                        Text("Icon size")
+                    }
+                    .disabled(settings.cueIconMode == .none)
                 }
             }
         }

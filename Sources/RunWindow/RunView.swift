@@ -59,9 +59,7 @@ struct RunView: View {
 
     private var descriptionText: some View {
         HStack(alignment: .center, spacing: 8) {
-            if settings.showCueIcon {
-                runIcon
-            }
+            runIcon
             Text(verbatim: settings.cueText)
                 .font(.system(size: 12))
                 .fixedSize(horizontal: false, vertical: true)
@@ -94,6 +92,8 @@ struct RunView: View {
                     .scaledToFit()
                     .frame(width: size, height: size)
             }
+        case .none:
+            EmptyView()
         }
     }
 
