@@ -143,17 +143,6 @@
         }
       }
     },
-    "App" : {
-      "comment" : "Cue icon choice: the app's own icon",
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplikacja"
-          }
-        }
-      }
-    },
     "App mode settings" : {
       "localizations" : {
         "pl" : {
@@ -175,6 +164,7 @@
       }
     },
     "Application" : {
+      "comment" : "Cue icon choice: the app's own icon",
       "localizations" : {
         "pl" : {
           "stringUnit" : {
@@ -372,6 +362,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie znaleziono aplikacji, w której miał zostać otwarty plik."
+          }
+        }
+      }
+    },
+    "Cue" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podpowiedź"
           }
         }
       }
@@ -797,6 +797,17 @@
         }
       }
     },
+    "None" : {
+      "comment" : "Cue icon choice: no icon, only the cue text",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "pl" : {
@@ -1202,22 +1213,12 @@
         }
       }
     },
-    "Show Cue icon" : {
+    "Show cue" : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaż ikonę podpowiedzi"
-          }
-        }
-      }
-    },
-    "Show Cue text" : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokaż tekst podpowiedzi"
+            "value" : "Pokaż podpowiedź"
           }
         }
       }

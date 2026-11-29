@@ -40,6 +40,36 @@ import Testing
         #expect(store.values["useCustomCueText"] == nil)
     }
 
+    // MARK: Cue icon
+
+    @Test func cueIconChoicesStartWithApplicationAndEndWithNone() {
+        #expect(CueIconMode.allCases == [.app, .window, .terminal, .custom, .none])
+        #expect(CueIconMode.allCases.map(\.localizedName) == ["Application", "Window", "Terminal", "Custom", "None"])
+    }
+
+    @Test func iconSwitchedOffWithTheOldSwitchBecomesNone() {
+        let store = InMemoryKeyValueStore(["showCueIcon": false, "menuBarIconMode": "terminal"])
+        let settings = makeSettings(store)
+
+        #expect(settings.cueIconMode == .none)
+        #expect(store.values["showCueIcon"] == nil)
+        #expect(makeSettings(store).cueIconMode == .none)
+    }
+
+    @Test func iconShownWithTheOldSwitchKeepsItsChoice() {
+        let store = InMemoryKeyValueStore(["showCueIcon": true, "menuBarIconMode": "terminal"])
+        let settings = makeSettings(store)
+
+        #expect(settings.cueIconMode == .terminal)
+        #expect(store.values["showCueIcon"] == nil)
+    }
+
+    @Test func cueIconChoiceSurvivesARelaunch() {
+        let store = InMemoryKeyValueStore()
+        makeSettings(store).cueIconMode = .none
+        #expect(makeSettings(store).cueIconMode == .none)
+    }
+
     // MARK: Window title
 
     @Test(arguments: ["", "  ", "\n"])

@@ -5,22 +5,24 @@ import SwiftUI
 import RunCore
 
 enum CueIconMode: String, CaseIterable, Codable {
-    case window, terminal, app, custom
+    // Declaration order is the order in the settings menu.
+    case app, window, terminal, custom, none
 
     var localizedName: String {
         switch self {
+        case .app:      String(localized: "Application", comment: "Cue icon choice: the app's own icon")
         case .window:   String(localized: "Window", comment: "Cue icon choice: a window symbol")
         case .terminal: String(localized: "Terminal", comment: "Cue icon choice: a terminal symbol")
-        case .app:      String(localized: "App", comment: "Cue icon choice: the app's own icon")
         case .custom:   String(localized: "Custom", comment: "Cue icon choice: an image picked by the user")
+        case .none:     String(localized: "None", comment: "Cue icon choice: no icon, only the cue text")
         }
     }
 
     var systemImageName: String? {
         switch self {
-        case .window:          "macwindow.badge.plus"
-        case .terminal:        "apple.terminal"
-        case .app, .custom:    nil
+        case .window:                 "macwindow.badge.plus"
+        case .terminal:               "apple.terminal"
+        case .app, .custom, .none:    nil
         }
     }
 }
@@ -275,10 +277,6 @@ final class AppSettings {
         didSet { store.set(lastWindowPosition, for: Stored.lastWindowPosition) }
     }
 
-    var showCueIcon: Bool {
-        didSet { store.set(showCueIcon, for: Stored.showCueIcon) }
-    }
-
     var showButtons: Bool {
         didSet { store.set(showButtons, for: Stored.showButtons) }
     }
@@ -322,7 +320,7 @@ final class AppSettings {
         static let customWindowTitle = Setting("customWindowTitle", default: "")
         static let windowPlacement = Setting("windowPlacement", default: WindowPlacementMode.spotlight)
         static let lastWindowPosition = Setting<RelativeWindowPosition?>.json("lastWindowPosition", default: nil)
-        static let showCueIcon = Setting("showCueIcon", default: true)
+        static let legacyShowCueIcon = Setting<Bool?>("showCueIcon")
         static let showButtons = Setting("showButtons", default: true)
         static let showExpansionSummary = Setting("showExpansionSummary", default: false)
         static let customCueIconData = Setting<Data?>("customMenuBarIconData")
@@ -359,11 +357,20 @@ final class AppSettings {
         customWindowTitle = store.value(for: Stored.customWindowTitle)
         windowPlacement = store.value(for: Stored.windowPlacement)
         lastWindowPosition = store.value(for: Stored.lastWindowPosition)
-        showCueIcon = store.value(for: Stored.showCueIcon)
         showButtons = store.value(for: Stored.showButtons)
         showExpansionSummary = store.value(for: Stored.showExpansionSummary)
         customCueIconData = store.value(for: Stored.customCueIconData)
         migrateLegacyCustomCueTextSwitch()
+        migrateLegacyShowCueIconSwitch()
+    }
+
+    /// The cue icon used to have its own on/off switch; a switched-off icon is now the "None" choice.
+    private func migrateLegacyShowCueIconSwitch() {
+        guard let showCueIcon = store.value(for: Stored.legacyShowCueIcon) else { return }
+        if !showCueIcon {
+            cueIconMode = .none
+        }
+        store.removeObject(forKey: Stored.legacyShowCueIcon.key)
     }
 
     /// Custom cue text used to need a switch turned on; text typed with the switch off was kept but not shown.
