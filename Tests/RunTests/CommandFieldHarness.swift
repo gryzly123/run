@@ -9,10 +9,10 @@ final class CommandFieldHarness {
     private let window: NSWindow
     private var configuration: CommandFieldView.Configuration
 
-    private(set) var boundText = ""
-    private(set) var submitCount = 0
+    /// The text last reported through `onTextChange`.
+    private(set) var reportedText = ""
+    private(set) var submittedTexts: [String] = []
     private(set) var cancelCount = 0
-    private(set) var reportedSuggestionListVisibilities: [Bool] = []
 
     init(history: [String]) {
         var configuration = CommandFieldView.Configuration()
@@ -28,13 +28,9 @@ final class CommandFieldHarness {
         window.isReleasedWhenClosed = false
         window.contentView?.addSubview(field)
 
-        field.onTextChange = { [unowned self] text in
-            boundText = text
-            rerender()
-        }
-        field.onSubmit = { [unowned self] in submitCount += 1 }
+        field.onTextChange = { [unowned self] text in reportedText = text }
+        field.onSubmit = { [unowned self] text in submittedTexts.append(text) }
         field.onCancel = { [unowned self] in cancelCount += 1 }
-        field.onSuggestionListVisibilityChange = { [unowned self] in reportedSuggestionListVisibilities.append($0) }
 
         rerender()
         window.orderFront(nil)
@@ -49,12 +45,11 @@ final class CommandFieldHarness {
     // MARK: Driving
 
     func rerender() {
-        field.configure(text: boundText, configuration: configuration)
+        field.configure(configuration)
     }
 
-    func setBoundTextExternally(_ text: String) {
-        boundText = text
-        rerender()
+    func setText(_ text: String) {
+        field.setText(text)
     }
 
     func type(_ text: String) {

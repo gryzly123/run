@@ -6,7 +6,8 @@ import RunCore
 final class RunWindowController: NSWindowController {
     private let environment: AppEnvironment
     private var settings: AppSettings { environment.settings }
-    private var runView: RunViewProxy?
+    private let proxy = RunViewProxy()
+    private let commandField = CommandFieldView()
     private var modifierFlagsMonitor: Any?
     private var backdropView: WindowBackdropView?
     private var measuredContentHeight: CGFloat?
@@ -20,7 +21,7 @@ final class RunWindowController: NSWindowController {
         let controller = RunWindowController(environment: environment)
         controller.onClose = onClose
         if environment.settings.prefillLastCommand, let last = environment.history.newestFirstEntries.first {
-            controller.runView?.command = last
+            controller.commandField.setText(last)
         }
         controller.showAndFocus()
         return controller
@@ -49,15 +50,19 @@ final class RunWindowController: NSWindowController {
 
         window.delegate = self
 
-        let proxy = RunViewProxy()
-        self.runView = proxy
+        commandField.onTextChange = { [proxy] text in proxy.setCommand(text) }
+        commandField.onRemoveHistory = environment.history.remove
+        commandField.onSubmit = { [weak self] text in self?.run(text) }
+        commandField.onCancel = { [weak self] in self?.close() }
 
         let rootView = RunView(
             environment: environment,
             proxy: proxy,
+            commandField: commandField,
             titleBarHeight: window.frame.height - window.contentLayoutRect.height,
-            onRun: { [weak self] command, launchingNewAppInstance in
-                self?.execute(command, launchingNewAppInstance: launchingNewAppInstance)
+            onRun: { [weak self] in
+                guard let self else { return }
+                run(commandField.text)
             },
             onCancel: { [weak self] in self?.close() },
             onBrowse: { [weak self] in self?.browse() },
@@ -131,7 +136,7 @@ final class RunWindowController: NSWindowController {
     required init?(coder: NSCoder) { nil }
 
     func focusInput() {
-        runView?.triggerFocus()
+        commandField.focus(selectAll: true)
     }
 
     func showAndFocus() {
@@ -163,9 +168,13 @@ final class RunWindowController: NSWindowController {
         settings.lastWindowPosition = RelativeWindowPosition(of: window.frame, in: screen.visibleFrame)
     }
 
-    private func execute(_ command: String, launchingNewAppInstance: Bool) {
+    /// Opens `text`, or a new instance of the app it names while Shift is held.
+    private func run(_ text: String) {
+        let command = text.trimmingCharacters(in: .whitespaces)
+        guard !command.isEmpty else { return }
+        let modifierFlags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
         do {
-            try environment.run(command, launchingNewAppInstance: launchingNewAppInstance)
+            try environment.run(command, launchingNewAppInstance: modifierFlags.contains(.shift))
             environment.history.add(command)
             close()
         } catch {
@@ -181,7 +190,7 @@ final class RunWindowController: NSWindowController {
         panel.allowsMultipleSelection = false
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let url = panel.url else { return }
-            self?.runView?.setCommand(url.path)
+            self?.commandField.setText(url.path)
         }
     }
 }
@@ -195,11 +204,11 @@ extension RunWindowController: NSWindowDelegate {
     }
 
     func windowDidBecomeKey(_ notification: Notification) {
-        runView?.isShiftHeld = NSEvent.modifierFlags.contains(.shift)
+        proxy.isShiftHeld = NSEvent.modifierFlags.contains(.shift)
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        runView?.isShiftHeld = false
+        proxy.isShiftHeld = false
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -211,38 +220,15 @@ extension RunWindowController: NSWindowDelegate {
     }
 }
 
+/// What the Run view shows that changes while the window is open.
 @Observable
 final class RunViewProxy {
-    var focusTrigger: Int = 0
     var isShiftHeld = false
-    var command: String = "" {
-        didSet { visibleCommand = command }
-    }
-    @ObservationIgnored var visibleCommand: String = "" {
-        didSet { updateCommandToSummarize() }
-    }
-    @ObservationIgnored private var isSuggestionListVisible = false
-    private(set) var commandToSummarize: String = ""
+    /// The command the expansion summary describes: what was typed or accepted, not a previewed suggestion.
+    private(set) var command = ""
 
-    func triggerFocus() {
-        DispatchQueue.main.async { self.focusTrigger += 1 }
-    }
-
-    func setCommand(_ value: String) {
-        DispatchQueue.main.async { self.command = value }
-    }
-
-    func setPreviewCommand(_ value: String) {
-        visibleCommand = value
-    }
-
-    func setSuggestionListVisible(_ isVisible: Bool) {
-        isSuggestionListVisible = isVisible
-        updateCommandToSummarize()
-    }
-
-    private func updateCommandToSummarize() {
-        guard !isSuggestionListVisible, commandToSummarize != visibleCommand else { return }
-        commandToSummarize = visibleCommand
+    func setCommand(_ command: String) {
+        guard command != self.command else { return }
+        self.command = command
     }
 }

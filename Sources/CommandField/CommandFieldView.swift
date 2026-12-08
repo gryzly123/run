@@ -1,12 +1,14 @@
 import AppKit
 import RunCore
 
+/// The command text field with its suggestion list. It owns the text: callers read `text`, replace it with `setText(_:)`,
+/// and hear about changes through `onTextChange`, which reports what the user typed or accepted but not the
+/// suggestions previewed while moving through the list.
 final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelegate {
     var onTextChange: (String) -> Void = { _ in }
     var onRemoveHistory: (String) -> Void = { _ in }
-    var onPreviewTextChange: (String) -> Void = { _ in }
-    var onSuggestionListVisibilityChange: (Bool) -> Void = { _ in }
-    var onSubmit: () -> Void = {}
+    /// Enter was pressed; receives the text shown in the field.
+    var onSubmit: (String) -> Void = { _ in }
     var onCancel: () -> Void = {}
 
     struct Configuration: Equatable {
@@ -27,7 +29,6 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private var popup: SuggestionPopupController?
     private var configuration = Configuration()
     private var suggestions: [CommandSuggestion] = []
-    private var lastSyncedText: String?
     private var focusRequestID = 0
     private var suggestionQuery = ""
     private var navigator = SuggestionNavigator()
@@ -87,29 +88,25 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         updatePopupFrame()
     }
 
-    func configure(text: String, configuration: Configuration) {
-        let textChangedExternally = text != lastSyncedText
-        guard textChangedExternally || configuration != self.configuration else { return }
+    /// The text shown in the field, including a suggestion being previewed.
+    var text: String { textField.stringValue }
 
+    func configure(_ configuration: Configuration) {
+        guard configuration != self.configuration else { return }
         let glassChanged = configuration.isOnGlass != self.configuration.isOnGlass
         self.configuration = configuration
         if glassChanged {
             applyTheme()
         }
-        if textChangedExternally {
-            lastSyncedText = text
-            navigator.finishNavigation()
-            if textField.stringValue != text {
-                textField.stringValue = text
-                updateClearButton()
-            }
-        }
         refreshSuggestions(showIfFocused: popup?.isVisible == true)
     }
 
-    private func reportTextChange(_ text: String) {
-        lastSyncedText = text
+    /// Replaces the text, as if the user had typed it.
+    func setText(_ text: String) {
+        navigator.finishNavigation()
+        setFieldText(text)
         onTextChange(text)
+        refreshSuggestions(showIfFocused: popup?.isVisible == true)
     }
 
     func focus(selectAll: Bool) {
@@ -131,7 +128,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     func suggestionPopupSelectionDidChange(_ suggestion: CommandSuggestion) {
-        previewSuggestion(suggestion)
+        preview(suggestion.value)
     }
 
     func suggestionPopupDidRequestRemoval(_ suggestion: CommandSuggestion) {
@@ -140,7 +137,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     func controlTextDidChange(_ notification: Notification) {
         navigator.finishNavigation()
-        reportTextChange(textField.stringValue)
+        onTextChange(textField.stringValue)
         updateClearButton()
         refreshSuggestions(showIfFocused: true)
     }
@@ -166,13 +163,12 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
                 return true
             }
             popup?.hide()
-            onSubmit()
+            onSubmit(text)
             return true
         case #selector(NSResponder.insertTab(_:)):
             if let popup, popup.isVisible {
                 if let suggestion = popup.selectedSuggestion ?? suggestions.first {
-                    previewSuggestion(suggestion)
-                    commitVisibleText()
+                    preview(suggestion.value)
                 }
                 popup.hide()
             }
@@ -187,8 +183,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         case #selector(NSResponder.cancelOperation(_:)):
             if popup?.isVisible == true {
                 if let typedText = navigator.textBeforeNavigation {
-                    restoreTypedText(typedText)
-                    commitVisibleText()
+                    preview(typedText)
                 }
                 popup?.hide()
             } else {
@@ -278,20 +273,19 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         if let popup { return popup }
         let controller = SuggestionPopupController()
         controller.delegate = self
+        // Once the list is closed, whatever it left in the field counts as typed.
         controller.onVisibilityChange = { [weak self] isVisible in
-            self?.onSuggestionListVisibilityChange(isVisible)
+            guard let self, !isVisible else { return }
+            navigator.finishNavigation()
+            onTextChange(text)
         }
         popup = controller
         return controller
     }
 
     @objc private func clearText() {
-        navigator.finishNavigation()
-        textField.stringValue = ""
-        reportTextChange("")
-        updateClearButton()
-        refreshSuggestions(showIfFocused: false)
         popup?.hide()
+        setText("")
         window?.makeFirstResponder(textField)
     }
 
@@ -314,10 +308,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         let selectedIndex = popup?.selectedIndex
         configuration.history.removeAll { $0 == suggestion.value }
         onRemoveHistory(suggestion.value)
-        if textField.stringValue != suggestionQuery {
-            textField.stringValue = suggestionQuery
-            updateClearButton()
-        }
+        setFieldText(suggestionQuery)
         updateSuggestions()
         guard !suggestions.isEmpty else {
             popup?.hide()
@@ -388,18 +379,9 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         } else {
             popup?.deselect()
             if let typedText = navigator.textBeforeNavigation {
-                restoreTypedText(typedText)
+                preview(typedText)
             }
         }
-    }
-
-    private func restoreTypedText(_ text: String) {
-        guard textField.stringValue != text else { return }
-        focusRequestID += 1
-        textField.stringValue = text
-        updateClearButton()
-        onPreviewTextChange(text)
-        placeInsertionPointAtEnd()
     }
 
     private func updateSuggestions() {
@@ -416,32 +398,31 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     private func runSelectedSuggestion() -> Bool {
         guard let suggestion = popup?.selectedSuggestion else { return false }
-        previewSuggestion(suggestion)
-        commitVisibleText()
+        preview(suggestion.value)
         popup?.hide()
-        onSubmit()
+        onSubmit(text)
         return true
     }
 
     private func acceptSuggestion(_ suggestion: CommandSuggestion) {
-        previewSuggestion(suggestion)
-        commitVisibleText()
+        preview(suggestion.value)
         popup?.hide()
         focus(selectAll: false)
     }
 
-    private func previewSuggestion(_ suggestion: CommandSuggestion) {
-        guard textField.stringValue != suggestion.value else { return }
+    /// Shows `text` without reporting it as typed, with the caret at the end. Cancels a pending focus request,
+    /// whose select-all would otherwise replace the caret.
+    private func preview(_ text: String) {
+        guard textField.stringValue != text else { return }
         focusRequestID += 1
-        textField.stringValue = suggestion.value
-        updateClearButton()
-        onPreviewTextChange(suggestion.value)
+        setFieldText(text)
         placeInsertionPointAtEnd()
     }
 
-    private func commitVisibleText() {
-        navigator.finishNavigation()
-        reportTextChange(textField.stringValue)
+    private func setFieldText(_ text: String) {
+        guard textField.stringValue != text else { return }
+        textField.stringValue = text
+        updateClearButton()
     }
 
     private func placeInsertionPointAtEnd() {

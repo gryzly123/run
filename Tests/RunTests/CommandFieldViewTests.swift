@@ -28,17 +28,7 @@ import Testing
             #expect(harness.isSuggestionListVisible)
             #expect(harness.suggestionCount == 3)
             #expect(harness.highlightedRow == nil)
-            #expect(harness.boundText == "alpha")
-        }
-    }
-
-    @Test func reportsSuggestionListOpeningAndClosingOnce() {
-        withHarness { harness in
-            harness.type("alph")
-            harness.type("alpha")
-            harness.pressEscape()
-
-            #expect(harness.reportedSuggestionListVisibilities == [true, false])
+            #expect(harness.reportedText == "alpha")
         }
     }
 
@@ -72,7 +62,7 @@ import Testing
 
             #expect(harness.highlightedRow == 1)
             #expect(harness.visibleText == "alpha-two")
-            #expect(harness.boundText == "alpha")
+            #expect(harness.reportedText == "alpha")
         }
     }
 
@@ -104,9 +94,10 @@ import Testing
             harness.type("alpha")
             harness.pressArrowDown()
 
-            harness.setBoundTextExternally("/Applications")
+            harness.setText("/Applications")
 
             #expect(harness.visibleText == "/Applications")
+            #expect(harness.reportedText == "/Applications")
         }
     }
 
@@ -121,8 +112,8 @@ import Testing
 
             #expect(!harness.isSuggestionListVisible)
             #expect(harness.visibleText == "alpha-two")
-            #expect(harness.boundText == "alpha-two")
-            #expect(harness.submitCount == 0)
+            #expect(harness.reportedText == "alpha-two")
+            #expect(harness.submittedTexts.isEmpty)
         }
     }
 
@@ -133,8 +124,8 @@ import Testing
 
             #expect(!harness.isSuggestionListVisible)
             #expect(harness.visibleText == "alpha-one")
-            #expect(harness.boundText == "alpha-one")
-            #expect(harness.submitCount == 0)
+            #expect(harness.reportedText == "alpha-one")
+            #expect(harness.submittedTexts.isEmpty)
         }
     }
 
@@ -144,7 +135,7 @@ import Testing
             harness.pressTab()
 
             #expect(harness.visibleText == "zzz")
-            #expect(harness.boundText == "zzz")
+            #expect(harness.reportedText == "zzz")
         }
     }
 
@@ -158,7 +149,7 @@ import Testing
 
             #expect(!harness.isSuggestionListVisible)
             #expect(harness.visibleText == "alpha")
-            #expect(harness.boundText == "alpha")
+            #expect(harness.reportedText == "alpha")
             #expect(harness.cancelCount == 0)
         }
     }
@@ -181,8 +172,8 @@ import Testing
             harness.pressEnter()
 
             #expect(!harness.isSuggestionListVisible)
-            #expect(harness.boundText == "alpha-one")
-            #expect(harness.submitCount == 1)
+            #expect(harness.reportedText == "alpha-one")
+            #expect(harness.submittedTexts == ["alpha-one"])
         }
     }
 
@@ -192,8 +183,8 @@ import Testing
             harness.pressEnter()
 
             #expect(!harness.isSuggestionListVisible)
-            #expect(harness.boundText == "alpha")
-            #expect(harness.submitCount == 1)
+            #expect(harness.reportedText == "alpha")
+            #expect(harness.submittedTexts == ["alpha"])
         }
     }
 }

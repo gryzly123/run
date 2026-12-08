@@ -4,9 +4,10 @@ import RunCore
 
 struct RunView: View {
     let environment: AppEnvironment
-    @Bindable var proxy: RunViewProxy
+    let proxy: RunViewProxy
+    let commandField: CommandFieldView
     let titleBarHeight: CGFloat
-    var onRun: (_ command: String, _ launchingNewAppInstance: Bool) -> Void
+    var onRun: () -> Void
     var onCancel: () -> Void
     var onBrowse: () -> Void
     var onContentHeightChange: (CGFloat) -> Void
@@ -113,16 +114,7 @@ struct RunView: View {
             openLabel
                 .accessibilityIdentifier(UITestingContract.openLabelIdentifier)
 
-            RunCommandField(
-                text: $proxy.command,
-                configuration: commandFieldConfiguration,
-                focusTrigger: proxy.focusTrigger,
-                onRemoveHistory: environment.history.remove,
-                onPreviewTextChange: proxy.setPreviewCommand,
-                onSuggestionListVisibilityChange: proxy.setSuggestionListVisible,
-                onSubmit: runCommand,
-                onCancel: onCancel
-            )
+            RunCommandField(field: commandField, configuration: commandFieldConfiguration)
             .frame(height: 22)
             .zIndex(1)
         }
@@ -162,7 +154,7 @@ struct RunView: View {
             // Each label reports its natural width and is laid out as wide as the widest one,
             // so the three buttons are equally wide and none is truncated.
             HStack(spacing: 8) {
-                OKButton(proxy: proxy, labelWidth: buttonLabelWidth, action: runCommand)
+                OKButton(proxy: proxy, labelWidth: buttonLabelWidth, action: onRun)
                 Button {
                     onCancel()
                 } label: {
@@ -187,15 +179,6 @@ struct RunView: View {
                 buttonLabelWidth = max(Self.minButtonLabelWidth, ceil(widestLabelWidth))
             }
         }
-    }
-
-    private func runCommand() {
-        let visibleCommand = proxy.visibleCommand
-        let trimmed = visibleCommand.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return }
-        proxy.command = visibleCommand
-        let modifierFlags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
-        onRun(trimmed, modifierFlags.contains(.shift))
     }
 }
 
@@ -259,7 +242,7 @@ private struct ExpansionSummaryLabel: View {
     let proxy: RunViewProxy
 
     var body: some View {
-        Text(verbatim: environment.resolver.expansion(of: proxy.commandToSummarize)?.localizedSummary ?? " ")
+        Text(verbatim: environment.resolver.expansion(of: proxy.command)?.localizedSummary ?? " ")
             .font(.system(size: 11))
             .foregroundStyle(.secondary)
             .lineLimit(1)
@@ -270,12 +253,12 @@ private struct ExpansionSummaryLabel: View {
 }
 
 #Preview {
-    @Previewable @State var proxy = RunViewProxy()
     RunView(
         environment: .isolated(),
-        proxy: proxy,
+        proxy: RunViewProxy(),
+        commandField: CommandFieldView(),
         titleBarHeight: 28,
-        onRun: { _, _ in },
+        onRun: { },
         onCancel: { },
         onBrowse: { },
         onContentHeightChange: { _ in }
