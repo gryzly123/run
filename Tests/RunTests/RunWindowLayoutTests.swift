@@ -5,14 +5,13 @@ import Testing
 @testable import Run
 
 @MainActor
-@Suite(.serialized) struct RunWindowLayoutTests {
-    private func withFreshWindow(liquidGlassEnabled: Bool, _ body: (NSWindow) -> Void) {
-        let settings = AppSettings.shared
-        let previousLiquidGlassEnabled = settings.liquidGlassEnabled
-        settings.liquidGlassEnabled = liquidGlassEnabled
-        defer { settings.liquidGlassEnabled = previousLiquidGlassEnabled }
+@Suite struct RunWindowLayoutTests {
+    private let environment = AppEnvironment.isolated()
+    private var settings: AppSettings { environment.settings }
 
-        let controller = RunWindowController()
+    private func withFreshWindow(liquidGlassEnabled: Bool, _ body: (NSWindow) -> Void) {
+        settings.liquidGlassEnabled = liquidGlassEnabled
+        let controller = RunWindowController(environment: environment)
         guard let window = controller.window else {
             Issue.record("The controller has no window")
             return
@@ -42,10 +41,6 @@ import Testing
     }
 
     @Test func freshWindowIsShorterWithButtonsHidden() {
-        let settings = AppSettings.shared
-        let previousShowButtons = settings.showButtons
-        defer { settings.showButtons = previousShowButtons }
-
         var heightWithButtons: CGFloat = 0
         var heightWithoutButtons: CGFloat = 0
         settings.showButtons = true
@@ -57,10 +52,6 @@ import Testing
     }
 
     @Test func freshWindowIsTallerWithExpansionSummaryShown() {
-        let settings = AppSettings.shared
-        let previousShowExpansionSummary = settings.showExpansionSummary
-        defer { settings.showExpansionSummary = previousShowExpansionSummary }
-
         var heightWithoutSummary: CGFloat = 0
         var heightWithSummary: CGFloat = 0
         settings.showExpansionSummary = false
@@ -73,37 +64,30 @@ import Testing
 
     // MARK: Title
 
-    @Test func titleFollowsTheSettingWhileTheWindowIsOpen() {
-        let settings = AppSettings.shared
-        let previousTitle = settings.customWindowTitle
-        defer { settings.customWindowTitle = previousTitle }
-
+    @Test func titleFollowsTheSettingWhileTheWindowIsOpen() async throws {
         settings.customWindowTitle = ""
-        withFreshWindow(liquidGlassEnabled: false) { window in
-            #expect(window.title == "Run")
-            settings.customWindowTitle = "Launcher"
-            #expect(window.title == "Launcher")
-            settings.customWindowTitle = " "
-            #expect(window.title == "Run")
-        }
+        let controller = RunWindowController(environment: environment)
+        let window = try #require(controller.window)
+        defer { window.close() }
+
+        #expect(window.title == "Run")
+        settings.customWindowTitle = "Launcher"
+        await settleMainQueue()
+        #expect(window.title == "Launcher")
+        settings.customWindowTitle = " "
+        await settleMainQueue()
+        #expect(window.title == "Run")
     }
 
     // MARK: Placement
 
     @Test(arguments: WindowPlacementMode.allCases)
     func windowIsPlacedOnTheActiveScreenAsSet(placement: WindowPlacementMode) throws {
-        let settings = AppSettings.shared
-        let previousPlacement = settings.windowPlacement
-        let previousPosition = settings.lastWindowPosition
-        defer {
-            settings.windowPlacement = previousPlacement
-            settings.lastWindowPosition = previousPosition
-        }
         let screen = try #require(NSScreen.main ?? NSScreen.screens.first)
         settings.windowPlacement = placement
         settings.lastWindowPosition = RelativeWindowPosition(x: 0.2, y: 0.3)
 
-        let controller = RunWindowController()
+        let controller = RunWindowController(environment: environment)
         let window = try #require(controller.window)
         defer { window.close() }
         controller.placeOnActiveScreen()
@@ -118,13 +102,9 @@ import Testing
     }
 
     @Test func closingRemembersThePositionRelativeToTheScreen() throws {
-        let settings = AppSettings.shared
-        let previousPosition = settings.lastWindowPosition
-        defer { settings.lastWindowPosition = previousPosition }
         let screen = try #require(NSScreen.main ?? NSScreen.screens.first)
-        settings.lastWindowPosition = nil
 
-        let controller = RunWindowController()
+        let controller = RunWindowController(environment: environment)
         let window = try #require(controller.window)
         let visibleFrame = screen.visibleFrame
         window.setFrameOrigin(NSPoint(x: visibleFrame.maxX - window.frame.width, y: visibleFrame.minY))

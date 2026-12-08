@@ -1,27 +1,6 @@
 import AppKit
 import RunCore
 
-extension CommandDispatcher {
-    static func run(
-        _ input: String,
-        launchingNewAppInstance: Bool = false,
-        environment: AppEnvironment = .live
-    ) throws {
-        try CommandDispatcher(resolver: .live(environment: environment), executor: CommandExecutor(opener: environment.opener))
-            .run(input, launchingNewAppInstance: launchingNewAppInstance)
-    }
-}
-
-extension CommandResolver {
-    static func live(environment: AppEnvironment = .live) -> CommandResolver {
-        CommandResolver(
-            options: environment.settings.resolverOptions,
-            apps: DirectoryAppLocator(fileSystem: environment.fileSystem, nameMatching: environment.settings.appNameMatching),
-            fileSystem: environment.fileSystem
-        )
-    }
-}
-
 /// `CommandOpener` that opens things for real through `NSWorkspace`.
 struct WorkspaceCommandOpener: CommandOpener {
     var workspace: NSWorkspace = .shared

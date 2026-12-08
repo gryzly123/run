@@ -17,6 +17,8 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         var fileModeEnabled = true
         var directoryModeEnabled = true
         var hiddenFileSuggestionMode: HiddenFileSuggestionMode = .conditional
+        /// The field sits on a glass backdrop, so it is drawn translucent.
+        var isOnGlass = false
     }
 
     private let textField = NonVibrantTextField()
@@ -29,7 +31,6 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private var focusRequestID = 0
     private var suggestionQuery = ""
     private var navigator = SuggestionNavigator()
-    private var appearanceObserver: NSObjectProtocol?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -41,9 +42,6 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     override var acceptsFirstResponder: Bool { true }
 
     deinit {
-        if let appearanceObserver {
-            NotificationCenter.default.removeObserver(appearanceObserver)
-        }
         popup?.hide()
     }
 
@@ -93,7 +91,11 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         let textChangedExternally = text != lastSyncedText
         guard textChangedExternally || configuration != self.configuration else { return }
 
+        let glassChanged = configuration.isOnGlass != self.configuration.isOnGlass
         self.configuration = configuration
+        if glassChanged {
+            applyTheme()
+        }
         if textChangedExternally {
             lastSyncedText = text
             navigator.finishNavigation()
@@ -200,8 +202,6 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     private func setupView() {
         wantsLayer = true
-        layer?.backgroundColor = NSColor.textBackgroundColor.cgColor
-        layer?.borderColor = NSColor.separatorColor.cgColor
         layer?.borderWidth = 1
         layer?.cornerRadius = 4
 
@@ -235,20 +235,12 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         dropdownButton.action = #selector(toggleSuggestions)
         addSubview(dropdownButton)
 
-        appearanceObserver = NotificationCenter.default.addObserver(
-            forName: AppSettings.appearanceSettingsChanged,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.applyTheme()
-        }
         applyTheme()
     }
 
     private func applyTheme() {
-        let isOnGlass = AppSettings.shared.liquidGlassEnabled
         let opaqueBackgroundColor = effectiveAppearance.resolvedCGColor(.textBackgroundColor)
-        if isOnGlass {
+        if configuration.isOnGlass {
             layer?.backgroundColor = opaqueBackgroundColor.copy(alpha: 0.5)
             layer?.borderColor = effectiveAppearance.resolvedCGColor(.labelColor).copy(alpha: 0.3)
         } else {
@@ -265,7 +257,9 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         textField.currentEditor()?.textColor = .labelColor
         clearButton.contentTintColor = .secondaryLabelColor
         dropdownButton.contentTintColor = .secondaryLabelColor
-        popup?.applyAppearance(from: window)
+        if let window {
+            popup?.applyAppearance(from: window)
+        }
     }
 
     private var visibleSuggestionLimit: Int {

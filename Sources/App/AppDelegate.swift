@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let environment = AppEnvironment.live
     private var windowController: RunWindowController?
     private lazy var hotKeyRegistrar = GlobalHotKeyRegistrar { [weak self] in
         self?.showRunWindow()
@@ -10,10 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         switch LaunchMode.current {
         case .normal:
-            AppSettings.shared.onHotKeyChange = { [weak self] in
-                self?.applyHotKeySettings()
-            }
-            applyHotKeySettings()
+            keepApplying(to: self) { $0.applyHotKeySettings() }
             showRunWindow()
         case .uiTesting:
             showRunWindow()
@@ -32,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             existing.showAndFocus()
             return
         }
-        windowController = RunWindowController.makeAndShow { [weak self] in
+        windowController = RunWindowController.makeAndShow(environment: environment) { [weak self] in
             self?.windowController = nil
         }
     }
@@ -40,7 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Registers the shortcut from the settings; while the user records a new one, none is registered,
     /// so that pressing the current shortcut reaches the recorder.
     private func applyHotKeySettings() {
-        let settings = AppSettings.shared
+        let settings = environment.settings
         if settings.isRecordingHotKey {
             hotKeyRegistrar.unregister()
         } else {

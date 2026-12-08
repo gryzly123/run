@@ -4,7 +4,8 @@ import SwiftUI
 import RunCore
 
 final class RunWindowController: NSWindowController {
-    private let history = HistoryStore.shared
+    private let environment: AppEnvironment
+    private var settings: AppSettings { environment.settings }
     private var runView: RunViewProxy?
     private var modifierFlagsMonitor: Any?
     private var backdropView: WindowBackdropView?
@@ -15,18 +16,19 @@ final class RunWindowController: NSWindowController {
     private static let maxWidth: CGFloat = 800
     private static let initialWindowHeight: CGFloat = 165
 
-    static func makeAndShow(onClose: @escaping () -> Void) -> RunWindowController {
-        let controller = RunWindowController()
+    static func makeAndShow(environment: AppEnvironment, onClose: @escaping () -> Void) -> RunWindowController {
+        let controller = RunWindowController(environment: environment)
         controller.onClose = onClose
-        if AppSettings.shared.prefillLastCommand, let last = HistoryStore.shared.newestFirstEntries.first {
+        if environment.settings.prefillLastCommand, let last = environment.history.newestFirstEntries.first {
             controller.runView?.command = last
         }
         controller.showAndFocus()
         return controller
     }
 
-    init() {
-        let savedWidth = AppSettings.shared.runWindowWidth
+    init(environment: AppEnvironment) {
+        self.environment = environment
+        let savedWidth = environment.settings.runWindowWidth
 
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: savedWidth, height: Self.initialWindowHeight),
@@ -35,7 +37,6 @@ final class RunWindowController: NSWindowController {
             defer: false
         )
 
-        window.title = AppSettings.shared.windowTitle
         window.minSize = NSSize(width: Self.minWidth, height: Self.initialWindowHeight)
         window.maxSize = NSSize(width: Self.maxWidth, height: Self.initialWindowHeight)
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
@@ -52,8 +53,8 @@ final class RunWindowController: NSWindowController {
         self.runView = proxy
 
         let rootView = RunView(
+            environment: environment,
             proxy: proxy,
-            history: history,
             titleBarHeight: window.frame.height - window.contentLayoutRect.height,
             onRun: { [weak self] command, launchingNewAppInstance in
                 self?.execute(command, launchingNewAppInstance: launchingNewAppInstance)
@@ -72,16 +73,10 @@ final class RunWindowController: NSWindowController {
         self.backdropView = backdropView
         window.contentView = backdropView
 
-        applyWindowStyle()
+        keepApplying(to: self) { $0.applyWindowStyle() }
         window.layoutIfNeeded()
         fitWindowHeightToMeasuredContent()
         window.layoutIfNeeded()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(applyWindowStyle),
-            name: AppSettings.appearanceSettingsChanged,
-            object: nil
-        )
 
         modifierFlagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak proxy] event in
             proxy?.isShiftHeld = event.modifierFlags.contains(.shift)
@@ -93,13 +88,11 @@ final class RunWindowController: NSWindowController {
         if let modifierFlagsMonitor {
             NSEvent.removeMonitor(modifierFlagsMonitor)
         }
-        NotificationCenter.default.removeObserver(self)
         window?.delegate = nil
     }
 
-    @objc private func applyWindowStyle() {
+    private func applyWindowStyle() {
         guard let window else { return }
-        let settings = AppSettings.shared
         window.appearance = settings.appearanceMode.nsAppearance
         window.title = settings.windowTitle
 
@@ -157,7 +150,6 @@ final class RunWindowController: NSWindowController {
     /// Moves the window to where the placement setting puts it, on the screen the user is working on.
     func placeOnActiveScreen() {
         guard let window, let screen = NSScreen.main ?? window.screen ?? NSScreen.screens.first else { return }
-        let settings = AppSettings.shared
         let origin = settings.windowPlacement.origin(
             forWindowSize: window.frame.size,
             in: screen.visibleFrame,
@@ -168,13 +160,13 @@ final class RunWindowController: NSWindowController {
 
     private func saveWindowPosition() {
         guard let window, let screen = window.screen else { return }
-        AppSettings.shared.lastWindowPosition = RelativeWindowPosition(of: window.frame, in: screen.visibleFrame)
+        settings.lastWindowPosition = RelativeWindowPosition(of: window.frame, in: screen.visibleFrame)
     }
 
     private func execute(_ command: String, launchingNewAppInstance: Bool) {
         do {
-            try CommandDispatcher.run(command, launchingNewAppInstance: launchingNewAppInstance)
-            history.add(command)
+            try environment.run(command, launchingNewAppInstance: launchingNewAppInstance)
+            environment.history.add(command)
             close()
         } catch {
             presentError(error)
@@ -212,7 +204,7 @@ extension RunWindowController: NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         if let width = window?.frame.size.width {
-            AppSettings.shared.runWindowWidth = width
+            settings.runWindowWidth = width
         }
         saveWindowPosition()
         onClose?()

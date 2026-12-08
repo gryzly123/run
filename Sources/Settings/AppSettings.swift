@@ -133,26 +133,17 @@ final class AppSettings {
     @ObservationIgnored private let store: KeyValueStore
     @ObservationIgnored private let loginItem: LoginItemService
 
-    @ObservationIgnored var onHistoryLimitChange: ((Int) -> Void)?
-    /// Called when `hotKey` or `isRecordingHotKey` changes.
-    @ObservationIgnored var onHotKeyChange: (() -> Void)?
-
     var launchOnLogin: Bool {
         didSet { applyLaunchOnLogin() }
     }
 
     /// The global shortcut that shows the Run window.
     var hotKey: HotKey {
-        didSet {
-            store.set(hotKey, for: Stored.hotKey)
-            onHotKeyChange?()
-        }
+        didSet { store.set(hotKey, for: Stored.hotKey) }
     }
 
     /// True while the settings window waits for the user to press a new shortcut. Not persisted.
-    var isRecordingHotKey = false {
-        didSet { onHotKeyChange?() }
-    }
+    var isRecordingHotKey = false
 
     /// True when the system refused to register `hotKey`. Not persisted.
     var hotKeyRegistrationFailed = false
@@ -182,10 +173,7 @@ final class AppSettings {
     private static let systemLanguageOverrideKey = "AppleLanguages"
 
     var historyLimit: Int {
-        didSet {
-            store.set(historyLimit, for: Stored.historyLimit)
-            onHistoryLimitChange?(historyLimit)
-        }
+        didSet { store.set(historyLimit, for: Stored.historyLimit) }
     }
 
     var visibleSuggestionLimit: Int {
@@ -241,17 +229,11 @@ final class AppSettings {
     }
 
     var liquidGlassEnabled: Bool {
-        didSet {
-            store.set(liquidGlassEnabled, for: Stored.liquidGlassEnabled)
-            notifyAppearanceChanged()
-        }
+        didSet { store.set(liquidGlassEnabled, for: Stored.liquidGlassEnabled) }
     }
 
     var appearanceMode: AppearanceMode {
-        didSet {
-            store.set(appearanceMode, for: Stored.appearanceMode)
-            notifyAppearanceChanged()
-        }
+        didSet { store.set(appearanceMode, for: Stored.appearanceMode) }
     }
 
     var cueIconMode: CueIconMode {
@@ -273,10 +255,7 @@ final class AppSettings {
 
     /// Replaces the default window title unless blank.
     var customWindowTitle: String {
-        didSet {
-            store.set(customWindowTitle, for: Stored.customWindowTitle)
-            notifyAppearanceChanged()
-        }
+        didSet { store.set(customWindowTitle, for: Stored.customWindowTitle) }
     }
 
     var windowPlacement: WindowPlacementMode {
@@ -299,8 +278,6 @@ final class AppSettings {
     var customCueIconData: Data? {
         didSet { store.set(customCueIconData, for: Stored.customCueIconData) }
     }
-
-    static let appearanceSettingsChanged = Notification.Name("AppSettings.appearanceSettingsChanged")
 
     private enum Stored {
         static let hotKey = Setting.json("hotKey", default: HotKey.default)
@@ -392,10 +369,6 @@ final class AppSettings {
             customCueText = ""
         }
         store.removeObject(forKey: Stored.legacyUseCustomCueText.key)
-    }
-
-    private func notifyAppearanceChanged() {
-        NotificationCenter.default.post(name: AppSettings.appearanceSettingsChanged, object: nil)
     }
 
     private func applyLaunchOnLogin() {

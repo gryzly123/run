@@ -7,7 +7,7 @@ struct RunApp: App {
 
     var body: some Scene {
         MenuBarExtra("Run", image: "MenuBarIcon") {
-            ShowRunWindowMenuItem(action: appDelegate.showRunWindow)
+            ShowRunWindowMenuItem(settings: appDelegate.environment.settings, action: appDelegate.showRunWindow)
 
             SettingsLink {
                 Label("Settings", systemImage: "gear")
@@ -24,18 +24,15 @@ struct RunApp: App {
 
         Settings {
             SettingsView()
+                .environment(appDelegate.environment)
         }
     }
 }
 
 /// The "Show" menu item, labelled with the global shortcut currently set in the settings.
 private struct ShowRunWindowMenuItem: View {
+    let settings: AppSettings
     let action: () -> Void
-    private var settings = AppSettings.shared
-
-    init(action: @escaping () -> Void) {
-        self.action = action
-    }
 
     var body: some View {
         Button(action: action) {

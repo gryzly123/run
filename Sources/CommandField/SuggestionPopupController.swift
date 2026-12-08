@@ -81,8 +81,8 @@ final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableV
         if !wasVisible { onVisibilityChange(true) }
     }
 
-    func applyAppearance(from parentWindow: NSWindow?) {
-        window.appearance = parentWindow?.effectiveAppearance ?? AppSettings.shared.appearanceMode.nsAppearance
+    func applyAppearance(from parentWindow: NSWindow) {
+        window.appearance = parentWindow.effectiveAppearance
         contentView.layer?.borderColor = window.effectiveAppearance.resolvedCGColor(.separatorColor)
         tableView.reloadData()
         if let currentSelectedIndex {

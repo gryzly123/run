@@ -3,8 +3,10 @@ import SwiftUI
 import RunCore
 
 private struct SettingsWindowConfigurator: NSViewRepresentable {
+    let settings: AppSettings
+
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(settings: settings)
     }
 
     func makeNSView(context: Context) -> NSView {
@@ -22,8 +24,13 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
     }
 
     final class Coordinator: NSObject, NSWindowDelegate {
+        private let settings: AppSettings
         private weak var window: NSWindow?
         private weak var previousDelegate: NSWindowDelegate?
+
+        init(settings: AppSettings) {
+            self.settings = settings
+        }
 
         deinit {
             if window?.delegate === self {
@@ -45,7 +52,6 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
         }
 
         func windowShouldClose(_ sender: NSWindow) -> Bool {
-            let settings = AppSettings.shared
             settings.aliases.removeAll(where: \.isFullyEmpty)
 
             guard settings.aliases.contains(where: \.isIncomplete) else {
@@ -58,7 +64,7 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
             alert.addButton(withTitle: String(localized: "Close Anyway"))
             alert.addButton(withTitle: String(localized: "Keep Editing"))
 
-            alert.beginSheetModal(for: sender) { response in
+            alert.beginSheetModal(for: sender) { [settings] response in
                 if response == .alertFirstButtonReturn {
                     settings.aliases.removeAll(where: \.isIncomplete)
                     sender.close()
@@ -71,7 +77,7 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
 }
 
 struct SettingsView: View {
-    @Bindable private var settings = AppSettings.shared
+    @Environment(AppEnvironment.self) private var environment
     @State private var selectedTab = 0
 
     var body: some View {
@@ -96,15 +102,17 @@ struct SettingsView: View {
                 .tabItem { Label("Aliases", systemImage: "list.bullet.rectangle.portrait") }
                 .tag(4)
         }
-        .preferredColorScheme(settings.appearanceMode.resolvedColorScheme)
-        .background(SettingsWindowConfigurator())
+        .preferredColorScheme(environment.settings.appearanceMode.resolvedColorScheme)
+        .background(SettingsWindowConfigurator(settings: environment.settings))
     }
 }
 
 private struct GeneralSettingsPane: View {
-    @Bindable private var settings = AppSettings.shared
+    @Environment(AppEnvironment.self) private var environment
+    private var settings: AppSettings { environment.settings }
 
     var body: some View {
+        @Bindable var settings = self.settings
         Form {
             Section {
                 Toggle("Launch at login", isOn: $settings.launchOnLogin)
@@ -184,9 +192,11 @@ private extension GeneralSettingsPane {
 }
 
 private struct AppearanceSettingsPane: View {
-    @Bindable private var settings = AppSettings.shared
+    @Environment(AppEnvironment.self) private var environment
+    private var settings: AppSettings { environment.settings }
 
     var body: some View {
+        @Bindable var settings = self.settings
         Form {
             Section("Theme") {
                 Picker("Mode", selection: $settings.appearanceMode) {
@@ -307,10 +317,12 @@ private struct AppearanceSettingsPane: View {
 }
 
 private struct SuggestionsSettingsPane: View {
-    @Bindable private var settings = AppSettings.shared
-    private let history = HistoryStore.shared
+    @Environment(AppEnvironment.self) private var environment
+    private var settings: AppSettings { environment.settings }
+    private var history: HistoryStore { environment.history }
 
     var body: some View {
+        @Bindable var settings = self.settings
         Form {
             Section("Command history") {
                 numericRow("Command history", value: clamped($settings.historyLimit, to: 0...999), range: 0...999)
@@ -427,7 +439,7 @@ private struct SuggestionsSettingsPane: View {
     }
 
     private func clearInvalidHistory() {
-        let removedEntryCount = history.removeAll(where: CommandResolver.live().cannotResolve)
+        let removedEntryCount = history.removeAll(where: environment.resolver.cannotResolve)
 
         let alert = NSAlert()
         alert.alertStyle = .informational
@@ -455,9 +467,11 @@ private struct SuggestionsSettingsPane: View {
 }
 
 private struct LaunchModesSettingsPane: View {
-    @Bindable private var settings = AppSettings.shared
+    @Environment(AppEnvironment.self) private var environment
+    private var settings: AppSettings { environment.settings }
 
     var body: some View {
+        @Bindable var settings = self.settings
         Form {
             Section {
                 modeToggle(
@@ -509,9 +523,11 @@ private struct LaunchModesSettingsPane: View {
 }
 
 private struct AliasesSettingsPane: View {
-    @Bindable private var settings = AppSettings.shared
+    @Environment(AppEnvironment.self) private var environment
+    private var settings: AppSettings { environment.settings }
 
     var body: some View {
+        @Bindable var settings = self.settings
         AliasesTableView(aliases: $settings.aliases)
             .padding()
             .frame(width: 800)
@@ -622,4 +638,5 @@ private extension NSImage {
 
 #Preview {
     SettingsView()
+        .environment(AppEnvironment.isolated())
 }

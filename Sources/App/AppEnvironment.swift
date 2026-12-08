@@ -1,8 +1,11 @@
 import Foundation
+import Observation
 import RunCore
 
 /// Composition root: creates the app's long-lived objects and connects them.
-/// Nothing else should reach for `UserDefaults.standard`, `FileManager.default` or `SMAppService` directly.
+/// Nothing else should reach for `UserDefaults.standard`, `FileManager.default` or `SMAppService` directly;
+/// everything else receives this environment or the parts of it that it needs.
+@Observable
 final class AppEnvironment {
     static let live: AppEnvironment = {
         switch LaunchMode.current {
@@ -14,7 +17,7 @@ final class AppEnvironment {
                 opener: WorkspaceCommandOpener()
             )
         case .hostingUnitTests:
-            isolated(opener: RecordingCommandOpener { _ in })
+            isolated()
         case .uiTesting:
             uiTesting(processEnvironment: ProcessInfo.processInfo.environment)
         }
@@ -31,16 +34,32 @@ final class AppEnvironment {
         settings = AppSettings(store: store, loginItem: loginItem)
         history = HistoryStore(store: store, fileSystem: fileSystem, maxEntryCount: settings.historyLimit)
 
-        settings.onHistoryLimitChange = { [history] newLimit in
-            history.maxEntryCount = newLimit
+        keepApplying(to: self) { environment in
+            environment.history.maxEntryCount = environment.settings.historyLimit
         }
+    }
+
+    /// Interprets input with the current settings.
+    var resolver: CommandResolver {
+        CommandResolver(
+            options: settings.resolverOptions,
+            apps: DirectoryAppLocator(fileSystem: fileSystem, nameMatching: settings.appNameMatching),
+            fileSystem: fileSystem
+        )
+    }
+
+    /// Resolves `input` and opens the result, or throws when it can't be resolved.
+    func run(_ input: String, launchingNewAppInstance: Bool) throws {
+        try CommandDispatcher(resolver: resolver, executor: CommandExecutor(opener: opener))
+            .run(input, launchingNewAppInstance: launchingNewAppInstance)
     }
 }
 
 // MARK: - Test environments
 
 extension AppEnvironment {
-    static func isolated(opener: CommandOpener) -> AppEnvironment {
+    /// Settings and history kept in memory only; `opener` receives whatever would be opened.
+    static func isolated(opener: CommandOpener = RecordingCommandOpener { _ in }) -> AppEnvironment {
         AppEnvironment(
             store: InMemoryKeyValueStore(),
             fileSystem: LocalFileSystem(),
@@ -71,13 +90,4 @@ private extension URL {
         let existingContents = (try? String(contentsOf: self, encoding: .utf8)) ?? ""
         try? (existingContents + line + "\n").write(to: self, atomically: true, encoding: .utf8)
     }
-}
-
-// Transitional accessors for code that doesn't receive its dependencies yet (step 4 removes these).
-extension AppSettings {
-    static var shared: AppSettings { AppEnvironment.live.settings }
-}
-
-extension HistoryStore {
-    static var shared: HistoryStore { AppEnvironment.live.history }
 }

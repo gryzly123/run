@@ -111,6 +111,18 @@ import Testing
         #expect(names == ["Windows", "Spotlight", "Center", "Last"])
     }
 
+    // MARK: History limit
+
+    @MainActor @Test func loweringTheHistoryLimitTrimsTheHistory() async {
+        let environment = AppEnvironment.isolated()
+        ["/a", "/b", "/c"].forEach(environment.history.add)
+
+        environment.settings.historyLimit = 2
+        await settleMainQueue()
+
+        #expect(environment.history.newestFirstEntries == ["/c", "/b"])
+    }
+
     // MARK: App mode
 
     @Test func appNamesMatchByOriginalNameByDefault() {

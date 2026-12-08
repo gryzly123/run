@@ -3,15 +3,15 @@ import SwiftUI
 import RunCore
 
 struct RunView: View {
+    let environment: AppEnvironment
     @Bindable var proxy: RunViewProxy
-    let history: HistoryStore
     let titleBarHeight: CGFloat
     var onRun: (_ command: String, _ launchingNewAppInstance: Bool) -> Void
     var onCancel: () -> Void
     var onBrowse: () -> Void
     var onContentHeightChange: (CGFloat) -> Void
 
-    private var settings: AppSettings { .shared }
+    private var settings: AppSettings { environment.settings }
     /// The narrowest the OK, Cancel and Browse buttons get; they all grow to fit the longest label.
     private static let minButtonLabelWidth: CGFloat = 50
     private static let openRowSpacing: CGFloat = 8
@@ -30,7 +30,7 @@ struct RunView: View {
                     HStack(spacing: Self.openRowSpacing) {
                         // Indents the summary to line up with the command field, whatever the label's length.
                         openLabel.hidden()
-                        ExpansionSummaryLabel(proxy: proxy)
+                        ExpansionSummaryLabel(environment: environment, proxy: proxy)
                     }
                 }
             }
@@ -117,7 +117,7 @@ struct RunView: View {
                 text: $proxy.command,
                 configuration: commandFieldConfiguration,
                 focusTrigger: proxy.focusTrigger,
-                onRemoveHistory: history.remove,
+                onRemoveHistory: environment.history.remove,
                 onPreviewTextChange: proxy.setPreviewCommand,
                 onSuggestionListVisibilityChange: proxy.setSuggestionListVisible,
                 onSubmit: runCommand,
@@ -139,13 +139,14 @@ struct RunView: View {
 
     private var commandFieldConfiguration: CommandFieldView.Configuration {
         CommandFieldView.Configuration(
-            history: history.newestFirstEntries,
+            history: environment.history.newestFirstEntries,
             visibleSuggestionLimit: settings.visibleSuggestionLimit,
             boldSuggestionCompletion: settings.boldSuggestionCompletion,
             suggestionEllipsisMode: settings.suggestionEllipsisMode,
             fileModeEnabled: settings.fileModeEnabled,
             directoryModeEnabled: settings.directoryModeEnabled,
-            hiddenFileSuggestionMode: settings.hiddenFileSuggestionMode
+            hiddenFileSuggestionMode: settings.hiddenFileSuggestionMode,
+            isOnGlass: settings.liquidGlassEnabled
         )
     }
 
@@ -254,10 +255,11 @@ private extension View {
 
 /// What the command will open, observing it on its own so that typing doesn't re-render the command field.
 private struct ExpansionSummaryLabel: View {
+    let environment: AppEnvironment
     let proxy: RunViewProxy
 
     var body: some View {
-        Text(verbatim: CommandResolver.live().expansion(of: proxy.commandToSummarize)?.localizedSummary ?? " ")
+        Text(verbatim: environment.resolver.expansion(of: proxy.commandToSummarize)?.localizedSummary ?? " ")
             .font(.system(size: 11))
             .foregroundStyle(.secondary)
             .lineLimit(1)
@@ -270,8 +272,8 @@ private struct ExpansionSummaryLabel: View {
 #Preview {
     @Previewable @State var proxy = RunViewProxy()
     RunView(
+        environment: .isolated(),
         proxy: proxy,
-        history: HistoryStore.shared,
         titleBarHeight: 28,
         onRun: { _, _ in },
         onCancel: { },

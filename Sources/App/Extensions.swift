@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 
 extension NSAppearance {
     func resolvedCGColor(_ color: NSColor) -> CGColor {
@@ -33,5 +34,18 @@ extension NSApplication {
 extension Comparable {
     func clamped(to range: ClosedRange<Self>) -> Self {
         min(max(self, range.lowerBound), range.upperBound)
+    }
+}
+
+/// Calls `apply` now, and again whenever an observable property it read changes, for as long as `owner` exists.
+/// Observation reports a change before the new value is stored, so the call is repeated on the next turn of the main queue.
+func keepApplying<Owner: AnyObject>(to owner: Owner, _ apply: @escaping (Owner) -> Void) {
+    withObservationTracking {
+        apply(owner)
+    } onChange: { [weak owner] in
+        DispatchQueue.main.async {
+            guard let owner else { return }
+            keepApplying(to: owner, apply)
+        }
     }
 }

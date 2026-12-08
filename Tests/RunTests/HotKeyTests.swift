@@ -46,18 +46,14 @@ import Testing
         #expect(f5.carbonModifiers == 0)
     }
 
-    @Test func settingsPersistTheHotKeyAndReportChanges() {
+    @Test func settingsPersistTheHotKey() {
         let store = InMemoryKeyValueStore()
         let settings = AppSettings(store: store, loginItem: UnavailableLoginItem())
         #expect(settings.hotKey == .default)
 
-        var changeCount = 0
-        settings.onHotKeyChange = { changeCount += 1 }
         let optionSpace = HotKey(keyCode: UInt32(kVK_Space), carbonModifiers: UInt32(optionKey), keyCharacter: " ")
         settings.hotKey = optionSpace
-        settings.isRecordingHotKey = true
 
-        #expect(changeCount == 2)
         #expect(AppSettings(store: store, loginItem: UnavailableLoginItem()).hotKey == optionSpace)
     }
 }
