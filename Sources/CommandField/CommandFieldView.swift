@@ -259,10 +259,6 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         }
     }
 
-    private var visibleSuggestionLimit: Int {
-        configuration.visibleSuggestionLimit.clamped(to: 3...20)
-    }
-
     private var suggestionStyle: SuggestionStyle {
         SuggestionStyle(
             query: list.query,
@@ -335,7 +331,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         popupController().show(
             suggestions: list.suggestions,
             selectedIndex: list.selectedIndex,
-            visibleSuggestionLimit: visibleSuggestionLimit,
+            visibleSuggestionLimit: configuration.visibleSuggestionLimit,
             style: suggestionStyle,
             relativeTo: self,
             parentWindow: window
@@ -347,7 +343,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         popup.position(
             relativeTo: self,
             parentWindow: window,
-            visibleSuggestionLimit: visibleSuggestionLimit
+            visibleSuggestionLimit: configuration.visibleSuggestionLimit
         )
     }
 

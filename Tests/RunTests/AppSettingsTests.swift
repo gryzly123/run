@@ -111,6 +111,14 @@ import Testing
         #expect(names == ["Windows", "Spotlight", "Center", "Last"])
     }
 
+    // MARK: Limits
+
+    @Test func storedLimitsOutsideTheirRangesArePulledBackIn() {
+        let settings = makeSettings(InMemoryKeyValueStore(["visibleSuggestionLimit": 50, "historyLimit": -3]))
+        #expect(settings.visibleSuggestionLimit == 20)
+        #expect(settings.historyLimit == 0)
+    }
+
     // MARK: History limit
 
     @MainActor @Test func loweringTheHistoryLimitTrimsTheHistory() async {

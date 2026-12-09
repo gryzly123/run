@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CCCCCD00000000000000000B /* SettingsOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC00000000000000000B /* SettingsOptions.swift */; };
+		CCCCCD00000000000000000A /* SettingsControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC00000000000000000A /* SettingsControls.swift */; };
+		CCCCCD000000000000000009 /* LaunchModesSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000009 /* LaunchModesSettingsPane.swift */; };
+		CCCCCD000000000000000008 /* SuggestionsSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000008 /* SuggestionsSettingsPane.swift */; };
+		CCCCCD000000000000000007 /* AppearanceSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000007 /* AppearanceSettingsPane.swift */; };
+		CCCCCD000000000000000006 /* GeneralSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000006 /* GeneralSettingsPane.swift */; };
+		CCCCCD000000000000000005 /* SettingsWindowConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000005 /* SettingsWindowConfigurator.swift */; };
 		CCCCCD000000000000000004 /* AppEnvironmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000004 /* AppEnvironmentTests.swift */; };
 		CCCCCD000000000000000003 /* RunCoreLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000003 /* RunCoreLocalization.swift */; };
 		CCCCCD000000000000000002 /* WorkspaceCommandOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000002 /* WorkspaceCommandOpener.swift */; };
@@ -63,6 +70,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CCCCCC00000000000000000B /* SettingsOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsOptions.swift; sourceTree = "<group>"; };
+		CCCCCC00000000000000000A /* SettingsControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControls.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000009 /* LaunchModesSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchModesSettingsPane.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000008 /* SuggestionsSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionsSettingsPane.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000007 /* AppearanceSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsPane.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000006 /* GeneralSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsPane.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000005 /* SettingsWindowConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowConfigurator.swift; sourceTree = "<group>"; };
 		CCCCCC000000000000000004 /* AppEnvironmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironmentTests.swift; sourceTree = "<group>"; };
 		CCCCCC000000000000000003 /* RunCoreLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunCoreLocalization.swift; sourceTree = "<group>"; };
 		CCCCCC000000000000000002 /* WorkspaceCommandOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceCommandOpener.swift; sourceTree = "<group>"; };
@@ -214,6 +228,13 @@
 		BBBBBB000000000000000004 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				CCCCCC00000000000000000B /* SettingsOptions.swift */,
+				CCCCCC00000000000000000A /* SettingsControls.swift */,
+				CCCCCC000000000000000009 /* LaunchModesSettingsPane.swift */,
+				CCCCCC000000000000000008 /* SuggestionsSettingsPane.swift */,
+				CCCCCC000000000000000007 /* AppearanceSettingsPane.swift */,
+				CCCCCC000000000000000006 /* GeneralSettingsPane.swift */,
+				CCCCCC000000000000000005 /* SettingsWindowConfigurator.swift */,
 				AAAAAA000000000000000018 /* AppSettings.swift */,
 				AAAAAA000000000000000019 /* SettingsView.swift */,
 				AAAAAA00000000000000001D /* AliasesTableView.swift */,
@@ -376,6 +397,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CCCCCD00000000000000000B /* SettingsOptions.swift in Sources */,
+				CCCCCD00000000000000000A /* SettingsControls.swift in Sources */,
+				CCCCCD000000000000000009 /* LaunchModesSettingsPane.swift in Sources */,
+				CCCCCD000000000000000008 /* SuggestionsSettingsPane.swift in Sources */,
+				CCCCCD000000000000000007 /* AppearanceSettingsPane.swift in Sources */,
+				CCCCCD000000000000000006 /* GeneralSettingsPane.swift in Sources */,
+				CCCCCD000000000000000005 /* SettingsWindowConfigurator.swift in Sources */,
 				CCCCCD000000000000000003 /* RunCoreLocalization.swift in Sources */,
 				CCCCCD000000000000000002 /* WorkspaceCommandOpener.swift in Sources */,
 				AAAAAA000000000000000021 /* RunApp.swift in Sources */,
