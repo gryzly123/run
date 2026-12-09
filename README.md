@@ -1,6 +1,4 @@
-<p align="center"><img src="readme/app_icon.png" width="128" alt="Run app icon"></p>
-
-# Run
+<p align="center"><img src="readme/app_icon.png" width="305" alt="Run"></p>
 
 *Classic Windows Run prompt. On macOS, on steroids.*
 
