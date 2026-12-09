@@ -3,12 +3,17 @@ import Testing
 @testable import Run
 
 @Suite struct CueTextTests {
-    private func options(app: Bool = false, file: Bool = false, directory: Bool = false, url: Bool = false) -> CommandResolver.Options {
-        CommandResolver.Options(appModeEnabled: app, fileModeEnabled: file, directoryModeEnabled: directory, urlModeEnabled: url)
+    private func options(app: Bool = false, file: Bool = false, directory: Bool = false, url: Bool = false) -> LaunchModes {
+        var modes: LaunchModes = []
+        if app { modes.insert(.apps) }
+        if file { modes.insert(.files) }
+        if directory { modes.insert(.directories) }
+        if url { modes.insert(.urls) }
+        return modes
     }
 
     @Test func listsEverythingWhenAllModesAreEnabled() {
-        #expect(CueText.automaticText(for: CommandResolver.Options())
+        #expect(CueText.automaticText(for: LaunchModes.all)
             == "Type the name of a program, folder, document, or Internet resource, and macOS will open it for you.")
     }
 
@@ -32,12 +37,12 @@ import Testing
     }
 
     @Test func customTextReplacesTheAutomaticOne() {
-        #expect(CueText.text(custom: "What shall we open?", options: CommandResolver.Options()) == "What shall we open?")
+        #expect(CueText.text(custom: "What shall we open?", modes: LaunchModes.all) == "What shall we open?")
     }
 
     @Test(arguments: [nil, "", "  \n"])
     func blankCustomTextFallsBackToTheAutomaticOne(custom: String?) {
-        let allModes = CommandResolver.Options()
-        #expect(CueText.text(custom: custom, options: allModes) == CueText.automaticText(for: allModes))
+        let allModes = LaunchModes.all
+        #expect(CueText.text(custom: custom, modes: allModes) == CueText.automaticText(for: allModes))
     }
 }

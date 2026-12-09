@@ -23,8 +23,7 @@ import Testing
         CommandSuggestion.suggestions(
             for: input,
             history: history,
-            fileModeEnabled: files,
-            directoryModeEnabled: directories,
+            modes: LaunchModes.all.subtracting([files ? [] : .files, directories ? [] : .directories]),
             hiddenFileSuggestionMode: hidden,
             fileSystem: fileSystem
         )

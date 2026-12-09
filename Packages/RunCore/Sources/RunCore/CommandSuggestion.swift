@@ -24,15 +24,13 @@ public struct CommandSuggestion: Equatable {
     public static func suggestions(
         for input: String,
         history: [String],
-        fileModeEnabled: Bool,
-        directoryModeEnabled: Bool,
+        modes: LaunchModes,
         hiddenFileSuggestionMode: HiddenFileSuggestionMode,
         fileSystem: FileSystem = LocalFileSystem()
     ) -> [CommandSuggestion] {
         pathSuggestions(
             for: input,
-            fileModeEnabled: fileModeEnabled,
-            directoryModeEnabled: directoryModeEnabled,
+            modes: modes,
             hiddenFileSuggestionMode: hiddenFileSuggestionMode,
             fileSystem: fileSystem
         ) + historySuggestions(for: input, history: history)
@@ -49,12 +47,11 @@ public struct CommandSuggestion: Equatable {
 
     static func pathSuggestions(
         for input: String,
-        fileModeEnabled: Bool,
-        directoryModeEnabled: Bool,
+        modes: LaunchModes,
         hiddenFileSuggestionMode: HiddenFileSuggestionMode,
         fileSystem: FileSystem
     ) -> [CommandSuggestion] {
-        guard fileModeEnabled || directoryModeEnabled else { return [] }
+        guard modes.allowsPaths else { return [] }
         guard RunPath.isAbsoluteOrHomePath(input) else { return [] }
 
         let parts = pathParts(for: input, fileSystem: fileSystem)
@@ -71,7 +68,7 @@ public struct CommandSuggestion: Equatable {
         let separator = parts.typedDirectory.hasSuffix("/") ? "" : "/"
         return contents
             .filter { parts.partialName.isEmpty || hasCaseInsensitivePrefix($0.name, parts.partialName) }
-            .filter { $0.isDirectory ? directoryModeEnabled : fileModeEnabled }
+            .filter { modes.allowsPath(isDirectory: $0.isDirectory) }
             .sorted { lhs, rhs in
                 if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
                 return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending

@@ -33,7 +33,7 @@ import Testing
 
     @Test func appModeDisabledSkipsApps() {
         #expect(throws: CommandResolutionError.notFound("calculator")) {
-            try resolver(CommandResolver.Options(appModeEnabled: false)).resolve("calculator")
+            try resolver(CommandResolver.Options(modes: LaunchModes.all.subtracting(.apps))).resolve("calculator")
         }
     }
 
@@ -54,20 +54,20 @@ import Testing
     }
 
     @Test func fileModeDisabledSkipsFilesButNotDirectories() throws {
-        let r = resolver(CommandResolver.Options(fileModeEnabled: false))
+        let r = resolver(CommandResolver.Options(modes: LaunchModes.all.subtracting(.files)))
         #expect(throws: CommandResolutionError.self) { try r.resolve("~/notes.txt") }
         #expect(try r.resolve("~/Documents") == .path(URL(fileURLWithPath: "/Users/test/Documents"), openWith: nil))
     }
 
     @Test func directoryModeDisabledSkipsDirectories() {
         #expect(throws: CommandResolutionError.self) {
-            try resolver(CommandResolver.Options(directoryModeEnabled: false)).resolve("~/Documents")
+            try resolver(CommandResolver.Options(modes: LaunchModes.all.subtracting(.directories))).resolve("~/Documents")
         }
     }
 
     @Test func relativePathIsNotOpenedAsFile() {
         #expect(throws: CommandResolutionError.self) {
-            try resolver(CommandResolver.Options(urlModeEnabled: false)).resolve("notes.txt")
+            try resolver(CommandResolver.Options(modes: LaunchModes.all.subtracting(.urls))).resolve("notes.txt")
         }
     }
 
@@ -119,13 +119,13 @@ import Testing
 
     @Test func openWithDisabledTreatsAtSignAsPartOfPath() {
         #expect(throws: CommandResolutionError.self) {
-            try resolver(CommandResolver.Options(openWithSpecifiedAppEnabled: false)).resolve("~/notes.txt@TextEdit.app")
+            try resolver(CommandResolver.Options(modes: LaunchModes.all.subtracting(.openWithSpecifiedApp))).resolve("~/notes.txt@TextEdit.app")
         }
     }
 
     @Test func openWithIsOffWhenAppModeIsOff() {
         #expect(throws: CommandResolutionError.self) {
-            try resolver(CommandResolver.Options(appModeEnabled: false)).resolve("~/notes.txt@TextEdit.app")
+            try resolver(CommandResolver.Options(modes: LaunchModes.all.subtracting(.apps))).resolve("~/notes.txt@TextEdit.app")
         }
     }
 
@@ -209,7 +209,7 @@ import Testing
 
     @Test func urlModeDisabledSkipsUrls() {
         #expect(throws: CommandResolutionError.notFound("github.com")) {
-            try resolver(CommandResolver.Options(urlModeEnabled: false)).resolve("github.com")
+            try resolver(CommandResolver.Options(modes: LaunchModes.all.subtracting(.urls))).resolve("github.com")
         }
     }
 
@@ -220,5 +220,22 @@ import Testing
             fileSystem: fileSystem
         )
         #expect(try r.resolve("example.com") == .app(calculator))
+    }
+}
+
+@Suite struct LaunchModesTests {
+    @Test func pathsAreAllowedByTheirOwnMode() {
+        let filesOnly: LaunchModes = [.files]
+        #expect(filesOnly.allowsPath(isDirectory: false))
+        #expect(!filesOnly.allowsPath(isDirectory: true))
+        #expect(filesOnly.allowsPaths)
+        #expect(!LaunchModes([.apps, .urls]).allowsPaths)
+    }
+
+    @Test func openingWithASpecifiedAppNeedsAppsAndPaths() {
+        #expect(LaunchModes.all.allowsOpeningWithSpecifiedApp)
+        #expect(!LaunchModes.all.subtracting(.apps).allowsOpeningWithSpecifiedApp)
+        #expect(!LaunchModes.all.subtracting([.files, .directories]).allowsOpeningWithSpecifiedApp)
+        #expect(!LaunchModes.all.subtracting(.openWithSpecifiedApp).allowsOpeningWithSpecifiedApp)
     }
 }

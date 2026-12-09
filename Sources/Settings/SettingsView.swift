@@ -261,7 +261,7 @@ private struct AppearanceSettingsPane: View {
                         TextField(
                             "Custom Cue text",
                             text: $settings.customCueText,
-                            prompt: Text(verbatim: CueText.automaticText(for: settings.resolverOptions)),
+                            prompt: Text(verbatim: CueText.automaticText(for: settings.launchModes)),
                             axis: .vertical
                         )
                         .labelsHidden()
@@ -477,26 +477,26 @@ private struct LaunchModesSettingsPane: View {
                 modeToggle(
                     label: "File",
                     description: "Open files. Paths must be absolute (starting with / or ~)",
-                    isOn: $settings.fileModeEnabled
+                    isOn: $settings.launchModes.contains(.files)
                 )
                 modeToggle(
                     label: "Directory",
                     description: "Open folders. Paths must be absolute (starting with / or ~)",
-                    isOn: $settings.directoryModeEnabled
+                    isOn: $settings.launchModes.contains(.directories)
                 )
                 modeToggle(
                     label: "Application",
                     description: "Launch apps by name (from /Applications and ~/Applications). Supports lowercase no-whitespace matching, eg. 'appstore' will open 'App Store.app'",
-                    isOn: $settings.appModeEnabled
+                    isOn: $settings.launchModes.contains(.apps)
                 )
                 modeToggle(
                     label: "URL",
                     description: "Open HTTP/HTTPS/FTP links in the default browser. A bare hostname ending with '.app' is not opened, so that mistyped app names don't open webpages; add a protocol prefix, a port or a slash at the end to open it",
-                    isOn: $settings.urlModeEnabled
+                    isOn: $settings.launchModes.contains(.urls)
                 )
             }
             // Everything here only works through app lookup, so it goes away with App mode instead of being grayed out.
-            if settings.appModeEnabled {
+            if settings.launchModes.contains(.apps) {
                 Section("App mode settings") {
                     DescribedMenuPicker(
                         "Application names",
@@ -506,12 +506,12 @@ private struct LaunchModesSettingsPane: View {
                     )
                     modeToggle(
                         label: "Open with specified app",
-                        description: settings.fileModeEnabled || settings.directoryModeEnabled
+                        description: settings.launchModes.allowsPaths
                             ? "If file or directory ends with @appname, it is opened with this app rather than the system default."
                             : "Opening a file or directory with @appname needs File or Directory mode enabled.",
-                        isOn: $settings.openWithSpecifiedAppEnabled
+                        isOn: $settings.launchModes.contains(.openWithSpecifiedApp)
                     )
-                    .disabled(!settings.fileModeEnabled && !settings.directoryModeEnabled)
+                    .disabled(!settings.launchModes.allowsPaths)
                 }
             }
         }
@@ -598,6 +598,22 @@ private func modeToggle(label: LocalizedStringKey, description: LocalizedStringK
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+private extension Binding where Value: OptionSet, Value.Element == Value {
+    /// Whether `member` is in the set, as a switch that adds or removes it.
+    func contains(_ member: Value) -> Binding<Bool> {
+        Binding<Bool>(
+            get: { wrappedValue.contains(member) },
+            set: { isOn in
+                if isOn {
+                    wrappedValue.insert(member)
+                } else {
+                    wrappedValue.remove(member)
+                }
+            }
+        )
     }
 }
 

@@ -135,8 +135,7 @@ struct RunView: View {
             visibleSuggestionLimit: settings.visibleSuggestionLimit,
             boldSuggestionCompletion: settings.boldSuggestionCompletion,
             suggestionEllipsisMode: settings.suggestionEllipsisMode,
-            fileModeEnabled: settings.fileModeEnabled,
-            directoryModeEnabled: settings.directoryModeEnabled,
+            launchModes: settings.launchModes,
             hiddenFileSuggestionMode: settings.hiddenFileSuggestionMode,
             isOnGlass: settings.liquidGlassEnabled
         )

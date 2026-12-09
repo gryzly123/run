@@ -16,8 +16,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         var visibleSuggestionLimit = 7
         var boldSuggestionCompletion = true
         var suggestionEllipsisMode: SuggestionEllipsisMode = .middle
-        var fileModeEnabled = true
-        var directoryModeEnabled = true
+        var launchModes = LaunchModes.all
         var hiddenFileSuggestionMode: HiddenFileSuggestionMode = .conditional
         /// The field sits on a glass backdrop, so it is drawn translucent.
         var isOnGlass = false
@@ -389,8 +388,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         suggestions = CommandSuggestion.suggestions(
             for: suggestionQuery,
             history: configuration.history,
-            fileModeEnabled: configuration.fileModeEnabled,
-            directoryModeEnabled: configuration.directoryModeEnabled,
+            modes: configuration.launchModes,
             hiddenFileSuggestionMode: configuration.hiddenFileSuggestionMode
         )
         dropdownButton.isEnabled = !suggestions.isEmpty

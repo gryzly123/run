@@ -188,28 +188,12 @@ final class AppSettings {
         didSet { store.set(suggestionEllipsisMode, for: Stored.suggestionEllipsisMode) }
     }
 
-    var urlModeEnabled: Bool {
-        didSet { store.set(urlModeEnabled, for: Stored.urlModeEnabled) }
-    }
-
-    var fileModeEnabled: Bool {
-        didSet { store.set(fileModeEnabled, for: Stored.fileModeEnabled) }
-    }
-
-    var appModeEnabled: Bool {
-        didSet { store.set(appModeEnabled, for: Stored.appModeEnabled) }
+    var launchModes: LaunchModes {
+        didSet { store.set(launchModes, for: Stored.launchModes) }
     }
 
     var appNameMatching: AppNameMatching {
         didSet { store.set(appNameMatching, for: Stored.appNameMatching) }
-    }
-
-    var directoryModeEnabled: Bool {
-        didSet { store.set(directoryModeEnabled, for: Stored.directoryModeEnabled) }
-    }
-
-    var openWithSpecifiedAppEnabled: Bool {
-        didSet { store.set(openWithSpecifiedAppEnabled, for: Stored.openWithSpecifiedAppEnabled) }
     }
 
     var hiddenFileSuggestionMode: HiddenFileSuggestionMode {
@@ -286,13 +270,17 @@ final class AppSettings {
         static let visibleSuggestionLimit = Setting("visibleSuggestionLimit", default: 7)
         static let boldSuggestionCompletion = Setting("boldSuggestionCompletion", default: true)
         static let suggestionEllipsisMode = Setting("suggestionEllipsisMode", default: SuggestionEllipsisMode.middle)
-        static let urlModeEnabled = Setting("urlModeEnabled", default: true)
-        static let fileModeEnabled = Setting("fileModeEnabled", default: true)
-        static let appModeEnabled = Setting("appModeEnabled", default: true)
+        static let launchModes = Setting.json("launchModes", default: LaunchModes.all)
+        /// No longer used: each launch mode had its own switch. Read once to migrate.
+        static let legacyLaunchModeSwitches: [(setting: Setting<Bool?>, mode: LaunchModes)] = [
+            (Setting("appModeEnabled"), .apps),
+            (Setting("fileModeEnabled"), .files),
+            (Setting("directoryModeEnabled"), .directories),
+            (Setting("urlModeEnabled"), .urls),
+            (Setting("openWithSpecifiedAppEnabled"), .openWithSpecifiedApp),
+        ]
         /// Off by default: matching translated names reads every app bundle's localization files.
         static let appNameMatching = Setting("appNameMatching", default: AppNameMatching.original)
-        static let directoryModeEnabled = Setting("directoryModeEnabled", default: true)
-        static let openWithSpecifiedAppEnabled = Setting("openWithSpecifiedAppEnabled", default: true)
         static let hiddenFileSuggestionMode = Setting("hiddenFileSuggestionMode", default: HiddenFileSuggestionMode.conditional)
         static let prefillLastCommand = Setting("prefillLastCommand", default: true)
         static let aliases = Setting.json("aliases", default: [CommandAlias(alias: "calc", target: "Calculator.app")])
@@ -326,12 +314,8 @@ final class AppSettings {
         visibleSuggestionLimit = store.value(for: Stored.visibleSuggestionLimit)
         boldSuggestionCompletion = store.value(for: Stored.boldSuggestionCompletion)
         suggestionEllipsisMode = store.value(for: Stored.suggestionEllipsisMode)
-        urlModeEnabled = store.value(for: Stored.urlModeEnabled)
-        fileModeEnabled = store.value(for: Stored.fileModeEnabled)
-        appModeEnabled = store.value(for: Stored.appModeEnabled)
+        launchModes = store.value(for: Stored.launchModes)
         appNameMatching = store.value(for: Stored.appNameMatching)
-        directoryModeEnabled = store.value(for: Stored.directoryModeEnabled)
-        openWithSpecifiedAppEnabled = store.value(for: Stored.openWithSpecifiedAppEnabled)
         hiddenFileSuggestionMode = store.value(for: Stored.hiddenFileSuggestionMode)
         prefillLastCommand = store.value(for: Stored.prefillLastCommand)
         aliases = store.value(for: Stored.aliases)
@@ -350,6 +334,19 @@ final class AppSettings {
         customCueIconData = store.value(for: Stored.customCueIconData)
         migrateLegacyCustomCueTextSwitch()
         migrateLegacyShowCueIconSwitch()
+        migrateLegacyLaunchModeSwitches()
+    }
+
+    /// Each launch mode used to be stored under its own key; a mode switched off there stays off.
+    private func migrateLegacyLaunchModeSwitches() {
+        let legacySwitches = Stored.legacyLaunchModeSwitches.compactMap { legacy in
+            store.value(for: legacy.setting).map { (isOn: $0, mode: legacy.mode) }
+        }
+        guard !legacySwitches.isEmpty else { return }
+        for legacySwitch in legacySwitches where !legacySwitch.isOn {
+            launchModes.remove(legacySwitch.mode)
+        }
+        Stored.legacyLaunchModeSwitches.forEach { store.removeObject(forKey: $0.setting.key) }
     }
 
     /// The cue icon used to have its own on/off switch; a switched-off icon is now the "None" choice.

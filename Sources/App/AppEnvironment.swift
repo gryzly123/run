@@ -42,7 +42,7 @@ final class AppEnvironment {
     /// Interprets input with the current settings.
     var resolver: CommandResolver {
         CommandResolver(
-            options: settings.resolverOptions,
+            options: CommandResolver.Options(modes: settings.launchModes, aliases: settings.aliases),
             apps: DirectoryAppLocator(fileSystem: fileSystem, nameMatching: settings.appNameMatching),
             fileSystem: fileSystem
         )

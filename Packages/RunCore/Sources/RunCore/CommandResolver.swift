@@ -29,26 +29,11 @@ public enum CommandExpansion: Equatable, Sendable {
 public struct CommandResolver {
     /// The settings that affect how input is interpreted.
     public struct Options: Equatable {
-        public var appModeEnabled = true
-        public var fileModeEnabled = true
-        public var directoryModeEnabled = true
-        public var urlModeEnabled = true
-        public var openWithSpecifiedAppEnabled = true
-        public var aliases: [CommandAlias] = []
+        public var modes: LaunchModes
+        public var aliases: [CommandAlias]
 
-        public init(
-            appModeEnabled: Bool = true,
-            fileModeEnabled: Bool = true,
-            directoryModeEnabled: Bool = true,
-            urlModeEnabled: Bool = true,
-            openWithSpecifiedAppEnabled: Bool = true,
-            aliases: [CommandAlias] = []
-        ) {
-            self.appModeEnabled = appModeEnabled
-            self.fileModeEnabled = fileModeEnabled
-            self.directoryModeEnabled = directoryModeEnabled
-            self.urlModeEnabled = urlModeEnabled
-            self.openWithSpecifiedAppEnabled = openWithSpecifiedAppEnabled
+        public init(modes: LaunchModes = .all, aliases: [CommandAlias] = []) {
+            self.modes = modes
             self.aliases = aliases
         }
     }
@@ -66,8 +51,7 @@ public struct CommandResolver {
     public func resolve(_ input: String) throws -> ResolvedCommand {
         let command = AliasResolver.resolve(input, aliases: options.aliases)
 
-        // `@appname` finds the app the same way App mode does, so it is off along with App mode.
-        let request = options.openWithSpecifiedAppEnabled && options.appModeEnabled
+        let request = options.modes.allowsOpeningWithSpecifiedApp
             ? Self.openWithSpecificAppRequest(from: command, aliases: options.aliases)
             : OpenWithSpecificAppRequest(path: command, applicationName: nil)
 
@@ -85,11 +69,11 @@ public struct CommandResolver {
             return .path(url, openWith: nil)
         }
 
-        if options.appModeEnabled, let appURL = apps.findApp(named: command) {
+        if options.modes.contains(.apps), let appURL = apps.findApp(named: command) {
             return .app(appURL)
         }
 
-        if options.urlModeEnabled, let url = Self.webURL(from: command) {
+        if options.modes.contains(.urls), let url = Self.webURL(from: command) {
             return .web(url)
         }
 
@@ -105,7 +89,7 @@ public struct CommandResolver {
         let expanded = fileSystem.expandingTilde(in: path)
         guard RunPath.isAbsoluteOrHomePath(path), fileSystem.fileExists(atPath: expanded) else { return nil }
         let isDirectory = fileSystem.isDirectory(atPath: expanded)
-        guard isDirectory ? options.directoryModeEnabled : options.fileModeEnabled else { return nil }
+        guard options.modes.allowsPath(isDirectory: isDirectory) else { return nil }
         return URL(fileURLWithPath: expanded)
     }
 

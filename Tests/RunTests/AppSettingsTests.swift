@@ -13,7 +13,7 @@ import Testing
     func blankCustomCueTextShowsTheAutomaticText(custom: String) {
         let settings = makeSettings()
         settings.customCueText = custom
-        #expect(settings.cueText == CueText.automaticText(for: settings.resolverOptions))
+        #expect(settings.cueText == CueText.automaticText(for: settings.launchModes))
     }
 
     @Test func customCueTextIsShownWithoutAnyOtherSwitch() {
@@ -27,7 +27,7 @@ import Testing
         let settings = makeSettings(store)
 
         #expect(settings.customCueText == "")
-        #expect(settings.cueText == CueText.automaticText(for: settings.resolverOptions))
+        #expect(settings.cueText == CueText.automaticText(for: settings.launchModes))
         #expect(store.values["useCustomCueText"] == nil)
         #expect(makeSettings(store).customCueText == "")
     }
@@ -121,6 +121,22 @@ import Testing
         await settleMainQueue()
 
         #expect(environment.history.newestFirstEntries == ["/c", "/b"])
+    }
+
+    // MARK: Launch modes
+
+    @Test func everyLaunchModeIsOnByDefault() {
+        #expect(makeSettings().launchModes == .all)
+    }
+
+    @Test func modesSwitchedOffUnderTheOldKeysStayOff() {
+        let store = InMemoryKeyValueStore(["fileModeEnabled": false, "urlModeEnabled": true, "openWithSpecifiedAppEnabled": false])
+        let settings = makeSettings(store)
+
+        #expect(settings.launchModes == [.apps, .directories, .urls])
+        #expect(store.values["fileModeEnabled"] == nil)
+        #expect(store.values["urlModeEnabled"] == nil)
+        #expect(makeSettings(store).launchModes == [.apps, .directories, .urls])
     }
 
     // MARK: App mode
