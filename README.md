@@ -1,35 +1,43 @@
+<p align="center"><img src="readme/app_icon.png" width="128" alt="Run app icon"></p>
+
 # Run
 
 *Classic Windows Run prompt. On macOS, on steroids.*
 
 Run is a macOS app that mimics the classic Windows Run dialog. 
 
+<p align="center"><img src="readme/default_image.png" width="519" alt="The Run dialog with a file path typed in"></p>
+
 ## Features
 
-- **Global hotkey** - `Control-R` shows the Run dialog from anywhere; the shortcut can be changed in Settings
+- **Global hotkey** - `Control-R` shows the Run dialog from anywhere (rebindable)
 - **Smart dispatch:**
   - App names (case-insensitive, no-whitespace matching, no extension needed: e.g. `appstore` → `App Store.app`)
   - Absolute file and directory paths (`/...` or `~...`) → default app for that file type
   - Web URLs (`http://`, `https://`, `ftp://` links and or bare hostnames like `github.com`) → default browser
-  - Every mode can be independently toggled on or off
   - Files can be opened with non-default app by appending `@appname` at the end
   - New instance of an app can be forced with Shift+Enter
+  - Every mode can be independently toggled on or off
 - **Aliases** - define custom shorthand commands that map to any target, with exact matching and **regex support**
 - **Fully operable by keyboard** - accept or cancel suggestions with Tab and Escape, open them with Enter 
 - **Theming** - appearance customization tweaks
 - **Command history** - the prompt remembers previously used commands (with configurable limit)
 - **Lives in the menu bar** - accessible from the menu bar tray icon at any time; no Dock icon
-- **Browse** button - you never used it on Windows anyway, but it feels wrong to leave it out 😉
+- **Browse** button - you never used it on Windows either, but it feels wrong to leave it out 😉
+
+<p align="center"><img src="readme/autosuggestion.png" width="568" alt="Path suggestions listed under the command field"></p>
 
 ## Appearance settings
 
 - **Color mode** - Light and Dark modes
 - **Liquid Glass** support
-- **Custom prompt cue icon** - set your own image and adjust its size
-- **Custom cue text and window title** - leave empty to keep the defaults
-- **Window position** - Windows (bottom left corner, like the Windows Run dialog), Spotlight, Center, or Last (last position, kept in proportion across displays of different sizes)
-- Adjustable **window width**
 - Toggleable **buttons, cue text and icon**
+- **Custom prompt cue icon** - set your own image and adjust its size
+- **Custom cue text and window title**
+- **Window position** - various default positions to choose from on window invoke
+- Adjustable **window width**
+
+<p align="center"><img src="readme/dark_theme_custom_message_no_buttons.png" width="438" alt="The Run dialog in dark mode with a custom message and icon, and no buttons"></p>
 
 ## Aliases
 
@@ -39,20 +47,23 @@ Some examples:
 * `calc` → `Calculator.app`
 * `cmd` → `iTerm.app`
 * `gh/(.+)` → `https://github.com/{1}` lets you type eg. `gh/torvalds/linux` to open that GitHub URL
+* `code ([A-Z_]+)` → `~/code/{1}@Visual Studio Code` lets you type eg. `code my_repo` to launch `my_repo` in VS Code
 * `([A-Z]+)-([0-9]+)` → `jira.your-org.com/issue/{1}-{2}` lets you quickly access Jira tickets
+
+<p align="center"><img src="readme/aliases_expansion_print.png" width="445" alt="The cmd alias shown expanding to the iTerm app under the command field"></p>
 
 ## Building
 
 ### Project layout
 
 ```
-Run.xcodeproj         the app target "Run"; links RunCore as a local package
-Sources/              app code only (SwiftUI/AppKit)
-Packages/RunCore/     Swift package with the UI-free logic
+Run.xcodeproj             the app target "Run"; links RunCore as a local package
+Sources/                  app code only (SwiftUI/AppKit)
+Packages/RunCore/         Swift package with the UI-free logic
     Sources/RunCore/      command resolution, aliases, path suggestions
     Tests/RunCoreTests/   unit tests (Swift Testing)
-Tests/RunTests/       unit tests hosted in Run.app: views driven in-process
-Tests/RunUITests/     automated tests (XCUITest) driving the built app with real key and mouse events
+Tests/RunTests/           unit tests hosted in Run.app: views driven in-process
+Tests/RunUITests/         automated tests (XCUITest) driving the built app with real key and mouse events
 ```
 
 ### Using Xcode (recommended)
@@ -80,7 +91,13 @@ From the terminal, `make test` runs RunCore and app tests, and `make uitest` run
 During UI tests the app starts with in-memory settings and history, and records what it would open instead of
 opening it, so production preferences are not read nor modified and no external application is launched.
 
-## Localization
+## Contributions
+
+Contributions are welcome - both issues and PRs. AI usage in contributions is accepted (most of the app was "vibecoded") with the exception being translations (see below).
+
+### Localization
+
+Translations are very welcome! **For translations specifically, please only introduce PRs for languages you know and can verify string correctness.**
 
 All user-facing strings live in one String Catalog, `Localizable.xcstrings`; RunCore contains no user-facing text.
 The English text in the code is the key, and English is the source language.
