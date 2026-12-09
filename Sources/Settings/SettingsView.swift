@@ -257,7 +257,7 @@ private struct AppearanceSettingsPane: View {
                 Toggle(isOn: $settings.showExpansionSummary) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Show command expansion")
-                        Text("Displays what the typed command will open, with aliases and app names expanded, under the command text field. The command is rechecked on every keystroke, which can degrade performance.")
+                        Text("Displays what the typed command will open, with aliases and app names expanded, under the command text field.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -450,6 +450,7 @@ private struct SuggestionsSettingsPane: View {
     }
 
     private func clearInvalidHistory() {
+        environment.refreshApps()
         let removedEntryCount = history.removeAll(where: environment.resolver.cannotResolve)
 
         let alert = NSAlert()

@@ -449,12 +449,12 @@
         }
       }
     },
-    "Displays what the typed command will open, with aliases and app names expanded, under the command text field. The command is rechecked on every keystroke, which can degrade performance." : {
+    "Displays what the typed command will open, with aliases and app names expanded, under the command text field." : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyświetla pod polem polecenia, co zostanie otwarte przez wpisane polecenie, z rozwiniętymi aliasami i nazwami aplikacji. Polecenie jest sprawdzane po każdym naciśnięciu klawisza, co może obniżyć wydajność."
+            "value" : "Wyświetla pod polem polecenia, co zostanie otwarte przez wpisane polecenie, z rozwiniętymi aliasami i nazwami aplikacji."
           }
         }
       }

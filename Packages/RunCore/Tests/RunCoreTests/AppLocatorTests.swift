@@ -122,4 +122,21 @@ import Testing
         #expect(locator(matching: .both).findApp(named: "kalkulator") == URL(fileURLWithPath: "/System/Applications/Calculator.app"))
         #expect(locator(matching: .both).findApp(named: "calculator") == URL(fileURLWithPath: "/Applications/Utilities/Calculator.app"))
     }
+
+    // MARK: Index
+
+    @Test func indexFindsWhatTheLocatorFinds() {
+        let index = locator(matching: .both).buildIndex()
+        for name in ["appstore", "maps", "mapy", "terminal", "deeptool", "kalkulator", "calculator", "nosuchapp"] {
+            #expect(index.findApp(named: name) == locator(matching: .both).findApp(named: name), "\(name)")
+        }
+    }
+
+    @Test func indexDoesNotReadTheDiskAgain() {
+        var locator = locator
+        let index = locator.buildIndex()
+        locator = DirectoryAppLocator(searchPaths: [], fileSystem: FakeFileSystem())
+        #expect(locator.findApp(named: "maps") == nil)
+        #expect(index.findApp(named: "maps") == URL(fileURLWithPath: "/System/Applications/Maps.app"))
+    }
 }

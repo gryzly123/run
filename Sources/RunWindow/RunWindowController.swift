@@ -144,6 +144,7 @@ final class RunWindowController: NSWindowController {
 
         if !window.isVisible {
             placeOnActiveScreen()
+            environment.refreshApps()
         }
         showWindow(nil)
         NSApp.activate()

@@ -27,6 +27,8 @@ final class AppEnvironment {
     let settings: AppSettings
     let history: HistoryStore
     let opener: CommandOpener
+    /// The apps found by the last walk of the application folders, and the name matching it used.
+    @ObservationIgnored private var appIndex: (nameMatching: AppNameMatching, index: AppIndex)?
 
     init(store: KeyValueStore, fileSystem: FileSystem, loginItem: LoginItemService, opener: CommandOpener) {
         self.fileSystem = fileSystem
@@ -43,9 +45,25 @@ final class AppEnvironment {
     var resolver: CommandResolver {
         CommandResolver(
             options: CommandResolver.Options(modes: settings.launchModes, aliases: settings.aliases),
-            apps: DirectoryAppLocator(fileSystem: fileSystem, nameMatching: settings.appNameMatching),
+            apps: apps,
             fileSystem: fileSystem
         )
+    }
+
+    /// Apps found once and then looked up from memory, until `refreshApps()` or a change of name matching.
+    private var apps: AppIndex {
+        let nameMatching = settings.appNameMatching
+        if let appIndex, appIndex.nameMatching == nameMatching {
+            return appIndex.index
+        }
+        let index = DirectoryAppLocator(fileSystem: fileSystem, nameMatching: nameMatching).buildIndex()
+        appIndex = (nameMatching, index)
+        return index
+    }
+
+    /// Forgets the apps found so far, so that the next lookup sees apps installed or removed since.
+    func refreshApps() {
+        appIndex = nil
     }
 
     /// Resolves `input` and opens the result, or throws when it can't be resolved.

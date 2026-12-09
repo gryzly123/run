@@ -5,6 +5,7 @@ public protocol AppLocator {
 }
 
 /// Finds `.app` bundles by name in a fixed list of directories and all their subdirectories.
+/// Each lookup walks the directories again; build an `AppIndex` to look up many names.
 /// Shallower matches win, and app bundles themselves are never searched for nested apps.
 /// Matching ignores case, spaces and the `.app` extension (`appstore` → `App Store.app`).
 /// `nameMatching` decides whether apps match by file name, by the translated name Finder shows, or by either.
@@ -33,18 +34,31 @@ public struct DirectoryAppLocator: AppLocator {
     }
 
     public func findApp(named name: String) -> URL? {
-        let wanted = Self.normalized(name)
-
-        for searchPath in searchPaths {
-            if let appURL = findApp(normalizedName: wanted, under: searchPath) {
-                return appURL
-            }
-        }
-
-        return nil
+        buildIndex().findApp(named: name)
     }
 
-    private func findApp(normalizedName: String, under searchPath: String) -> URL? {
+    /// Walks the search paths once and records every app under each name it can be launched by.
+    /// Where several apps share a name, the first found keeps it: earlier search paths first, then shallower
+    /// folders, then alphabetical order.
+    public func buildIndex() -> AppIndex {
+        var urlsByName: [String: URL] = [:]
+        for searchPath in searchPaths {
+            for appPath in appPaths(under: searchPath) {
+                let url = URL(fileURLWithPath: appPath)
+                for name in names(ofAppAt: appPath) {
+                    let key = Self.normalized(name)
+                    if urlsByName[key] == nil {
+                        urlsByName[key] = url
+                    }
+                }
+            }
+        }
+        return AppIndex(urlsByName: urlsByName)
+    }
+
+    /// App bundles under `searchPath`, shallowest first and alphabetically within a folder; bundles aren't searched.
+    private func appPaths(under searchPath: String) -> [String] {
+        var appPaths: [String] = []
         var directoriesAtCurrentDepth = [searchPath]
 
         while !directoriesAtCurrentDepth.isEmpty {
@@ -57,9 +71,7 @@ public struct DirectoryAppLocator: AppLocator {
                 for entry in entries {
                     let entryPath = "\(directory)/\(entry.name)"
                     if Self.isAppBundle(entry.name) {
-                        if matches(appNamed: entry.name, at: entryPath, normalizedName: normalizedName) {
-                            return URL(fileURLWithPath: entryPath)
-                        }
+                        appPaths.append(entryPath)
                     } else if entry.isDirectory, !entry.name.hasPrefix(".") {
                         directoriesAtNextDepth.append(entryPath)
                     }
@@ -69,18 +81,18 @@ public struct DirectoryAppLocator: AppLocator {
             directoriesAtCurrentDepth = directoriesAtNextDepth
         }
 
-        return nil
+        return appPaths
     }
 
-    private func matches(appNamed fileName: String, at path: String, normalizedName: String) -> Bool {
+    private func names(ofAppAt path: String) -> [String] {
+        let fileName = (path as NSString).lastPathComponent
         switch nameMatching {
         case .original:
-            return Self.normalized(fileName) == normalizedName
+            return [fileName]
         case .localized:
-            return Self.normalized(localizer.localizedName(ofAppAt: path) ?? fileName) == normalizedName
+            return [localizer.localizedName(ofAppAt: path) ?? fileName]
         case .both:
-            return Self.normalized(fileName) == normalizedName
-                || localizer.localizedName(ofAppAt: path).map(Self.normalized) == normalizedName
+            return [fileName] + [localizer.localizedName(ofAppAt: path)].compactMap { $0 }
         }
     }
 
@@ -94,5 +106,18 @@ public struct DirectoryAppLocator: AppLocator {
             lowercased.removeLast(".app".count)
         }
         return lowercased.replacingOccurrences(of: " ", with: "")
+    }
+}
+
+/// Apps by the names they can be launched by, collected once so that looking one up doesn't touch the disk.
+public struct AppIndex: AppLocator {
+    private let urlsByName: [String: URL]
+
+    init(urlsByName: [String: URL]) {
+        self.urlsByName = urlsByName
+    }
+
+    public func findApp(named name: String) -> URL? {
+        urlsByName[DirectoryAppLocator.normalized(name)]
     }
 }
