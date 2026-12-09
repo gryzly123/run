@@ -24,12 +24,17 @@ public final class BundleAppNameLocalizer: AppNameLocalizer, @unchecked Sendable
     public static let shared = BundleAppNameLocalizer()
 
     private let preferredLanguages: () -> [String]
+    private let fileSystem: FileSystem
     private let lock = NSLock()
     private var cache: [String: String?] = [:]
 
     /// `preferredLanguages` defaults to the system-wide language list (what Finder uses), not this app's.
-    public init(preferredLanguages: @escaping () -> [String] = BundleAppNameLocalizer.systemPreferredLanguages) {
+    public init(
+        preferredLanguages: @escaping () -> [String] = BundleAppNameLocalizer.systemPreferredLanguages,
+        fileSystem: FileSystem = LocalFileSystem()
+    ) {
         self.preferredLanguages = preferredLanguages
+        self.fileSystem = fileSystem
     }
 
     public static func systemPreferredLanguages() -> [String] {
@@ -70,7 +75,7 @@ public final class BundleAppNameLocalizer: AppNameLocalizer, @unchecked Sendable
         let fileStem = bundleURL.deletingPathExtension().lastPathComponent
         guard fileStem.caseInsensitiveCompare(baseName) == .orderedSame else { return nil }
 
-        let tables = Self.localizedInfoTables(in: contents.appendingPathComponent("Resources"))
+        let tables = localizedInfoTables(in: contents.appendingPathComponent("Resources"))
         guard let language = Self.bestLanguage(among: Array(tables.keys), preferences: preferredLanguages()),
               let localized = tables[language].flatMap(Self.bundleName(in:)),
               localized != baseName else {
@@ -89,7 +94,7 @@ public final class BundleAppNameLocalizer: AppNameLocalizer, @unchecked Sendable
     }
 
     /// Language code → localized Info.plist keys.
-    private static func localizedInfoTables(in resources: URL) -> [String: [String: Any]] {
+    private func localizedInfoTables(in resources: URL) -> [String: [String: Any]] {
         var tables: [String: [String: Any]] = [:]
 
         if let loctable = NSDictionary(contentsOf: resources.appendingPathComponent("InfoPlist.loctable")) as? [String: Any] {
@@ -98,11 +103,11 @@ public final class BundleAppNameLocalizer: AppNameLocalizer, @unchecked Sendable
             }
         }
 
-        let entries = (try? FileManager.default.contentsOfDirectory(atPath: resources.path)) ?? []
-        for entry in entries where entry.hasSuffix(".lproj") {
-            let language = String(entry.dropLast(".lproj".count))
+        let entries = fileSystem.contentsOfDirectory(atPath: resources.path, includingHidden: false) ?? []
+        for entry in entries where entry.name.hasSuffix(".lproj") {
+            let language = String(entry.name.dropLast(".lproj".count))
             guard tables[language] == nil,
-                  let strings = NSDictionary(contentsOf: resources.appendingPathComponent(entry).appendingPathComponent("InfoPlist.strings")) as? [String: Any]
+                  let strings = NSDictionary(contentsOf: resources.appendingPathComponent(entry.name).appendingPathComponent("InfoPlist.strings")) as? [String: Any]
             else { continue }
             tables[language] = strings
         }

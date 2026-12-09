@@ -32,7 +32,7 @@ enum CueIconMode: String, CaseIterable, Codable {
         switch self {
         case .appFlat, .terminal:           0.8
         case .window:                       0.9
-        case .app, .window, .custom, .none: 1
+        case .app, .custom, .none:          1
         }
     }
 }

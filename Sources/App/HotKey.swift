@@ -43,21 +43,30 @@ extension HotKey {
         )
     }
 
-    private static let modifierMapping: [(flag: NSEvent.ModifierFlags, carbonMask: Int, swiftUI: SwiftUI.EventModifiers, symbol: String)] = [
-        (.control, controlKey, .control, "⌃"),
-        (.option, optionKey, .option, "⌥"),
-        (.shift, shiftKey, .shift, "⇧"),
-        (.command, cmdKey, .command, "⌘"),
+    /// One modifier key as AppKit, Carbon and SwiftUI each represent it, and the symbol macOS shows for it.
+    private struct Modifier {
+        let flag: NSEvent.ModifierFlags
+        let carbonMask: Int
+        let swiftUI: SwiftUI.EventModifiers
+        let symbol: String
+    }
+
+    /// In the order macOS displays them.
+    private static let modifiers = [
+        Modifier(flag: .control, carbonMask: controlKey, swiftUI: .control, symbol: "⌃"),
+        Modifier(flag: .option, carbonMask: optionKey, swiftUI: .option, symbol: "⌥"),
+        Modifier(flag: .shift, carbonMask: shiftKey, swiftUI: .shift, symbol: "⇧"),
+        Modifier(flag: .command, carbonMask: cmdKey, swiftUI: .command, symbol: "⌘"),
     ]
 
     private static func carbonModifiers(from flags: NSEvent.ModifierFlags) -> UInt32 {
-        modifierMapping
+        modifiers
             .filter { flags.contains($0.flag) }
             .reduce(0) { $0 | UInt32($1.carbonMask) }
     }
 
-    private var heldModifiers: [(flag: NSEvent.ModifierFlags, carbonMask: Int, swiftUI: SwiftUI.EventModifiers, symbol: String)] {
-        Self.modifierMapping.filter { carbonModifiers & UInt32($0.carbonMask) != 0 }
+    private var heldModifiers: [Modifier] {
+        Self.modifiers.filter { carbonModifiers & UInt32($0.carbonMask) != 0 }
     }
 }
 

@@ -10,11 +10,8 @@ public protocol AppLocator {
 /// Matching ignores case, spaces and the `.app` extension (`appstore` → `App Store.app`).
 /// `nameMatching` decides whether apps match by file name, by the translated name Finder shows, or by either.
 public struct DirectoryAppLocator: AppLocator {
-    public static let standardSearchPaths: [String] = [
-        "/Applications",
-        "/System/Applications",
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path,
-    ]
+    /// Searched in this order; a leading `~` stands for the home folder.
+    public static let standardSearchPaths = ["/Applications", "/System/Applications", "~/Applications"]
 
     private let searchPaths: [String]
     private let fileSystem: FileSystem
@@ -27,7 +24,7 @@ public struct DirectoryAppLocator: AppLocator {
         nameMatching: AppNameMatching = .original,
         localizer: AppNameLocalizer = BundleAppNameLocalizer.shared
     ) {
-        self.searchPaths = searchPaths
+        self.searchPaths = searchPaths.map(fileSystem.expandingTilde(in:))
         self.fileSystem = fileSystem
         self.nameMatching = nameMatching
         self.localizer = localizer
@@ -70,7 +67,7 @@ public struct DirectoryAppLocator: AppLocator {
 
                 for entry in entries {
                     let entryPath = "\(directory)/\(entry.name)"
-                    if Self.isAppBundle(entry.name) {
+                    if Self.hasAppExtension(entry.name) {
                         appPaths.append(entryPath)
                     } else if entry.isDirectory, !entry.name.hasPrefix(".") {
                         directoriesAtNextDepth.append(entryPath)
@@ -96,16 +93,14 @@ public struct DirectoryAppLocator: AppLocator {
         }
     }
 
-    private static func isAppBundle(_ name: String) -> Bool {
+    /// Whether `name` ends with `.app`, in any case.
+    static func hasAppExtension(_ name: String) -> Bool {
         name.lowercased().hasSuffix(".app")
     }
 
     static func normalized(_ name: String) -> String {
-        var lowercased = name.lowercased()
-        if lowercased.hasSuffix(".app") {
-            lowercased.removeLast(".app".count)
-        }
-        return lowercased.replacingOccurrences(of: " ", with: "")
+        let stem = hasAppExtension(name) ? name.dropLast(".app".count) : Substring(name)
+        return stem.lowercased().replacingOccurrences(of: " ", with: "")
     }
 }
 

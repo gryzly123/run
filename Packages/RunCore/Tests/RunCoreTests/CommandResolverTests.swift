@@ -141,7 +141,7 @@ import Testing
         ("~/a", "~/a", nil),
     ] as [(String, String, String?)])
     func parsesOpenWithSuffix(input: String, path: String, app: String?) {
-        #expect(CommandResolver.openWithSpecificAppRequest(from: input) == .init(path: path, applicationName: app))
+        #expect(CommandResolver.openWithSpecificAppRequest(from: input) == app.map { .init(path: path, applicationName: $0) })
     }
 
     // MARK: Expansion

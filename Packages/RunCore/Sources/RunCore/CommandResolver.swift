@@ -51,18 +51,15 @@ public struct CommandResolver {
     public func resolve(_ input: String) throws -> ResolvedCommand {
         let command = AliasResolver.resolve(input, aliases: options.aliases)
 
-        let request = options.modes.allowsOpeningWithSpecifiedApp
-            ? Self.openWithSpecificAppRequest(from: command, aliases: options.aliases)
-            : OpenWithSpecificAppRequest(path: command, applicationName: nil)
-
-        if request.applicationName != nil, let url = existingPathURL(request.path) {
-            do {
-                return .path(url, openWith: try appURL(named: request.applicationName))
-            } catch {
-                // A file whose own name contains `@` beats an app that doesn't exist.
-                if let wholeURL = existingPathURL(command) { return .path(wholeURL, openWith: nil) }
-                throw error
+        if options.modes.allowsOpeningWithSpecifiedApp,
+           let request = Self.openWithSpecificAppRequest(from: command, aliases: options.aliases),
+           let url = existingPathURL(request.path) {
+            if let appURL = apps.findApp(named: request.applicationName) {
+                return .path(url, openWith: appURL)
             }
+            // A file whose own name contains `@` beats an app that doesn't exist.
+            if let wholeURL = existingPathURL(command) { return .path(wholeURL, openWith: nil) }
+            throw CommandResolutionError.openWithAppNotFound(request.applicationName)
         }
 
         if let url = existingPathURL(command) {
@@ -91,14 +88,6 @@ public struct CommandResolver {
         let isDirectory = fileSystem.isDirectory(atPath: expanded)
         guard options.modes.allowsPath(isDirectory: isDirectory) else { return nil }
         return URL(fileURLWithPath: expanded)
-    }
-
-    private func appURL(named applicationName: String?) throws -> URL? {
-        guard let applicationName else { return nil }
-        guard let url = apps.findApp(named: applicationName) else {
-            throw CommandResolutionError.openWithAppNotFound(applicationName)
-        }
-        return url
     }
 
     // MARK: - Expansion
@@ -138,30 +127,23 @@ public struct CommandResolver {
 
     struct OpenWithSpecificAppRequest: Equatable {
         let path: String
-        let applicationName: String?
+        let applicationName: String
     }
 
+    /// The path and app name of `path@appname`, the name expanded through `aliases`;
+    /// `nil` when `command` doesn't have that form.
     static func openWithSpecificAppRequest(
         from command: String,
         aliases: [CommandAlias] = []
-    ) -> OpenWithSpecificAppRequest {
-        guard let separator = command.lastIndex(of: "@") else {
-            return OpenWithSpecificAppRequest(path: command, applicationName: nil)
-        }
+    ) -> OpenWithSpecificAppRequest? {
+        guard let separator = command.lastIndex(of: "@") else { return nil }
 
         let path = String(command[..<separator])
         let applicationName = AliasResolver.resolve(String(command[command.index(after: separator)...]), aliases: aliases)
 
-        guard !path.isEmpty,
-              !DirectoryAppLocator.normalized(applicationName).isEmpty else {
-            return OpenWithSpecificAppRequest(path: command, applicationName: nil)
-        }
+        guard !path.isEmpty, !DirectoryAppLocator.normalized(applicationName).isEmpty else { return nil }
 
         return OpenWithSpecificAppRequest(path: path, applicationName: applicationName)
-    }
-
-    static func looksLikeAppName(bareHostInput: String) -> Bool {
-        bareHostInput.lowercased().hasSuffix(".app")
     }
 
     static func webURL(from input: String) -> URL? {
@@ -173,7 +155,7 @@ public struct CommandResolver {
         let bareHostPattern = #"^[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?(\.[a-zA-Z]{2,})+(:[0-9]+)?(/.*)?$"#
         if input.range(of: bareHostPattern, options: .regularExpression) != nil,
            !input.contains(" "),
-           !looksLikeAppName(bareHostInput: input),
+           !DirectoryAppLocator.hasAppExtension(input),
            let url = URL(string: "https://\(input)") {
             return url
         }

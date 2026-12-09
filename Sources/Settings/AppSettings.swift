@@ -1,8 +1,7 @@
-import AppKit
+import Foundation
 import Observation
-import ServiceManagement
-import SwiftUI
 import RunCore
+import ServiceManagement
 
 @Observable
 final class AppSettings {
