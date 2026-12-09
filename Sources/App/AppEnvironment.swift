@@ -50,8 +50,8 @@ final class AppEnvironment {
 
     /// Resolves `input` and opens the result, or throws when it can't be resolved.
     func run(_ input: String, launchingNewAppInstance: Bool) throws {
-        try CommandDispatcher(resolver: resolver, executor: CommandExecutor(opener: opener))
-            .run(input, launchingNewAppInstance: launchingNewAppInstance)
+        let command = try resolver.resolve(input)
+        CommandExecutor(opener: opener).execute(command, launchingNewAppInstance: launchingNewAppInstance)
     }
 }
 

@@ -50,6 +50,13 @@ enum CueText {
     }
 }
 
+extension AppSettings {
+    /// The hint above the command field: the user's own text, or one describing the enabled launch modes.
+    var cueText: String {
+        CueText.text(custom: customCueText, modes: launchModes)
+    }
+}
+
 extension Bundle {
     /// The locale of the localization this bundle actually loads its strings from.
     var preferredLocale: Locale {

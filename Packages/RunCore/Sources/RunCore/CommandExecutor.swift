@@ -55,18 +55,3 @@ public struct CommandExecutor {
         }
     }
 }
-
-/// Resolves input and carries out the result.
-public struct CommandDispatcher {
-    private let resolver: CommandResolver
-    private let executor: CommandExecutor
-
-    public init(resolver: CommandResolver, executor: CommandExecutor) {
-        self.resolver = resolver
-        self.executor = executor
-    }
-
-    public func run(_ input: String, launchingNewAppInstance: Bool = false) throws {
-        executor.execute(try resolver.resolve(input), launchingNewAppInstance: launchingNewAppInstance)
-    }
-}

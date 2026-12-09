@@ -379,6 +379,17 @@ final class AppSettings {
     }
 }
 
+extension AppSettings {
+    /// The Run window's title: the user's own, or the default one when that is blank.
+    var windowTitle: String {
+        customWindowTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Self.defaultWindowTitle : customWindowTitle
+    }
+
+    static var defaultWindowTitle: String {
+        String(localized: "Run", comment: "Title of the Run window")
+    }
+}
+
 /// Starting the app at login, abstracted from `SMAppService` so settings can be tested.
 protocol LoginItemService {
     var isEnabled: Bool { get }

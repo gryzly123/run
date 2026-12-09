@@ -7,13 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CCCCCD000000000000000004 /* AppEnvironmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000004 /* AppEnvironmentTests.swift */; };
+		CCCCCD000000000000000003 /* RunCoreLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000003 /* RunCoreLocalization.swift */; };
+		CCCCCD000000000000000002 /* WorkspaceCommandOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000002 /* WorkspaceCommandOpener.swift */; };
 		CCCCCD000000000000000001 /* MainQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000001 /* MainQueue.swift */; };
 		AAAAAA000000000000000021 /* RunApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000011 /* RunApp.swift */; };
 		AAAAAA000000000000000022 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000012 /* AppDelegate.swift */; };
 		AAAAAA000000000000000023 /* RunWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000013 /* RunWindowController.swift */; };
 		AAAAAA000000000000000024 /* RunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000014 /* RunView.swift */; };
 		AAAAAA000000000000000026 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000016 /* AppEnvironment.swift */; };
-		AAAAAA000000000000000027 /* CommandDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000017 /* CommandDispatcher.swift */; };
 		AAAAAA000000000000000028 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000018 /* AppSettings.swift */; };
 		AAAAAA000000000000000029 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000019 /* SettingsView.swift */; };
 		AAAAAA00000000000000002B /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001B /* ServiceManagement.framework */; };
@@ -61,6 +63,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CCCCCC000000000000000004 /* AppEnvironmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironmentTests.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000003 /* RunCoreLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunCoreLocalization.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000002 /* WorkspaceCommandOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceCommandOpener.swift; sourceTree = "<group>"; };
 		CCCCCC000000000000000001 /* MainQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainQueue.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000005 /* Run.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Run.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AAAAAA000000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -69,7 +74,6 @@
 		AAAAAA000000000000000013 /* RunWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunWindowController.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000014 /* RunView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunView.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000016 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
-		AAAAAA000000000000000017 /* CommandDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandDispatcher.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000018 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000019 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AAAAAA00000000000000001B /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
@@ -172,6 +176,7 @@
 		BBBBBB000000000000000001 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				CCCCCC000000000000000002 /* WorkspaceCommandOpener.swift */,
 				AAAAAA000000000000000011 /* RunApp.swift */,
 				AAAAAA000000000000000012 /* AppDelegate.swift */,
 				AAAAAA0000000000000000A1 /* HotKey.swift */,
@@ -186,10 +191,10 @@
 		BBBBBB000000000000000002 /* RunWindow */ = {
 			isa = PBXGroup;
 			children = (
+				CCCCCC000000000000000003 /* RunCoreLocalization.swift */,
 				AAAAAA000000000000000013 /* RunWindowController.swift */,
 				AAAAAA000000000000000014 /* RunView.swift */,
 				AAAAAA0000000000000000F1 /* WindowBackdropView.swift */,
-				AAAAAA000000000000000017 /* CommandDispatcher.swift */,
 				AAAAAA0000000000000000A5 /* CueText.swift */,
 			);
 			path = RunWindow;
@@ -229,6 +234,7 @@
 		FFFFFF000000000000000042 /* RunTests */ = {
 			isa = PBXGroup;
 			children = (
+				CCCCCC000000000000000004 /* AppEnvironmentTests.swift */,
 				CCCCCC000000000000000001 /* MainQueue.swift */,
 				FFFFFF000000000000000012 /* CommandFieldHarness.swift */,
 				FFFFFF000000000000000013 /* CommandFieldViewTests.swift */,
@@ -370,6 +376,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CCCCCD000000000000000003 /* RunCoreLocalization.swift in Sources */,
+				CCCCCD000000000000000002 /* WorkspaceCommandOpener.swift in Sources */,
 				AAAAAA000000000000000021 /* RunApp.swift in Sources */,
 				AAAAAA000000000000000022 /* AppDelegate.swift in Sources */,
 				AAAAAA0000000000000000B1 /* HotKey.swift in Sources */,
@@ -381,7 +389,6 @@
 				EEEEEE000000000000000102 /* SuggestionPopupController.swift in Sources */,
 				EEEEEE000000000000000103 /* SuggestionTableViews.swift in Sources */,
 				AAAAAA000000000000000026 /* AppEnvironment.swift in Sources */,
-				AAAAAA000000000000000027 /* CommandDispatcher.swift in Sources */,
 				AAAAAA0000000000000000B5 /* CueText.swift in Sources */,
 				AAAAAA000000000000000028 /* AppSettings.swift in Sources */,
 				AAAAAA000000000000000029 /* SettingsView.swift in Sources */,
@@ -397,6 +404,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CCCCCD000000000000000004 /* AppEnvironmentTests.swift in Sources */,
 				CCCCCD000000000000000001 /* MainQueue.swift in Sources */,
 				FFFFFF000000000000000112 /* CommandFieldHarness.swift in Sources */,
 				FFFFFF000000000000000113 /* CommandFieldViewTests.swift in Sources */,
