@@ -3,33 +3,138 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CCCCCD00000000000000000B /* SettingsOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC00000000000000000B /* SettingsOptions.swift */; };
+		CCCCCD00000000000000000A /* SettingsControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC00000000000000000A /* SettingsControls.swift */; };
+		CCCCCD000000000000000009 /* LaunchModesSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000009 /* LaunchModesSettingsPane.swift */; };
+		CCCCCD000000000000000008 /* SuggestionsSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000008 /* SuggestionsSettingsPane.swift */; };
+		CCCCCD000000000000000007 /* AppearanceSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000007 /* AppearanceSettingsPane.swift */; };
+		CCCCCD000000000000000006 /* GeneralSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000006 /* GeneralSettingsPane.swift */; };
+		CCCCCD000000000000000005 /* SettingsWindowConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000005 /* SettingsWindowConfigurator.swift */; };
+		CCCCCD000000000000000004 /* AppEnvironmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000004 /* AppEnvironmentTests.swift */; };
+		CCCCCD000000000000000003 /* RunCoreLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000003 /* RunCoreLocalization.swift */; };
+		CCCCCD000000000000000002 /* WorkspaceCommandOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000002 /* WorkspaceCommandOpener.swift */; };
+		CCCCCD000000000000000001 /* MainQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCC000000000000000001 /* MainQueue.swift */; };
 		AAAAAA000000000000000021 /* RunApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000011 /* RunApp.swift */; };
 		AAAAAA000000000000000022 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000012 /* AppDelegate.swift */; };
 		AAAAAA000000000000000023 /* RunWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000013 /* RunWindowController.swift */; };
 		AAAAAA000000000000000024 /* RunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000014 /* RunView.swift */; };
-		AAAAAA000000000000000025 /* ComboBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000015 /* ComboBoxView.swift */; };
-		AAAAAA000000000000000026 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000016 /* HistoryStore.swift */; };
-		AAAAAA000000000000000027 /* CommandDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000017 /* CommandDispatcher.swift */; };
+		AAAAAA000000000000000026 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000016 /* AppEnvironment.swift */; };
+		AAAAAA000000000000000028 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000018 /* AppSettings.swift */; };
+		AAAAAA000000000000000029 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA000000000000000019 /* SettingsView.swift */; };
+		AAAAAA00000000000000002B /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001B /* ServiceManagement.framework */; };
+		AAAAAA00000000000000002C /* AliasesTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001D /* AliasesTableView.swift */; };
+		AAAAAA00000000000000002D /* RunCommandField.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001E /* RunCommandField.swift */; };
+		AAAAAA00000000000000002E /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA00000000000000001F /* Extensions.swift */; };
+		AAAAAA0000000000000000B1 /* HotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A1 /* HotKey.swift */; };
+		AAAAAA0000000000000000B2 /* ShortcutRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A2 /* ShortcutRecorder.swift */; };
+		AAAAAA0000000000000000B4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A4 /* Localizable.xcstrings */; };
+		AAAAAA0000000000000000B5 /* CueText.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A5 /* CueText.swift */; };
+		AAAAAA0000000000000000B6 /* res/icon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A6 /* res/icon.icon */; };
+		AAAAAA0000000000000000B7 /* res/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000A7 /* res/Assets.xcassets */; };
+		AAAAAA0000000000000000F2 /* WindowBackdropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAA0000000000000000F1 /* WindowBackdropView.swift */; };
+		DDDDDD000000000000000003 /* RunCore in Frameworks */ = {isa = PBXBuildFile; productRef = DDDDDD000000000000000002 /* RunCore */; };
+		EEEEEE000000000000000101 /* CommandFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEEEEE000000000000000001 /* CommandFieldView.swift */; };
+		EEEEEE000000000000000102 /* SuggestionPopupController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEEEEE000000000000000002 /* SuggestionPopupController.swift */; };
+		EEEEEE000000000000000103 /* SuggestionTableViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEEEEE000000000000000003 /* SuggestionTableViews.swift */; };
+		FFFFFF000000000000000101 /* UITestingContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF000000000000000001 /* UITestingContract.swift */; };
+		FFFFFF000000000000000102 /* LaunchMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF000000000000000002 /* LaunchMode.swift */; };
+		FFFFFF000000000000000112 /* CommandFieldHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF000000000000000012 /* CommandFieldHarness.swift */; };
+		FFFFFF000000000000000113 /* CommandFieldViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF000000000000000013 /* CommandFieldViewTests.swift */; };
+		FFFFFF000000000000000121 /* RunWindowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF000000000000000021 /* RunWindowUITests.swift */; };
+		FFFFFF000000000000000122 /* UITestingContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF000000000000000001 /* UITestingContract.swift */; };
+		FFFFFF0000000000000001A3 /* HotKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF0000000000000000A3 /* HotKeyTests.swift */; };
+		FFFFFF0000000000000001A6 /* CueTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF0000000000000000A6 /* CueTextTests.swift */; };
+		FFFFFF0000000000000001A7 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF0000000000000000A7 /* AppSettingsTests.swift */; };
+		FFFFFF0000000000000001F3 /* RunWindowLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFF0000000000000000F3 /* RunWindowLayoutTests.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		FFFFFF000000000000000071 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AAAAAA000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AAAAAA000000000000000006;
+			remoteInfo = Run;
+		};
+		FFFFFF000000000000000073 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AAAAAA000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AAAAAA000000000000000006;
+			remoteInfo = Run;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		CCCCCC00000000000000000B /* SettingsOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsOptions.swift; sourceTree = "<group>"; };
+		CCCCCC00000000000000000A /* SettingsControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControls.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000009 /* LaunchModesSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchModesSettingsPane.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000008 /* SuggestionsSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionsSettingsPane.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000007 /* AppearanceSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsPane.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000006 /* GeneralSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsPane.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000005 /* SettingsWindowConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowConfigurator.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000004 /* AppEnvironmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironmentTests.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000003 /* RunCoreLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunCoreLocalization.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000002 /* WorkspaceCommandOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceCommandOpener.swift; sourceTree = "<group>"; };
+		CCCCCC000000000000000001 /* MainQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainQueue.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000005 /* Run.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Run.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AAAAAA000000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AAAAAA000000000000000011 /* RunApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunApp.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000012 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000013 /* RunWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunWindowController.swift; sourceTree = "<group>"; };
 		AAAAAA000000000000000014 /* RunView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunView.swift; sourceTree = "<group>"; };
-		AAAAAA000000000000000015 /* ComboBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComboBoxView.swift; sourceTree = "<group>"; };
-		AAAAAA000000000000000016 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
-		AAAAAA000000000000000017 /* CommandDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandDispatcher.swift; sourceTree = "<group>"; };
+		AAAAAA000000000000000016 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		AAAAAA000000000000000018 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		AAAAAA000000000000000019 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AAAAAA00000000000000001B /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
+		AAAAAA00000000000000001D /* AliasesTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AliasesTableView.swift; sourceTree = "<group>"; };
+		AAAAAA00000000000000001E /* RunCommandField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunCommandField.swift; sourceTree = "<group>"; };
+		AAAAAA00000000000000001F /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
+		AAAAAA0000000000000000A1 /* HotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKey.swift; sourceTree = "<group>"; };
+		AAAAAA0000000000000000A2 /* ShortcutRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutRecorder.swift; sourceTree = "<group>"; };
+		AAAAAA0000000000000000A4 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		AAAAAA0000000000000000A5 /* CueText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueText.swift; sourceTree = "<group>"; };
+		AAAAAA0000000000000000A6 /* res/icon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = res/icon.icon; sourceTree = "<group>"; };
+		AAAAAA0000000000000000A7 /* res/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = res/Assets.xcassets; sourceTree = "<group>"; };
+		AAAAAA0000000000000000F1 /* WindowBackdropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowBackdropView.swift; sourceTree = "<group>"; };
+		EEEEEE000000000000000001 /* CommandFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandFieldView.swift; sourceTree = "<group>"; };
+		EEEEEE000000000000000002 /* SuggestionPopupController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionPopupController.swift; sourceTree = "<group>"; };
+		EEEEEE000000000000000003 /* SuggestionTableViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionTableViews.swift; sourceTree = "<group>"; };
+		FFFFFF000000000000000001 /* UITestingContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestingContract.swift; sourceTree = "<group>"; };
+		FFFFFF000000000000000002 /* LaunchMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchMode.swift; sourceTree = "<group>"; };
+		FFFFFF000000000000000012 /* CommandFieldHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandFieldHarness.swift; sourceTree = "<group>"; };
+		FFFFFF000000000000000013 /* CommandFieldViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandFieldViewTests.swift; sourceTree = "<group>"; };
+		FFFFFF000000000000000021 /* RunWindowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunWindowUITests.swift; sourceTree = "<group>"; };
+		FFFFFF000000000000000031 /* RunTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FFFFFF000000000000000032 /* RunUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FFFFFF0000000000000000A3 /* HotKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeyTests.swift; sourceTree = "<group>"; };
+		FFFFFF0000000000000000A6 /* CueTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueTextTests.swift; sourceTree = "<group>"; };
+		FFFFFF0000000000000000A7 /* AppSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsTests.swift; sourceTree = "<group>"; };
+		FFFFFF0000000000000000F3 /* RunWindowLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunWindowLayoutTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		AAAAAA00000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAAAAA00000000000000002B /* ServiceManagement.framework in Frameworks */,
+				DDDDDD000000000000000003 /* RunCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFFFFF000000000000000062 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFFFFF000000000000000064 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -39,11 +144,16 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		AAAAAA000000000000000002 /* = */ = {
+		AAAAAA000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				AAAAAA0000000000000000A6 /* res/icon.icon */,
+				AAAAAA0000000000000000A7 /* res/Assets.xcassets */,
+				AAAAAA0000000000000000A4 /* Localizable.xcstrings */,
 				AAAAAA000000000000000010 /* Info.plist */,
 				AAAAAA000000000000000003 /* Sources */,
+				FFFFFF000000000000000041 /* Tests */,
+				AAAAAA00000000000000001C /* Frameworks */,
 				AAAAAA000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -51,24 +161,118 @@
 		AAAAAA000000000000000003 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
-				AAAAAA000000000000000011 /* RunApp.swift */,
-				AAAAAA000000000000000012 /* AppDelegate.swift */,
-				AAAAAA000000000000000013 /* RunWindowController.swift */,
-				AAAAAA000000000000000014 /* RunView.swift */,
-				AAAAAA000000000000000015 /* ComboBoxView.swift */,
-				AAAAAA000000000000000016 /* HistoryStore.swift */,
-				AAAAAA000000000000000017 /* CommandDispatcher.swift */,
+				BBBBBB000000000000000001 /* App */,
+				BBBBBB000000000000000002 /* RunWindow */,
+				BBBBBB000000000000000003 /* CommandField */,
+				BBBBBB000000000000000004 /* Settings */,
 			);
-			name = Sources;
-			path = Sources/autorun;
+			path = Sources;
 			sourceTree = "<group>";
 		};
 		AAAAAA000000000000000004 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				AAAAAA000000000000000005 /* Run.app */,
+				FFFFFF000000000000000031 /* RunTests.xctest */,
+				FFFFFF000000000000000032 /* RunUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AAAAAA00000000000000001C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAA00000000000000001B /* ServiceManagement.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				CCCCCC000000000000000002 /* WorkspaceCommandOpener.swift */,
+				AAAAAA000000000000000011 /* RunApp.swift */,
+				AAAAAA000000000000000012 /* AppDelegate.swift */,
+				AAAAAA0000000000000000A1 /* HotKey.swift */,
+				AAAAAA000000000000000016 /* AppEnvironment.swift */,
+				AAAAAA00000000000000001F /* Extensions.swift */,
+				FFFFFF000000000000000002 /* LaunchMode.swift */,
+				FFFFFF000000000000000001 /* UITestingContract.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000002 /* RunWindow */ = {
+			isa = PBXGroup;
+			children = (
+				CCCCCC000000000000000003 /* RunCoreLocalization.swift */,
+				AAAAAA000000000000000013 /* RunWindowController.swift */,
+				AAAAAA000000000000000014 /* RunView.swift */,
+				AAAAAA0000000000000000F1 /* WindowBackdropView.swift */,
+				AAAAAA0000000000000000A5 /* CueText.swift */,
+			);
+			path = RunWindow;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000003 /* CommandField */ = {
+			isa = PBXGroup;
+			children = (
+				EEEEEE000000000000000001 /* CommandFieldView.swift */,
+				AAAAAA00000000000000001E /* RunCommandField.swift */,
+				EEEEEE000000000000000002 /* SuggestionPopupController.swift */,
+				EEEEEE000000000000000003 /* SuggestionTableViews.swift */,
+			);
+			path = CommandField;
+			sourceTree = "<group>";
+		};
+		BBBBBB000000000000000004 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				CCCCCC00000000000000000B /* SettingsOptions.swift */,
+				CCCCCC00000000000000000A /* SettingsControls.swift */,
+				CCCCCC000000000000000009 /* LaunchModesSettingsPane.swift */,
+				CCCCCC000000000000000008 /* SuggestionsSettingsPane.swift */,
+				CCCCCC000000000000000007 /* AppearanceSettingsPane.swift */,
+				CCCCCC000000000000000006 /* GeneralSettingsPane.swift */,
+				CCCCCC000000000000000005 /* SettingsWindowConfigurator.swift */,
+				AAAAAA000000000000000018 /* AppSettings.swift */,
+				AAAAAA000000000000000019 /* SettingsView.swift */,
+				AAAAAA00000000000000001D /* AliasesTableView.swift */,
+				AAAAAA0000000000000000A2 /* ShortcutRecorder.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		FFFFFF000000000000000041 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				FFFFFF000000000000000042 /* RunTests */,
+				FFFFFF000000000000000043 /* RunUITests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		FFFFFF000000000000000042 /* RunTests */ = {
+			isa = PBXGroup;
+			children = (
+				CCCCCC000000000000000004 /* AppEnvironmentTests.swift */,
+				CCCCCC000000000000000001 /* MainQueue.swift */,
+				FFFFFF000000000000000012 /* CommandFieldHarness.swift */,
+				FFFFFF000000000000000013 /* CommandFieldViewTests.swift */,
+				FFFFFF0000000000000000F3 /* RunWindowLayoutTests.swift */,
+				FFFFFF0000000000000000A3 /* HotKeyTests.swift */,
+				FFFFFF0000000000000000A6 /* CueTextTests.swift */,
+				FFFFFF0000000000000000A7 /* AppSettingsTests.swift */,
+			);
+			path = RunTests;
+			sourceTree = "<group>";
+		};
+		FFFFFF000000000000000043 /* RunUITests */ = {
+			isa = PBXGroup;
+			children = (
+				FFFFFF000000000000000021 /* RunWindowUITests.swift */,
+			);
+			path = RunUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -87,9 +291,46 @@
 			dependencies = (
 			);
 			name = Run;
+			packageProductDependencies = (
+				DDDDDD000000000000000002 /* RunCore */,
+			);
 			productName = Run;
 			productReference = AAAAAA000000000000000005 /* Run.app */;
 			productType = "com.apple.product-type.application";
+		};
+		FFFFFF000000000000000051 /* RunTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FFFFFF000000000000000081 /* Build configuration list for PBXNativeTarget "RunTests" */;
+			buildPhases = (
+				FFFFFF000000000000000061 /* Sources */,
+				FFFFFF000000000000000062 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FFFFFF000000000000000072 /* PBXTargetDependency */,
+			);
+			name = RunTests;
+			productName = RunTests;
+			productReference = FFFFFF000000000000000031 /* RunTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FFFFFF000000000000000052 /* RunUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FFFFFF000000000000000082 /* Build configuration list for PBXNativeTarget "RunUITests" */;
+			buildPhases = (
+				FFFFFF000000000000000063 /* Sources */,
+				FFFFFF000000000000000064 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FFFFFF000000000000000074 /* PBXTargetDependency */,
+			);
+			name = RunUITests;
+			productName = RunUITests;
+			productReference = FFFFFF000000000000000032 /* RunUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -99,10 +340,18 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					AAAAAA000000000000000006 = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					FFFFFF000000000000000051 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = AAAAAA000000000000000006;
+					};
+					FFFFFF000000000000000052 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = AAAAAA000000000000000006;
 					};
 				};
 			};
@@ -113,13 +362,19 @@
 			knownRegions = (
 				en,
 				Base,
+				pl,
 			);
 			mainGroup = AAAAAA000000000000000002;
+			packageReferences = (
+				DDDDDD000000000000000001 /* XCLocalSwiftPackageReference "Packages/RunCore" */,
+			);
 			productRefGroup = AAAAAA000000000000000004 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				AAAAAA000000000000000006 /* Run */,
+				FFFFFF000000000000000051 /* RunTests */,
+				FFFFFF000000000000000052 /* RunUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -129,6 +384,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAAAAA0000000000000000B6 /* res/icon.icon in Resources */,
+				AAAAAA0000000000000000B7 /* res/Assets.xcassets in Resources */,
+				AAAAAA0000000000000000B4 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -139,38 +397,127 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CCCCCD00000000000000000B /* SettingsOptions.swift in Sources */,
+				CCCCCD00000000000000000A /* SettingsControls.swift in Sources */,
+				CCCCCD000000000000000009 /* LaunchModesSettingsPane.swift in Sources */,
+				CCCCCD000000000000000008 /* SuggestionsSettingsPane.swift in Sources */,
+				CCCCCD000000000000000007 /* AppearanceSettingsPane.swift in Sources */,
+				CCCCCD000000000000000006 /* GeneralSettingsPane.swift in Sources */,
+				CCCCCD000000000000000005 /* SettingsWindowConfigurator.swift in Sources */,
+				CCCCCD000000000000000003 /* RunCoreLocalization.swift in Sources */,
+				CCCCCD000000000000000002 /* WorkspaceCommandOpener.swift in Sources */,
 				AAAAAA000000000000000021 /* RunApp.swift in Sources */,
 				AAAAAA000000000000000022 /* AppDelegate.swift in Sources */,
+				AAAAAA0000000000000000B1 /* HotKey.swift in Sources */,
 				AAAAAA000000000000000023 /* RunWindowController.swift in Sources */,
 				AAAAAA000000000000000024 /* RunView.swift in Sources */,
-				AAAAAA000000000000000025 /* ComboBoxView.swift in Sources */,
-				AAAAAA000000000000000026 /* HistoryStore.swift in Sources */,
-				AAAAAA000000000000000027 /* CommandDispatcher.swift in Sources */,
+				AAAAAA0000000000000000F2 /* WindowBackdropView.swift in Sources */,
+				AAAAAA00000000000000002D /* RunCommandField.swift in Sources */,
+				EEEEEE000000000000000101 /* CommandFieldView.swift in Sources */,
+				EEEEEE000000000000000102 /* SuggestionPopupController.swift in Sources */,
+				EEEEEE000000000000000103 /* SuggestionTableViews.swift in Sources */,
+				AAAAAA000000000000000026 /* AppEnvironment.swift in Sources */,
+				AAAAAA0000000000000000B5 /* CueText.swift in Sources */,
+				AAAAAA000000000000000028 /* AppSettings.swift in Sources */,
+				AAAAAA000000000000000029 /* SettingsView.swift in Sources */,
+				AAAAAA00000000000000002C /* AliasesTableView.swift in Sources */,
+				AAAAAA0000000000000000B2 /* ShortcutRecorder.swift in Sources */,
+				AAAAAA00000000000000002E /* Extensions.swift in Sources */,
+				FFFFFF000000000000000102 /* LaunchMode.swift in Sources */,
+				FFFFFF000000000000000101 /* UITestingContract.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFFFFF000000000000000061 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CCCCCD000000000000000004 /* AppEnvironmentTests.swift in Sources */,
+				CCCCCD000000000000000001 /* MainQueue.swift in Sources */,
+				FFFFFF000000000000000112 /* CommandFieldHarness.swift in Sources */,
+				FFFFFF000000000000000113 /* CommandFieldViewTests.swift in Sources */,
+				FFFFFF0000000000000001F3 /* RunWindowLayoutTests.swift in Sources */,
+				FFFFFF0000000000000001A3 /* HotKeyTests.swift in Sources */,
+				FFFFFF0000000000000001A6 /* CueTextTests.swift in Sources */,
+				FFFFFF0000000000000001A7 /* AppSettingsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFFFFF000000000000000063 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FFFFFF000000000000000121 /* RunWindowUITests.swift in Sources */,
+				FFFFFF000000000000000122 /* UITestingContract.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FFFFFF000000000000000072 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AAAAAA000000000000000006 /* Run */;
+			targetProxy = FFFFFF000000000000000071 /* PBXContainerItemProxy */;
+		};
+		FFFFFF000000000000000074 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AAAAAA000000000000000006 /* Run */;
+			targetProxy = FFFFFF000000000000000073 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		AAAAAA000000000000000009 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -180,15 +527,45 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 			};
@@ -197,19 +574,23 @@
 		AAAAAA00000000000000000B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = icon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = R9SPV34HBR;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.autorun.app";
+				MARKETING_VERSION = 0.9;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.kniedzwiecki.run;
 				PRODUCT_NAME = Run;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -219,22 +600,96 @@
 		AAAAAA00000000000000000C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = icon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = R9SPV34HBR;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.autorun.app";
+				MARKETING_VERSION = 0.9;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.kniedzwiecki.run;
 				PRODUCT_NAME = Run;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FFFFFF000000000000000091 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = R9SPV34HBR;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.9;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.kniedzwiecki.run.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Run.app/Contents/MacOS/Run";
+			};
+			name = Debug;
+		};
+		FFFFFF000000000000000092 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = R9SPV34HBR;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.9;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.kniedzwiecki.run.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Run.app/Contents/MacOS/Run";
+			};
+			name = Release;
+		};
+		FFFFFF000000000000000093 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = R9SPV34HBR;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.9;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.kniedzwiecki.run.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = Run;
+			};
+			name = Debug;
+		};
+		FFFFFF000000000000000094 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = R9SPV34HBR;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.9;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.kniedzwiecki.run.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = Run;
 			};
 			name = Release;
 		};
@@ -259,8 +714,39 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		FFFFFF000000000000000081 /* Build configuration list for PBXNativeTarget "RunTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FFFFFF000000000000000091 /* Debug */,
+				FFFFFF000000000000000092 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FFFFFF000000000000000082 /* Build configuration list for PBXNativeTarget "RunUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FFFFFF000000000000000093 /* Debug */,
+				FFFFFF000000000000000094 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		DDDDDD000000000000000001 /* XCLocalSwiftPackageReference "Packages/RunCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/RunCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DDDDDD000000000000000002 /* RunCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RunCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AAAAAA000000000000000001 /* Project object */;
 }
