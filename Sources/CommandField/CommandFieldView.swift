@@ -27,10 +27,10 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     private let dropdownButton = NSButton()
     private var popup: SuggestionPopupController?
     private var configuration = Configuration()
-    private var suggestions: [CommandSuggestion] = []
+    private var list = SuggestionList() {
+        didSet { dropdownButton.isEnabled = !list.suggestions.isEmpty }
+    }
     private var focusRequestID = 0
-    private var suggestionQuery = ""
-    private var navigator = SuggestionNavigator()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -102,7 +102,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     /// Replaces the text, as if the user had typed it.
     func setText(_ text: String) {
-        navigator.finishNavigation()
+        list.finishNavigation()
         setFieldText(text)
         onTextChange(text)
         refreshSuggestions(showIfFocused: popup?.isVisible == true)
@@ -126,8 +126,11 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         acceptSuggestion(suggestion)
     }
 
-    func suggestionPopupSelectionDidChange(_ suggestion: CommandSuggestion) {
-        preview(suggestion.value)
+    func suggestionPopupSelectionDidChange(to index: Int) {
+        list.select(index)
+        if let suggestion = list.selectedSuggestion {
+            preview(suggestion.value)
+        }
     }
 
     func suggestionPopupDidRequestRemoval(_ suggestion: CommandSuggestion) {
@@ -135,7 +138,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
     }
 
     func controlTextDidChange(_ notification: Notification) {
-        navigator.finishNavigation()
+        list.finishNavigation()
         onTextChange(textField.stringValue)
         updateClearButton()
         refreshSuggestions(showIfFocused: true)
@@ -166,7 +169,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             return true
         case #selector(NSResponder.insertTab(_:)):
             if let popup, popup.isVisible {
-                if let suggestion = popup.selectedSuggestion ?? suggestions.first {
+                if let suggestion = list.selectedSuggestion ?? list.suggestions.first {
                     preview(suggestion.value)
                 }
                 popup.hide()
@@ -174,14 +177,14 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
             return true
         case #selector(NSResponder.deleteToBeginningOfLine(_:)),
              #selector(NSResponder.deleteForward(_:)):
-            if popup?.isVisible == true, let suggestion = popup?.selectedSuggestion, suggestion.kind == .history {
+            if popup?.isVisible == true, let suggestion = list.selectedSuggestion, suggestion.kind == .history {
                 removeSuggestion(suggestion)
                 return true
             }
             return false
         case #selector(NSResponder.cancelOperation(_:)):
             if popup?.isVisible == true {
-                if let typedText = navigator.textBeforeNavigation {
+                if let typedText = list.textBeforeNavigation {
                     preview(typedText)
                 }
                 popup?.hide()
@@ -262,7 +265,7 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     private var suggestionStyle: SuggestionStyle {
         SuggestionStyle(
-            query: suggestionQuery,
+            query: list.query,
             boldCompletion: configuration.boldSuggestionCompletion,
             ellipsisMode: configuration.suggestionEllipsisMode
         )
@@ -275,7 +278,8 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
         // Once the list is closed, whatever it left in the field counts as typed.
         controller.onVisibilityChange = { [weak self] isVisible in
             guard let self, !isVisible else { return }
-            navigator.finishNavigation()
+            list.select(nil)
+            list.finishNavigation()
             onTextChange(text)
         }
         popup = controller
@@ -303,43 +307,34 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     private func removeSuggestion(_ suggestion: CommandSuggestion) {
         guard suggestion.kind == .history else { return }
-        let removedIndex = suggestions.firstIndex(where: { $0.value == suggestion.value })
-        let selectedIndex = popup?.selectedIndex
+        let removedIndex = list.suggestions.firstIndex(where: { $0.value == suggestion.value })
         configuration.history.removeAll { $0 == suggestion.value }
         onRemoveHistory(suggestion.value)
-        setFieldText(suggestionQuery)
-        updateSuggestions()
-        guard !suggestions.isEmpty else {
+        setFieldText(list.query)
+        list.update(afterRemovingAt: removedIndex, suggestions: suggestions(for: list.query))
+        showSuggestionList()
+    }
+
+    /// Recomputes the suggestions for the text in the field. A visible list keeps its highlight unless `showIfFocused`
+    /// opens it afresh, which it does only while the field is being edited.
+    private func refreshSuggestions(showIfFocused: Bool) {
+        let opensAfresh = showIfFocused && window?.firstResponder === textField.currentEditor()
+        let keepsShowing = opensAfresh || popup?.isVisible == true
+        updateSuggestions(keepingSelection: !opensAfresh)
+        if keepsShowing {
+            showSuggestionList()
+        }
+    }
+
+    /// Shows the list as `list` has it, or hides it when there is nothing to suggest.
+    private func showSuggestionList() {
+        guard !list.suggestions.isEmpty, let window else {
             popup?.hide()
             return
         }
-        let newSelection = SuggestionNavigator.selectionAfterRemoving(
-            at: removedIndex,
-            previousSelection: selectedIndex,
-            remainingCount: suggestions.count
-        )
-        popup?.update(suggestions: suggestions, selectedIndex: newSelection, style: suggestionStyle)
-        updatePopupFrame()
-    }
-
-    private func refreshSuggestions(showIfFocused: Bool) {
-        updateSuggestions()
-
-        if suggestions.isEmpty {
-            popup?.hide()
-        } else if showIfFocused && window?.firstResponder === textField.currentEditor() {
-            showSuggestions(selecting: nil)
-        } else if let popup, popup.isVisible {
-            popup.update(suggestions: suggestions, selectedIndex: popup.selectedIndex, style: suggestionStyle)
-            updatePopupFrame()
-        }
-    }
-
-    private func showSuggestions(selecting selectedIndex: Int?) {
-        guard !suggestions.isEmpty, let window else { return }
         popupController().show(
-            suggestions: suggestions,
-            selectedIndex: selectedIndex,
+            suggestions: list.suggestions,
+            selectedIndex: list.selectedIndex,
             visibleSuggestionLimit: visibleSuggestionLimit,
             style: suggestionStyle,
             relativeTo: self,
@@ -358,44 +353,28 @@ final class CommandFieldView: NSView, NSTextFieldDelegate, SuggestionPopupDelega
 
     private func showOrMoveSelection(by offset: Int) {
         if popup?.isVisible != true {
-            updateSuggestions()
+            updateSuggestions(keepingSelection: false)
         }
-        guard !suggestions.isEmpty else { return }
-
-        let nextIndex = navigator.moveSelection(
-            from: popup?.selectedIndex,
-            by: offset,
-            suggestionCount: suggestions.count,
-            currentText: textField.stringValue
-        )
-
-        if let nextIndex {
-            if let popup, popup.isVisible {
-                popup.select(index: nextIndex)
-            } else {
-                showSuggestions(selecting: nextIndex)
-            }
-        } else {
-            popup?.deselect()
-            if let typedText = navigator.textBeforeNavigation {
-                preview(typedText)
-            }
-        }
+        guard let textToShow = list.moveSelection(by: offset, currentText: text) else { return }
+        preview(textToShow)
+        showSuggestionList()
     }
 
-    private func updateSuggestions() {
-        suggestionQuery = textField.stringValue
-        suggestions = CommandSuggestion.suggestions(
-            for: suggestionQuery,
+    private func updateSuggestions(keepingSelection: Bool) {
+        list.update(query: text, suggestions: suggestions(for: text), keepingSelection: keepingSelection)
+    }
+
+    private func suggestions(for query: String) -> [CommandSuggestion] {
+        CommandSuggestion.suggestions(
+            for: query,
             history: configuration.history,
             modes: configuration.launchModes,
             hiddenFileSuggestionMode: configuration.hiddenFileSuggestionMode
         )
-        dropdownButton.isEnabled = !suggestions.isEmpty
     }
 
     private func runSelectedSuggestion() -> Bool {
-        guard let suggestion = popup?.selectedSuggestion else { return false }
+        guard let suggestion = list.selectedSuggestion else { return false }
         preview(suggestion.value)
         popup?.hide()
         onSubmit(text)

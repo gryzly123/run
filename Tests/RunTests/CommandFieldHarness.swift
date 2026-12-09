@@ -13,6 +13,7 @@ final class CommandFieldHarness {
     private(set) var reportedText = ""
     private(set) var submittedTexts: [String] = []
     private(set) var cancelCount = 0
+    private(set) var removedHistoryEntries: [String] = []
 
     init(history: [String]) {
         var configuration = CommandFieldView.Configuration()
@@ -31,6 +32,7 @@ final class CommandFieldHarness {
         field.onTextChange = { [unowned self] text in reportedText = text }
         field.onSubmit = { [unowned self] text in submittedTexts.append(text) }
         field.onCancel = { [unowned self] in cancelCount += 1 }
+        field.onRemoveHistory = { [unowned self] in removedHistoryEntries.append($0) }
 
         rerender()
         window.orderFront(nil)
@@ -66,6 +68,7 @@ final class CommandFieldHarness {
     func pressTab() { press(#selector(NSResponder.insertTab(_:))) }
     func pressEnter() { press(#selector(NSResponder.insertNewline(_:))) }
     func pressEscape() { press(#selector(NSResponder.cancelOperation(_:))) }
+    func pressForwardDelete() { press(#selector(NSResponder.deleteForward(_:))) }
 
     // MARK: Observing
 

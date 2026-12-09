@@ -187,4 +187,32 @@ import Testing
             #expect(harness.submittedTexts == ["alpha"])
         }
     }
+
+    // MARK: Removing history
+
+    @Test func forwardDeleteRemovesHighlightedHistoryAndHighlightsTheNextEntry() {
+        withHarness { harness in
+            harness.type("alpha")
+            harness.pressArrowDown()
+            harness.pressArrowDown()
+            harness.pressForwardDelete()
+
+            #expect(harness.removedHistoryEntries == ["alpha-two"])
+            #expect(harness.suggestionCount == 2)
+            #expect(harness.highlightedRow == 1)
+            #expect(harness.visibleText == "alpha-three")
+        }
+    }
+
+    @Test func removingTheOnlySuggestionClosesTheList() {
+        withHarness { harness in
+            harness.type("beta")
+            harness.pressArrowDown()
+            harness.pressForwardDelete()
+
+            #expect(harness.removedHistoryEntries == ["beta"])
+            #expect(!harness.isSuggestionListVisible)
+            #expect(harness.visibleText == "beta")
+        }
+    }
 }

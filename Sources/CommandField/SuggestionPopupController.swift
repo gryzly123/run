@@ -9,7 +9,8 @@ struct SuggestionStyle {
 
 protocol SuggestionPopupDelegate: AnyObject {
     func suggestionPopupDidChoose(_ suggestion: CommandSuggestion)
-    func suggestionPopupSelectionDidChange(_ suggestion: CommandSuggestion)
+    /// The highlighted row changed, by the pointer or because the controller was told to highlight it.
+    func suggestionPopupSelectionDidChange(to index: Int)
     func suggestionPopupDidRequestRemoval(_ suggestion: CommandSuggestion)
 }
 
@@ -28,13 +29,9 @@ final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableV
     private var globalMouseDownMonitor: Any?
     private weak var anchorView: NSView?
 
-    var selectedIndex: Int? {
-        currentSelectedIndex
-    }
-
-    var selectedSuggestion: CommandSuggestion? {
-        guard let selectedIndex, suggestions.indices.contains(selectedIndex) else { return nil }
-        return suggestions[selectedIndex]
+    private var selectedSuggestion: CommandSuggestion? {
+        guard let currentSelectedIndex, suggestions.indices.contains(currentSelectedIndex) else { return nil }
+        return suggestions[currentSelectedIndex]
     }
 
     var isVisible: Bool {
@@ -166,8 +163,8 @@ final class SuggestionPopupController: NSObject, NSTableViewDataSource, NSTableV
         let selectedRow = tableView.selectedRow
         currentSelectedIndex = selectedRow >= 0 ? selectedRow : nil
         updateVisibleSelectionState()
-        if let selectedSuggestion {
-            delegate?.suggestionPopupSelectionDidChange(selectedSuggestion)
+        if let currentSelectedIndex {
+            delegate?.suggestionPopupSelectionDidChange(to: currentSelectedIndex)
         }
     }
 
