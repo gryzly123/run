@@ -2,11 +2,12 @@ import AppKit
 import SwiftUI
 import RunCore
 
+/// Warns before the settings window closes while the alias draft has incomplete rows, which aren't saved.
 private struct SettingsWindowConfigurator: NSViewRepresentable {
-    let settings: AppSettings
+    @Binding var aliasDraft: [CommandAlias]
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(settings: settings)
+        Coordinator(aliasDraft: $aliasDraft)
     }
 
     func makeNSView(context: Context) -> NSView {
@@ -18,18 +19,19 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.aliasDraft = $aliasDraft
         DispatchQueue.main.async {
             context.coordinator.configure(window: nsView.window)
         }
     }
 
     final class Coordinator: NSObject, NSWindowDelegate {
-        private let settings: AppSettings
+        var aliasDraft: Binding<[CommandAlias]>
         private weak var window: NSWindow?
         private weak var previousDelegate: NSWindowDelegate?
 
-        init(settings: AppSettings) {
-            self.settings = settings
+        init(aliasDraft: Binding<[CommandAlias]>) {
+            self.aliasDraft = aliasDraft
         }
 
         deinit {
@@ -52,9 +54,9 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
         }
 
         func windowShouldClose(_ sender: NSWindow) -> Bool {
-            settings.aliases.removeAll(where: \.isFullyEmpty)
+            aliasDraft.wrappedValue.removeAll(where: \.isFullyEmpty)
 
-            guard settings.aliases.contains(where: \.isIncomplete) else {
+            guard aliasDraft.wrappedValue.contains(where: \.isIncomplete) else {
                 return previousDelegate?.windowShouldClose?(sender) ?? true
             }
 
@@ -64,9 +66,9 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
             alert.addButton(withTitle: String(localized: "Close Anyway"))
             alert.addButton(withTitle: String(localized: "Keep Editing"))
 
-            alert.beginSheetModal(for: sender) { [settings] response in
+            alert.beginSheetModal(for: sender) { [aliasDraft] response in
                 if response == .alertFirstButtonReturn {
-                    settings.aliases.removeAll(where: \.isIncomplete)
+                    aliasDraft.wrappedValue.removeAll(where: \.isIncomplete)
                     sender.close()
                 }
             }
@@ -79,6 +81,8 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
 struct SettingsView: View {
     @Environment(AppEnvironment.self) private var environment
     @State private var selectedTab = 0
+    /// The aliases as edited, incomplete rows included; the complete ones are saved as they change.
+    @State private var aliasDraft: [CommandAlias] = []
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -98,12 +102,19 @@ struct SettingsView: View {
                 .tabItem { Label("Launch Modes", systemImage: "bolt") }
                 .tag(3)
 
-            AliasesSettingsPane()
+            AliasesTableView(aliases: $aliasDraft)
+                .padding()
+                .frame(width: 800)
+                .fixedSize()
                 .tabItem { Label("Aliases", systemImage: "list.bullet.rectangle.portrait") }
                 .tag(4)
         }
         .preferredColorScheme(environment.settings.appearanceMode.resolvedColorScheme)
-        .background(SettingsWindowConfigurator(settings: environment.settings))
+        .background(SettingsWindowConfigurator(aliasDraft: $aliasDraft))
+        .onAppear { aliasDraft = environment.settings.aliases }
+        .onChange(of: aliasDraft) { _, draft in
+            environment.settings.aliases = draft.filter(\.isValid)
+        }
     }
 }
 
@@ -519,19 +530,6 @@ private struct LaunchModesSettingsPane: View {
         .scrollDisabled(true)
         .frame(width: 400)
         .fixedSize()
-    }
-}
-
-private struct AliasesSettingsPane: View {
-    @Environment(AppEnvironment.self) private var environment
-    private var settings: AppSettings { environment.settings }
-
-    var body: some View {
-        @Bindable var settings = self.settings
-        AliasesTableView(aliases: $settings.aliases)
-            .padding()
-            .frame(width: 800)
-            .fixedSize()
     }
 }
 

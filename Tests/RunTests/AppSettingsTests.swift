@@ -139,6 +139,15 @@ import Testing
         #expect(makeSettings(store).launchModes == [.apps, .directories, .urls])
     }
 
+    // MARK: Aliases
+
+    @Test func aliasesSurviveARelaunch() {
+        let store = InMemoryKeyValueStore()
+        let aliases = [CommandAlias(alias: "gh/(.+)", target: "https://github.com/{1}"), CommandAlias(alias: "notes", target: "Notes.app")]
+        makeSettings(store).aliases = aliases
+        #expect(makeSettings(store).aliases == aliases)
+    }
+
     // MARK: App mode
 
     @Test func appNamesMatchByOriginalNameByDefault() {

@@ -204,8 +204,9 @@ final class AppSettings {
         didSet { store.set(prefillLastCommand, for: Stored.prefillLastCommand) }
     }
 
+    /// Complete aliases only: the settings window edits a draft and passes on the complete ones.
     var aliases: [CommandAlias] {
-        willSet { store.set(newValue.filter(\.isValid), for: Stored.aliases) }
+        didSet { store.set(aliases, for: Stored.aliases) }
     }
 
     var runWindowWidth: CGFloat {
