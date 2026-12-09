@@ -2,8 +2,10 @@ import AppKit
 import SwiftUI
 import RunCore
 
-/// Warns before the settings window closes while the alias draft has incomplete rows, which aren't saved.
+/// Gives the settings window the chosen appearance, and warns before it closes while the alias draft has
+/// incomplete rows, which aren't saved.
 private struct SettingsWindowConfigurator: NSViewRepresentable {
+    let appearance: NSAppearance?
     @Binding var aliasDraft: [CommandAlias]
 
     func makeCoordinator() -> Coordinator {
@@ -13,7 +15,7 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView(frame: .zero)
         DispatchQueue.main.async {
-            context.coordinator.configure(window: view.window)
+            context.coordinator.configure(window: view.window, appearance: appearance)
         }
         return view
     }
@@ -21,7 +23,7 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) {
         context.coordinator.aliasDraft = $aliasDraft
         DispatchQueue.main.async {
-            context.coordinator.configure(window: nsView.window)
+            context.coordinator.configure(window: nsView.window, appearance: appearance)
         }
     }
 
@@ -40,8 +42,10 @@ private struct SettingsWindowConfigurator: NSViewRepresentable {
             }
         }
 
-        func configure(window: NSWindow?) {
-            guard let window, self.window !== window || window.delegate !== self else { return }
+        func configure(window: NSWindow?, appearance: NSAppearance?) {
+            guard let window else { return }
+            window.appearance = appearance
+            guard self.window !== window || window.delegate !== self else { return }
 
             if self.window?.delegate === self {
                 self.window?.delegate = previousDelegate
@@ -109,8 +113,10 @@ struct SettingsView: View {
                 .tabItem { Label("Aliases", systemImage: "list.bullet.rectangle.portrait") }
                 .tag(4)
         }
-        .preferredColorScheme(environment.settings.appearanceMode.resolvedColorScheme)
-        .background(SettingsWindowConfigurator(aliasDraft: $aliasDraft))
+        .background(SettingsWindowConfigurator(
+            appearance: environment.settings.appearanceMode.nsAppearance,
+            aliasDraft: $aliasDraft
+        ))
         .onAppear { aliasDraft = environment.settings.aliases }
         .onChange(of: aliasDraft) { _, draft in
             environment.settings.aliases = draft.filter(\.isValid)
